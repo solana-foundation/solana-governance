@@ -1,5 +1,22 @@
 set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
 
+# Each Rust workspace or standalone crate must be formatted separately.
+cargo_manifests := "Cargo.toml ncn/Cargo.toml svmgov/cli/Cargo.toml ncn-router/Cargo.toml squads-client/Cargo.toml"
+
+# Format every TypeScript, JavaScript, JSON, Markdown, YAML, TOML, and Rust file in place.
+fmt:
+    pnpm exec oxfmt
+    for manifest in {{cargo_manifests}}; do cargo fmt --manifest-path "$manifest" --all; done
+
+# Fail if any file differs from `just fmt` output, without modifying files.
+fmt-check:
+    pnpm exec oxfmt --check
+    for manifest in {{cargo_manifests}}; do cargo fmt --manifest-path "$manifest" --all -- --check; done
+
+# Run the frontend static analysis checks.
+lint:
+    pnpm --dir frontend run lint
+
 ncn_router_infra := "infra/ncn-router"
 ncn_router_bootstrap := ncn_router_infra + "/bootstrap"
 ncn_router_state_bucket := env_var_or_default("NCN_ROUTER_TF_STATE_BUCKET", "ncn-router-terraform-state")

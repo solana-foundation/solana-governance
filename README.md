@@ -47,6 +47,8 @@ For a visual overview of how components connect and a glossary of governance ter
 
 Issues and pull requests are welcome. See the [open issues](https://github.com/solana-foundation/solana-governance/issues) for areas that need work.
 
+Run `just fmt` before committing to format every file in place. CI runs `just fmt-check` and fails on any unformatted file. Opening the repo in VS Code with the recommended extensions formats files on save.
+
 ## License
 
 See [LICENSE](./LICENSE) for details.
