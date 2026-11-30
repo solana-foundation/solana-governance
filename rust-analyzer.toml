@@ -1,7 +1,2 @@
 # Tell rust-analyzer about all the separate workspaces in this repo
-linkedProjects = [
-    "Cargo.toml",
-    "svmgov/cli/Cargo.toml",
-    "ncn/Cargo.toml",
-    "ncn-router/Cargo.toml",
-]
+linkedProjects = ["Cargo.toml", "svmgov/cli/Cargo.toml", "ncn/Cargo.toml", "ncn-router/Cargo.toml"]

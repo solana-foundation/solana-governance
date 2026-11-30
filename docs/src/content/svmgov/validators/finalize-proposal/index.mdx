@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Finalize Proposal
 
@@ -16,16 +16,16 @@ svmgov finalize-proposal --proposal-id "ABC123..."
 
 ## Arguments
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | **Yes** | Proposal PDA address (base58) |
+| Argument        | Type   | Required | Description                   |
+| --------------- | ------ | -------- | ----------------------------- |
+| `--proposal-id` | String | **Yes**  | Proposal PDA address (base58) |
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--keypair <PATH>` | `-k` | Path to keypair JSON (payer for fees) |
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option             | Short | Description                           |
+| ------------------ | ----- | ------------------------------------- |
+| `--keypair <PATH>` | `-k`  | Path to keypair JSON (payer for fees) |
+| `--rpc-url <URL>`  | `-r`  | Custom RPC URL                        |
 
 ## Requirements
 
@@ -54,12 +54,14 @@ svmgov proposal "AbCdEf..."
 ```
 
 Output shows:
+
 - Total For, Against, Abstain lamports
 - Whether the proposal passed (interpretation is off-chain)
 - Final vote count
 
 <Callout type="info">
-  The `svmgov` program records vote outcomes but does not enforce any action as a result. Proposal outcomes are interpreted by the community and governance participants.
+    The `svmgov` program records vote outcomes but does not enforce any action as a result. Proposal outcomes are
+    interpreted by the community and governance participants.
 </Callout>
 
 ## Related

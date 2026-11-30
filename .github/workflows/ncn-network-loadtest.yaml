@@ -2,7 +2,7 @@ name: NCN network load test
 
 on:
   schedule:
-    - cron: "0 10 * * *"
+    - cron: '0 10 * * *'
   workflow_dispatch:
     inputs:
       router_url:
@@ -17,19 +17,19 @@ on:
       duration:
         description: Load phase duration in seconds
         type: string
-        default: "90"
+        default: '90'
       rps:
         description: Total logical requests/s across router and direct verifier probes
         type: string
-        default: "2"
+        default: '2'
       concurrency:
         description: Maximum concurrent logical requests
         type: string
-        default: "8"
+        default: '8'
       router_confidence:
         description: Target probability of selecting every verifier with uniform routing (0 to 1)
         type: string
-        default: "0.999"
+        default: '0.999'
       slot:
         description: Snapshot slot (empty discovers the most common latest slot)
         type: string
@@ -66,9 +66,9 @@ jobs:
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
         with:
-          toolchain: "1.93.1"
+          toolchain: '1.93.1'
           components: rustfmt, clippy
-          rustflags: ""
+          rustflags: ''
 
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:

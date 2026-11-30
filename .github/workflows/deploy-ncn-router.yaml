@@ -3,7 +3,7 @@ name: Deploy NCN Router
 on:
   push:
     tags:
-      - "v*"
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TF_IN_AUTOMATION: "true"
-  TF_INPUT: "false"
+  TF_IN_AUTOMATION: 'true'
+  TF_INPUT: 'false'
   TF_VAR_project_id: ncn-router
   TF_VAR_deployer_service_account_email: ncn-router-deployer@ncn-router.iam.gserviceaccount.com
   TF_STATE_BUCKET: ncn-router-terraform-state

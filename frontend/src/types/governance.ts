@@ -1,8 +1,8 @@
 export enum WalletRole {
-  VALIDATOR = "validator",
-  STAKER = "staker",
-  BOTH = "both",
-  NONE = "none",
+    VALIDATOR = 'validator',
+    STAKER = 'staker',
+    BOTH = 'both',
+    NONE = 'none',
 }
 
-export type ViewType = "validator" | "staker";
+export type ViewType = 'validator' | 'staker';

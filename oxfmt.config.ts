@@ -1,17 +1,17 @@
-import { defineConfig } from "oxfmt";
-import solanaConfig from "@solana-config/oxc/oxfmt";
+import solanaConfig from '@solana-config/oxc/oxfmt';
+import { defineConfig } from 'oxfmt';
 
 export default defineConfig({
-  // Oxfmt has no `extends`; the shared config must be spread in.
-  ...solanaConfig,
-  // Generated and vendored files are rewritten by their tools, and fixtures
-  // and on-chain metadata must stay byte-for-byte as published.
-  ignorePatterns: [
-    "**/generated/**",
-    "**/idl/**",
-    "**/idls/**",
-    "ncn-router/vendor/**",
-    "metadata/**",
-    "test-fixtures/**",
-  ],
+    // Oxfmt has no `extends`; the shared config must be spread in.
+    ...solanaConfig,
+    // Generated and vendored files are rewritten by their tools, and fixtures
+    // and on-chain metadata must stay byte-for-byte as published.
+    ignorePatterns: [
+        '**/generated/**',
+        '**/idl/**',
+        '**/idls/**',
+        'ncn-router/vendor/**',
+        'metadata/**',
+        'test-fixtures/**',
+    ],
 });

@@ -1,28 +1,23 @@
-import {
-  getPublicKeyFromAddress,
-  verifySignature,
-  type Address,
-  type Transaction,
-} from "@solana/kit";
+import { getPublicKeyFromAddress, verifySignature, type Address, type Transaction } from '@solana/kit';
 
 /** User-facing message for a wallet approval the user chose not to complete. */
-export const WALLET_SIGNING_CANCELLED_MESSAGE = "Transaction approval cancelled";
+export const WALLET_SIGNING_CANCELLED_MESSAGE = 'Transaction approval cancelled';
 
 const WALLET_SIGNING_ERROR_NAMES = new Set([
-  "WalletSignTransactionError",
-  "WalletSignAllTransactionsError",
-  "WalletSendTransactionError",
+    'WalletSignTransactionError',
+    'WalletSignAllTransactionsError',
+    'WalletSendTransactionError',
 ]);
 
 const WALLET_CANCELLATION_MESSAGE =
-  /approval denied|popup closed|user (?:rejected|denied)|request rejected|(?:transaction|request) (?:cancelled|canceled)/i;
+    /approval denied|popup closed|user (?:rejected|denied)|request rejected|(?:transaction|request) (?:cancelled|canceled)/i;
 
 /** Enough to reach a wallet's error through the connector's own wrappers. */
 const MAX_ERROR_CHAIN_DEPTH = 5;
 
 /** Thrown when the wallet cannot provide the signature required by a transaction. */
 export class WalletSigningError extends Error {
-  name = "WalletSigningError";
+    name = 'WalletSigningError';
 }
 
 /**
@@ -39,34 +34,26 @@ export class WalletSigningError extends Error {
  * @returns Whether the error is an expected user cancellation.
  */
 export function isWalletSigningCancellation(error: unknown): boolean {
-  let current = error;
-  let wrappedBySigningFailure = false;
+    let current = error;
+    let wrappedBySigningFailure = false;
 
-  for (let depth = 0; depth < MAX_ERROR_CHAIN_DEPTH; depth += 1) {
-    if (typeof current !== "object" || current === null) return false;
+    for (let depth = 0; depth < MAX_ERROR_CHAIN_DEPTH; depth += 1) {
+        if (typeof current !== 'object' || current === null) return false;
 
-    const { cause, code, message, name, originalError } = current as Record<
-      string,
-      unknown
-    >;
-    if (code === 4001 || code === "4001") return true;
+        const { cause, code, message, name, originalError } = current as Record<string, unknown>;
+        if (code === 4001 || code === '4001') return true;
 
-    const isSigningError =
-      wrappedBySigningFailure ||
-      (typeof name === "string" && WALLET_SIGNING_ERROR_NAMES.has(name));
-    if (
-      isSigningError &&
-      typeof message === "string" &&
-      WALLET_CANCELLATION_MESSAGE.test(message)
-    ) {
-      return true;
+        const isSigningError =
+            wrappedBySigningFailure || (typeof name === 'string' && WALLET_SIGNING_ERROR_NAMES.has(name));
+        if (isSigningError && typeof message === 'string' && WALLET_CANCELLATION_MESSAGE.test(message)) {
+            return true;
+        }
+
+        wrappedBySigningFailure ||= code === 'SIGNING_FAILED';
+        current = originalError ?? cause;
     }
 
-    wrappedBySigningFailure ||= code === "SIGNING_FAILED";
-    current = originalError ?? cause;
-  }
-
-  return false;
+    return false;
 }
 
 /**
@@ -79,32 +66,25 @@ export function isWalletSigningCancellation(error: unknown): boolean {
  *
  * @throws {WalletSigningError} If the signature is missing or was not made by `signer`.
  */
-export async function assertSignedByAccount(
-  transaction: Transaction,
-  signer: Address,
-): Promise<void> {
-  const signature = transaction.signatures[signer];
-  if (!signature) {
-    throw new WalletSigningError(
-      "Your wallet did not sign the transaction with the connected account. Reconnect the account that started this transaction and try again.",
-    );
-  }
+export async function assertSignedByAccount(transaction: Transaction, signer: Address): Promise<void> {
+    const signature = transaction.signatures[signer];
+    if (!signature) {
+        throw new WalletSigningError(
+            'Your wallet did not sign the transaction with the connected account. Reconnect the account that started this transaction and try again.',
+        );
+    }
 
-  let isValid: boolean;
-  try {
-    const publicKey = await getPublicKeyFromAddress(signer);
-    isValid = await verifySignature(
-      publicKey,
-      signature,
-      transaction.messageBytes,
-    );
-  } catch {
-    return;
-  }
+    let isValid: boolean;
+    try {
+        const publicKey = await getPublicKeyFromAddress(signer);
+        isValid = await verifySignature(publicKey, signature, transaction.messageBytes);
+    } catch {
+        return;
+    }
 
-  if (!isValid) {
-    throw new WalletSigningError(
-      "Your wallet signed with a different account than the one that started this transaction. Reconnect the original account and try again.",
-    );
-  }
+    if (!isValid) {
+        throw new WalletSigningError(
+            'Your wallet signed with a different account than the one that started this transaction. Reconnect the original account and try again.',
+        );
+    }
 }

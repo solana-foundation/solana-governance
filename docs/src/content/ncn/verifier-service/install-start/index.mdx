@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Install & Start (Server / Docker)
 
@@ -8,6 +8,7 @@ Deploy flow (single path):
 2. Verify the deployment
 
 ---
+
 ## Step 1: Build locally (binary + Docker image)
 
 SSH into the server where you will run the container.
@@ -18,6 +19,7 @@ make install-verifier-service
 ```
 
 ---
+
 ## Step 2: Enter configuration (prompted by `setup.sh`)
 
 Before you run `make install-verifier-service`, generate a `METRICS_AUTH_TOKEN` (required for `/admin/stats`):
@@ -39,6 +41,7 @@ When prompted, enter:
 </Callout>
 
 ---
+
 ## Step 3: Verify
 
 Replace `<PORT_HOST>` with your `PORT_HOST`:
@@ -54,4 +57,3 @@ If it fails, check logs:
 ```bash
 sudo docker logs --tail=200 verifier
 ```
-

@@ -233,14 +233,14 @@ just ncn-network-loadtest --network testnet --requests /tmp/proof-requests.toml
 
 Each `[[requests]]` entry accepts:
 
-| Field             | Type         | Default                  | Meaning                                                                           |
-| ----------------- | ------------ | ------------------------ | --------------------------------------------------------------------------------- |
-| `name`            | string       | required                 | Unique case name used for grouping and reports                                    |
-| `path`            | string       | required                 | Explicit path with `{network}` and `{slot}`, or `latest` for `vote_proof`/`voter` |
-| `expected_status` | integer      | `200`                    | Expected final HTTP status                                                        |
+| Field             | Type         | Default                  | Meaning                                                                                                  |
+| ----------------- | ------------ | ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `name`            | string       | required                 | Unique case name used for grouping and reports                                                           |
+| `path`            | string       | required                 | Explicit path with `{network}` and `{slot}`, or `latest` for `vote_proof`/`voter`                        |
+| `expected_status` | integer      | `200`                    | Expected final HTTP status                                                                               |
 | `format`          | string       | `json`                   | `json` for semantic comparisons, `text` for exact bytes, or `status` to compare only the expected status |
-| `expected_body`   | string       | unset                    | Optional exact UTF-8 body assertion                                               |
-| `targets`         | string array | `["router", "verifier"]` | Send through the router, directly to all verifiers, or both                       |
+| `expected_body`   | string       | unset                    | Optional exact UTF-8 body assertion                                                                      |
+| `targets`         | string array | `["router", "verifier"]` | Send through the router, directly to all verifiers, or both                                              |
 
 Data paths must include the selected network and pinned slot. `/metas` uses
 `slots={slot}`. Use distinct case names for different requests, including negative

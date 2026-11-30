@@ -1,4 +1,4 @@
-import type { GetBlockTimeApi, GetEpochInfoApi, Rpc } from "@solana/kit";
+import type { GetBlockTimeApi, GetEpochInfoApi, Rpc } from '@solana/kit';
 
 const TARGET_SLOT_TIME_MS = 400n;
 const MIN_EXPIRY_BUFFER_SECONDS = 3_600n;
@@ -14,43 +14,35 @@ const BLOCK_TIME_LOOKBACK_SLOTS = 8;
  * @throws If none of the most recent slots has a block time.
  */
 export async function computeProofCloseTimestamp(
-  rpc: Rpc<GetBlockTimeApi & GetEpochInfoApi>,
-  endEpoch: bigint,
+    rpc: Rpc<GetBlockTimeApi & GetEpochInfoApi>,
+    endEpoch: bigint,
 ): Promise<bigint> {
-  const epochInfo = await rpc.getEpochInfo().send();
-  const epochStartSlot = epochInfo.absoluteSlot - epochInfo.slotIndex;
-  const targetSlot =
-    epochStartSlot + (endEpoch - epochInfo.epoch) * epochInfo.slotsInEpoch;
+    const epochInfo = await rpc.getEpochInfo().send();
+    const epochStartSlot = epochInfo.absoluteSlot - epochInfo.slotIndex;
+    const targetSlot = epochStartSlot + (endEpoch - epochInfo.epoch) * epochInfo.slotsInEpoch;
 
-  let blockTime: bigint | null = null;
-  let referenceSlot = epochInfo.absoluteSlot;
-  for (
-    let attempt = 0;
-    attempt < BLOCK_TIME_LOOKBACK_SLOTS && referenceSlot >= 0n;
-    attempt += 1
-  ) {
-    try {
-      blockTime = await rpc.getBlockTime(referenceSlot).send();
-      if (blockTime !== null) break;
-    } catch {
-      // Skipped slots and pruned RPC history can both lack a block time.
+    let blockTime: bigint | null = null;
+    let referenceSlot = epochInfo.absoluteSlot;
+    for (let attempt = 0; attempt < BLOCK_TIME_LOOKBACK_SLOTS && referenceSlot >= 0n; attempt += 1) {
+        try {
+            blockTime = await rpc.getBlockTime(referenceSlot).send();
+            if (blockTime !== null) break;
+        } catch {
+            // Skipped slots and pruned RPC history can both lack a block time.
+        }
+        referenceSlot -= 1n;
     }
-    referenceSlot -= 1n;
-  }
-  if (blockTime === null) {
-    throw new Error("Failed to fetch a recent block time for the proof expiry");
-  }
+    if (blockTime === null) {
+        throw new Error('Failed to fetch a recent block time for the proof expiry');
+    }
 
-  const projectedSeconds =
-    ((targetSlot - referenceSlot) * TARGET_SLOT_TIME_MS) / 1_000n;
-  if (projectedSeconds <= 0n) return blockTime + projectedSeconds;
+    const projectedSeconds = ((targetSlot - referenceSlot) * TARGET_SLOT_TIME_MS) / 1_000n;
+    if (projectedSeconds <= 0n) return blockTime + projectedSeconds;
 
-  const proportionalBuffer = (projectedSeconds * 20n) / 100n;
-  const bufferSeconds =
-    proportionalBuffer > MIN_EXPIRY_BUFFER_SECONDS
-      ? proportionalBuffer
-      : MIN_EXPIRY_BUFFER_SECONDS;
-  return blockTime + projectedSeconds + bufferSeconds;
+    const proportionalBuffer = (projectedSeconds * 20n) / 100n;
+    const bufferSeconds =
+        proportionalBuffer > MIN_EXPIRY_BUFFER_SECONDS ? proportionalBuffer : MIN_EXPIRY_BUFFER_SECONDS;
+    return blockTime + projectedSeconds + bufferSeconds;
 }
 
 /**
@@ -64,13 +56,13 @@ export async function computeProofCloseTimestamp(
  * @throws The error from `initialize` if the account is still missing.
  */
 export async function ensureMetaMerkleProofInitialized(input: {
-  initialize: () => Promise<unknown>;
-  isInitialized: () => Promise<boolean>;
+    initialize: () => Promise<unknown>;
+    isInitialized: () => Promise<boolean>;
 }): Promise<void> {
-  if (await input.isInitialized()) return;
-  try {
-    await input.initialize();
-  } catch (error) {
-    if (!(await input.isInitialized())) throw error;
-  }
+    if (await input.isInitialized()) return;
+    try {
+        await input.initialize();
+    } catch (error) {
+        if (!(await input.isInitialized())) throw error;
+    }
 }

@@ -12,9 +12,9 @@ pub mod pda;
 pub mod small_vec;
 pub mod state;
 
-pub use client::{BuiltVaultTransaction, SquadsClient};
 #[cfg(feature = "rpc")]
 pub use client::SquadsMultisigClient;
+pub use client::{BuiltVaultTransaction, SquadsClient};
 pub use error::{Result as SquadsResult, SquadsError};
 pub use id::{with_program_id_or_default, PROGRAM_ID};
 pub use instructions::{

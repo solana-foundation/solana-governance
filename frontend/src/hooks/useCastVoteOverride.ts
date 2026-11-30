@@ -1,1 +1,1 @@
-export { useCastVoteOverrideTransaction as useCastVoteOverride } from "./useVoteTransaction";
+export { useCastVoteOverrideTransaction as useCastVoteOverride } from './useVoteTransaction';

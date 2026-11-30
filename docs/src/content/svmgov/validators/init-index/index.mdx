@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Initialize Index
 
@@ -9,7 +9,8 @@ Initialize the global `ProposalIndex` PDA. This is a **one-time, permissionless 
 The `ProposalIndex` PDA tracks a sequential counter across all proposals. It is initialized once on a given network and is shared across all validators.
 
 <Callout type="info">
-  This command only needs to be run once per network. If the index is already initialized, the command will fail gracefully. Check with `svmgov list-proposals` — if it returns results, the index is already set up.
+    This command only needs to be run once per network. If the index is already initialized, the command will fail
+    gracefully. Check with `svmgov list-proposals` — if it returns results, the index is already set up.
 </Callout>
 
 ## Usage
@@ -24,10 +25,10 @@ This command takes no arguments.
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--keypair <PATH>` | `-k` | Path to identity keypair JSON file |
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option             | Short | Description                        |
+| ------------------ | ----- | ---------------------------------- |
+| `--keypair <PATH>` | `-k`  | Path to identity keypair JSON file |
+| `--rpc-url <URL>`  | `-r`  | Custom RPC URL                     |
 
 ## Examples
 

@@ -186,10 +186,9 @@ impl Multisig {
             u64::deserialize_reader(&mut cursor).map_err(SquadsError::BorshDecode)?;
         let stale_transaction_index =
             u64::deserialize_reader(&mut cursor).map_err(SquadsError::BorshDecode)?;
-        let rent_collector =
-            <Option<Pubkey32>>::deserialize_reader(&mut cursor)
-                .map_err(SquadsError::BorshDecode)?
-                .map(|w| w.0);
+        let rent_collector = <Option<Pubkey32>>::deserialize_reader(&mut cursor)
+            .map_err(SquadsError::BorshDecode)?
+            .map(|w| w.0);
         let mut bump_buf = [0u8; 1];
         cursor
             .read_exact(&mut bump_buf)
@@ -670,11 +669,7 @@ mod tests {
         ] {
             let mut buf = vec![];
             status.serialize(&mut buf).unwrap();
-            assert_eq!(
-                buf[0], expected_tag,
-                "wrong borsh tag for {:?}",
-                status
-            );
+            assert_eq!(buf[0], expected_tag, "wrong borsh tag for {:?}", status);
         }
     }
 

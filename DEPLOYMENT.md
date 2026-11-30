@@ -39,10 +39,10 @@ decide, and the **contract initialization** order.
 - [ ] Toolchain pinned: Rust `1.89.0`, Solana CLI ≥ 3.0, Anchor (matching `ncn/Anchor.toml` /
       `svmgov/program/Anchor.toml`).
 - [ ] Decide the target network and confirm `networks.toml`:
-  - [ ] ⚠️ `networks.toml` currently uses **public RPCs** (`api.mainnet-beta.solana.com`) and
-        the **same program IDs for every network**. Replace mainnet
-        `rpc_url` with a real provider (Helius/Triton/etc.) before prod, and confirm program
-        IDs are the ones you actually control.
+    - [ ] ⚠️ `networks.toml` currently uses **public RPCs** (`api.mainnet-beta.solana.com`) and
+          the **same program IDs for every network**. Replace mainnet
+          `rpc_url` with a real provider (Helius/Triton/etc.) before prod, and confirm program
+          IDs are the ones you actually control.
 - [ ] Deploy/upgrade authority keypairs secured (program upgrade authority — decide multisig
       vs single key, ideally **squads/multisig** for mainnet). Note: the svmgov **upgrade
       authority is also the bootstrap admin** — whoever signs `init-global-config` must be the
@@ -146,17 +146,17 @@ by full path, or `cargo run --release --bin ncn-cli --` for ncn.
 
 **svmgov `init-global-config`:**
 
-| Flag                            | Meaning                                                                    | Decide   |
-| ------------------------------- | -------------------------------------------------------------------------- | -------- |
-| `--max-title-length`            | proposal title length, **in bytes** (1–200)                                | e.g. 50  |
+| Flag                            | Meaning                                                                                                                | Decide   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
+| `--max-title-length`            | proposal title length, **in bytes** (1–200)                                                                            | e.g. 50  |
 | `--max-description-length`      | desc length **in bytes** (1–500); desc must link to `https://github.com/solana-foundation/solana-governance-proposals` | e.g. 250 |
-| `--max-support-epochs`          | max epochs in support phase                                                | ?        |
-| `--min-proposal-stake-lamports` | min stake to create a proposal                                             | ?        |
-| `--cluster-support-pct-min-bps` | % cluster stake to activate voting (bps, 0–10000)                          | ?        |
-| `--discussion-epochs`           | discussion epochs after activation                                         | ?        |
-| `--voting-epochs`               | active voting window (epochs)                                              | ?        |
-| `--snapshot-epoch-extension`    | extension epochs before snapshot slot                                      | ?        |
-| `--snapshot-slot-offset`        | slot offset from epoch start (can be negative)                             | ?        |
+| `--max-support-epochs`          | max epochs in support phase                                                                                            | ?        |
+| `--min-proposal-stake-lamports` | min stake to create a proposal                                                                                         | ?        |
+| `--cluster-support-pct-min-bps` | % cluster stake to activate voting (bps, 0–10000)                                                                      | ?        |
+| `--discussion-epochs`           | discussion epochs after activation                                                                                     | ?        |
+| `--voting-epochs`               | active voting window (epochs)                                                                                          | ?        |
+| `--snapshot-epoch-extension`    | extension epochs before snapshot slot                                                                                  | ?        |
+| `--snapshot-slot-offset`        | slot offset from epoch start (can be negative)                                                                         | ?        |
 
 **ncn `update-program-config`:**
 

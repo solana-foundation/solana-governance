@@ -87,7 +87,9 @@ fn collect_stake_delegation(
     else {
         return;
     };
-    let active_stake = stake.delegation.stake_v2(epoch, stake_history, new_rate_epoch);
+    let active_stake = stake
+        .delegation
+        .stake_v2(epoch, stake_history, new_rate_epoch);
     if active_stake == 0 {
         return;
     }

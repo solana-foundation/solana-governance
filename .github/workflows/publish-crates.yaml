@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       publish-to-crates:
-        description: "Publish to crates.io (false = dry run / validation only)"
+        description: 'Publish to crates.io (false = dry run / validation only)'
         required: true
         default: true
         type: boolean
@@ -41,7 +41,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RUST_VERSION: "1.98.1"
+  RUST_VERSION: '1.98.1'
 
 jobs:
   guard-allowed-branch:
@@ -82,7 +82,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           check-version-available: ${{ inputs.publish-to-crates }}
           dry-run: ${{ !inputs.publish-to-crates }}
-          skip-existing: "true"
+          skip-existing: 'true'
 
       - name: Publish ncn-snapshot
         id: publish_snapshot
@@ -93,7 +93,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           check-version-available: ${{ inputs.publish-to-crates }}
           dry-run: ${{ !inputs.publish-to-crates }}
-          skip-existing: "true"
+          skip-existing: 'true'
 
       - name: Publish squads-client
         id: publish_squads_client
@@ -104,7 +104,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           check-version-available: ${{ inputs.publish-to-crates }}
           dry-run: ${{ !inputs.publish-to-crates }}
-          skip-existing: "true"
+          skip-existing: 'true'
 
       - name: Publish ncn-ledger
         id: publish_ledger
@@ -115,7 +115,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           check-version-available: ${{ inputs.publish-to-crates }}
           dry-run: ${{ !inputs.publish-to-crates }}
-          skip-existing: "true"
+          skip-existing: 'true'
 
       # cargo publish returning does not guarantee the version is visible in
       # the sparse index yet, and the CLI publishes below resolve their
@@ -155,7 +155,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           check-version-available: ${{ inputs.publish-to-crates }}
           dry-run: ${{ !inputs.publish-to-crates }}
-          skip-existing: "true"
+          skip-existing: 'true'
 
       - name: Publish svmgov
         id: publish_svmgov
@@ -166,7 +166,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           check-version-available: ${{ inputs.publish-to-crates }}
           dry-run: ${{ !inputs.publish-to-crates }}
-          skip-existing: "true"
+          skip-existing: 'true'
 
       - name: Publish summary
         if: always()

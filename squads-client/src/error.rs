@@ -29,9 +29,7 @@ pub enum SquadsError {
     },
 
     /// The on-chain account's leading 8-byte discriminator did not match what was expected.
-    #[error(
-        "discriminator mismatch for {type_name}: expected {expected:?}, got {actual:?}"
-    )]
+    #[error("discriminator mismatch for {type_name}: expected {expected:?}, got {actual:?}")]
     DiscriminatorMismatch {
         /// The Rust type whose discriminator was expected.
         type_name: &'static str,

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect } from 'react';
 
 /**
  * Hook to track when a component has mounted on the client
@@ -6,11 +6,11 @@ import { useState, useEffect } from "react";
  * @returns boolean indicating if the component has mounted
  */
 export function useMounted() {
-  const [mounted, setMounted] = useState(false);
+    const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
-  return mounted;
+    return mounted;
 }

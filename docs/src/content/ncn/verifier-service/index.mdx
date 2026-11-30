@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Verifier Service
 
@@ -7,6 +7,7 @@ The Verifier Service is a standalone Rust/Axum HTTP service that operators run a
 **Default port:** `3000`
 
 ---
+
 ## Start Here (Server)
 
 For a user-friendly server install flow, use the dropdown in the left sidebar:
@@ -22,6 +23,7 @@ The rest of this page mainly documents environment variables and API endpoints.
 ## Purpose
 
 When a validator or delegator wants to cast a governance vote, they need:
+
 1. Their `MetaMerkleLeaf` (stake weight data)
 2. The `meta_merkle_proof` (sibling hashes from their leaf to the root)
 3. For delegators: their `StakeMerkleLeaf` and `stake_merkle_proof`
@@ -32,21 +34,22 @@ Rather than computing these from the raw snapshot file, clients query the verifi
 
 ## Environment Variables
 
-| Variable | Default | Required | Description |
-|---|---|---|---|
-| `OPERATOR_PUBKEY` | — | **Yes** | Base58 operator public key for upload authentication |
-| `METRICS_AUTH_TOKEN` | — | **Yes** | Token for the `/admin/stats` endpoint, sent as the raw value of an `X-Metrics-Token` header (not `Authorization: Bearer`) |
-| `DB_PATH` | `/data/governance.db` | No | SQLite database path (`:memory:` for tests) |
-| `PORT` | `3000` | No | HTTP listen port |
-| `SQLITE_MAX_CONNECTIONS` | `4` (file) / `1` (memory) | No | Connection pool size |
-| `UPLOAD_BODY_LIMIT` | `104857600` (100 MiB) | No | Max upload body size in bytes |
-| `GLOBAL_REFILL_INTERVAL` | `10` | No | Global rate limit: requests/second |
-| `GLOBAL_RATE_BURST` | `10` | No | Global rate limit burst size |
-| `UPLOAD_REFILL_INTERVAL` | `60` | No | Upload rate limit: requests/second |
-| `UPLOAD_RATE_BURST` | `2` | No | Upload rate limit burst size |
-| `NCN_SNAPSHOT_MAX_MB` | `256` | No | Max decompressed snapshot size (MiB) |
+| Variable                 | Default                   | Required | Description                                                                                                               |
+| ------------------------ | ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `OPERATOR_PUBKEY`        | —                         | **Yes**  | Base58 operator public key for upload authentication                                                                      |
+| `METRICS_AUTH_TOKEN`     | —                         | **Yes**  | Token for the `/admin/stats` endpoint, sent as the raw value of an `X-Metrics-Token` header (not `Authorization: Bearer`) |
+| `DB_PATH`                | `/data/governance.db`     | No       | SQLite database path (`:memory:` for tests)                                                                               |
+| `PORT`                   | `3000`                    | No       | HTTP listen port                                                                                                          |
+| `SQLITE_MAX_CONNECTIONS` | `4` (file) / `1` (memory) | No       | Connection pool size                                                                                                      |
+| `UPLOAD_BODY_LIMIT`      | `104857600` (100 MiB)     | No       | Max upload body size in bytes                                                                                             |
+| `GLOBAL_REFILL_INTERVAL` | `10`                      | No       | Global rate limit: requests/second                                                                                        |
+| `GLOBAL_RATE_BURST`      | `10`                      | No       | Global rate limit burst size                                                                                              |
+| `UPLOAD_REFILL_INTERVAL` | `60`                      | No       | Upload rate limit: requests/second                                                                                        |
+| `UPLOAD_RATE_BURST`      | `2`                       | No       | Upload rate limit burst size                                                                                              |
+| `NCN_SNAPSHOT_MAX_MB`    | `256`                     | No       | Max decompressed snapshot size (MiB)                                                                                      |
 
 ---
+
 ## Server Requirements
 
 - Ubuntu server (recommended) with `sudo` access
@@ -57,6 +60,7 @@ Rather than computing these from the raw snapshot file, clients query the verifi
 - A `METRICS_AUTH_TOKEN` (used for `/admin/stats`)
 
 ---
+
 ## Install & Start on the Server (Docker)
 
 Deploy flow (single path):
@@ -78,10 +82,12 @@ During the run, you will be prompted to select `mainnet` vs `testnet`, then ente
 The Docker image tag is auto-selected as `verifier-service:latest-mainnet` or `verifier-service:latest-testnet` (there is no separate `IMAGE` prompt).
 
 <Callout type="info">
-  `make install-verifier-service` runs `setup.sh`, which starts container `verifier`, persists data under `/srv/verifier/data`, and skips `docker pull` if the image tag already exists locally.
+    `make install-verifier-service` runs `setup.sh`, which starts container `verifier`, persists data under
+    `/srv/verifier/data`, and skips `docker pull` if the image tag already exists locally.
 </Callout>
 
 ---
+
 ## Verify the Deployment
 
 Run these commands on the server:
@@ -100,6 +106,7 @@ sudo docker logs --tail=200 verifier
 ```
 
 ---
+
 ## Upgrade / Re-deploy
 
 To upgrade to a new version:
@@ -109,6 +116,7 @@ To upgrade to a new version:
 Persistent data stays mounted under `/srv/verifier/data`, so upgrades should not require re-uploading everything.
 
 ---
+
 ## API Reference
 
 ### `POST /upload`
@@ -119,16 +127,17 @@ Upload and index a snapshot. Only the whitelisted operator (identified by `OPERA
 
 **Request:** `multipart/form-data`
 
-| Field | Type | Description |
-|---|---|---|
-| `slot` | string | Snapshot slot number |
-| `network` | string | Network identifier (e.g., `mainnet`, `testnet`) |
-| `merkle_root` | string | Base58-encoded Merkle root |
+| Field           | Type   | Description                                                                                                                                                                   |
+| --------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slot`          | string | Snapshot slot number                                                                                                                                                          |
+| `network`       | string | Network identifier (e.g., `mainnet`, `testnet`)                                                                                                                               |
+| `merkle_root`   | string | Base58-encoded Merkle root                                                                                                                                                    |
 | `snapshot_hash` | string | Base58-encoded snapshot content hash. Must appear before the `file` part — the server verifies the signature before reading the file, then recomputes this hash and compares. |
-| `signature` | string | Base58-encoded Ed25519 signature |
-| `file` | binary | The snapshot `.zip` file |
+| `signature`     | string | Base58-encoded Ed25519 signature                                                                                                                                              |
+| `file`          | binary | The snapshot `.zip` file                                                                                                                                                      |
 
 **On upload:**
+
 1. Verifies the Ed25519 signature against `OPERATOR_PUBKEY`
 2. Decompresses and Borsh-deserializes the snapshot
 3. Validates size against `NCN_SNAPSHOT_MAX_MB`
@@ -159,10 +168,10 @@ curl http://localhost:3000/version
 
 ```json
 {
-  "name": "verifier-service",
-  "version": "0.1.0",
-  "git_hash": "abc1234",
-  "build_time_unix": 1710000000
+    "name": "verifier-service",
+    "version": "0.1.0",
+    "git_hash": "abc1234",
+    "build_time_unix": 1710000000
 }
 ```
 
@@ -180,11 +189,11 @@ curl "http://localhost:3000/meta?network=mainnet"
 
 ```json
 {
-  "network": "mainnet",
-  "slot": 300000000,
-  "merkle_root": "AbCd...",
-  "snapshot_hash": "XyZw...",
-  "created_at": "2025-01-01T00:00:00Z"
+    "network": "mainnet",
+    "slot": 300000000,
+    "merkle_root": "AbCd...",
+    "snapshot_hash": "XyZw...",
+    "created_at": "2025-01-01T00:00:00Z"
 }
 ```
 
@@ -202,20 +211,20 @@ curl "http://localhost:3000/voter/AbCd...?network=mainnet"
 
 ```json
 {
-  "voting_wallet": "AbCd...",
-  "vote_accounts": [
-    {
-      "vote_account": "VoTe...",
-      "active_stake": 1000000000000,
-      "stake_merkle_root": "MrKl...",
-      "stake_accounts": [
+    "voting_wallet": "AbCd...",
+    "vote_accounts": [
         {
-          "stake_account": "StAk...",
-          "active_stake": 500000000000
+            "vote_account": "VoTe...",
+            "active_stake": 1000000000000,
+            "stake_merkle_root": "MrKl...",
+            "stake_accounts": [
+                {
+                    "stake_account": "StAk...",
+                    "active_stake": 500000000000
+                }
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }
 ```
 
@@ -233,17 +242,13 @@ curl "http://localhost:3000/proof/vote_account/VoTe...?network=mainnet"
 
 ```json
 {
-  "meta_merkle_leaf": {
-    "voting_wallet": "AbCd...",
-    "vote_account":  "VoTe...",
-    "stake_merkle_root": "MrKl...",
-    "active_stake": 1000000000000
-  },
-  "meta_merkle_proof": [
-    "SiblingHash1Base58...",
-    "SiblingHash2Base58...",
-    "SiblingHash3Base58..."
-  ]
+    "meta_merkle_leaf": {
+        "voting_wallet": "AbCd...",
+        "vote_account": "VoTe...",
+        "stake_merkle_root": "MrKl...",
+        "active_stake": 1000000000000
+    },
+    "meta_merkle_proof": ["SiblingHash1Base58...", "SiblingHash2Base58...", "SiblingHash3Base58..."]
 }
 ```
 
@@ -263,15 +268,13 @@ curl "http://localhost:3000/proof/stake_account/StAk...?network=mainnet"
 
 ```json
 {
-  "stake_merkle_leaf": {
-    "voting_wallet": "AbCd...",
-    "stake_account": "StAk...",
-    "active_stake": 500000000000
-  },
-  "stake_merkle_proof": [
-    "SiblingHash1Base58..."
-  ],
-  "vote_account": "VoTe..."
+    "stake_merkle_leaf": {
+        "voting_wallet": "AbCd...",
+        "stake_account": "StAk...",
+        "active_stake": 500000000000
+    },
+    "stake_merkle_proof": ["SiblingHash1Base58..."],
+    "vote_account": "VoTe..."
 }
 ```
 
@@ -295,37 +298,37 @@ The service uses SQLite with three tables:
 
 ### `vote_account_records`
 
-| Column | Type | Description |
-|---|---|---|
-| `network` | TEXT | Network identifier |
-| `snapshot_slot` | INTEGER | Slot |
-| `vote_account` | TEXT | Validator vote account (base58) |
-| `voting_wallet` | TEXT | Voting wallet (base58) |
-| `stake_merkle_root` | TEXT | Base58 stake Merkle root |
-| `active_stake` | INTEGER | Total active stake (lamports) |
-| `meta_merkle_proof` | TEXT (JSON array) | Array of base58 sibling hashes |
+| Column              | Type              | Description                     |
+| ------------------- | ----------------- | ------------------------------- |
+| `network`           | TEXT              | Network identifier              |
+| `snapshot_slot`     | INTEGER           | Slot                            |
+| `vote_account`      | TEXT              | Validator vote account (base58) |
+| `voting_wallet`     | TEXT              | Voting wallet (base58)          |
+| `stake_merkle_root` | TEXT              | Base58 stake Merkle root        |
+| `active_stake`      | INTEGER           | Total active stake (lamports)   |
+| `meta_merkle_proof` | TEXT (JSON array) | Array of base58 sibling hashes  |
 
 ### `stake_account_records`
 
-| Column | Type | Description |
-|---|---|---|
-| `network` | TEXT | Network identifier |
-| `snapshot_slot` | INTEGER | Slot |
-| `stake_account` | TEXT | Stake account (base58) |
-| `vote_account` | TEXT | Parent validator vote account |
-| `voting_wallet` | TEXT | Voting wallet (base58) |
-| `active_stake` | INTEGER | Stake amount (lamports) |
+| Column               | Type              | Description                    |
+| -------------------- | ----------------- | ------------------------------ |
+| `network`            | TEXT              | Network identifier             |
+| `snapshot_slot`      | INTEGER           | Slot                           |
+| `stake_account`      | TEXT              | Stake account (base58)         |
+| `vote_account`       | TEXT              | Parent validator vote account  |
+| `voting_wallet`      | TEXT              | Voting wallet (base58)         |
+| `active_stake`       | INTEGER           | Stake amount (lamports)        |
 | `stake_merkle_proof` | TEXT (JSON array) | Array of base58 sibling hashes |
 
 ### `snapshot_meta_records`
 
-| Column | Type | Description |
-|---|---|---|
-| `network` | TEXT | Network identifier |
-| `slot` | INTEGER | Snapshot slot |
-| `merkle_root` | TEXT | Base58 Merkle root |
-| `snapshot_hash` | TEXT | Base58 snapshot content hash |
-| `created_at` | TEXT | ISO 8601 UTC timestamp |
+| Column          | Type    | Description                  |
+| --------------- | ------- | ---------------------------- |
+| `network`       | TEXT    | Network identifier           |
+| `slot`          | INTEGER | Snapshot slot                |
+| `merkle_root`   | TEXT    | Base58 Merkle root           |
+| `snapshot_hash` | TEXT    | Base58 snapshot content hash |
+| `created_at`    | TEXT    | ISO 8601 UTC timestamp       |
 
 ---
 
@@ -344,7 +347,8 @@ cargo build --release -p verifier-service
 ```
 
 <Callout type="info">
-  The verifier service is operator infrastructure. Validators and stakers use the public read endpoints (`/proof/*`) but do not need to run their own instance.
+    The verifier service is operator infrastructure. Validators and stakers use the public read endpoints (`/proof/*`)
+    but do not need to run their own instance.
 </Callout>
 
 ---
@@ -353,9 +357,9 @@ cargo build --release -p verifier-service
 
 The service has two independent rate limiters:
 
-| Limiter | Default | Applies to |
-|---|---|---|
-| Global | 10 req/s, burst 10 | All endpoints |
-| Upload | 1 req/60s, burst 2 | `POST /upload` only |
+| Limiter | Default            | Applies to          |
+| ------- | ------------------ | ------------------- |
+| Global  | 10 req/s, burst 10 | All endpoints       |
+| Upload  | 1 req/60s, burst 2 | `POST /upload` only |
 
 Configure via `GLOBAL_REFILL_INTERVAL`, `GLOBAL_RATE_BURST`, `UPLOAD_REFILL_INTERVAL`, `UPLOAD_RATE_BURST`.

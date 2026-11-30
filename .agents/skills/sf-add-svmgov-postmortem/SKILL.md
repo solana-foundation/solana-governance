@@ -2,8 +2,8 @@
 name: sf-add-svmgov-postmortem
 description: Add a completed SVMGov proposal vote postmortem to this repository using the svmgov CLI, finalized Solana mainnet program accounts, and exact stake-weighted accounting. Use when the user asks to "add a proposal postmortem", "write an SVMGov vote postmortem", "analyze a completed governance proposal", or extend `vote-postmortem/` with another proposal.
 metadata:
-  author: Solana Foundation
-  version: 1.1.0
+    author: Solana Foundation
+    version: 1.1.0
 ---
 
 # Add an SVMGov vote postmortem
@@ -24,13 +24,13 @@ Requires the `svmgov` CLI with the `vote-breakdown` command and Solana mainnet R
 
 1. Fetch the exact vote breakdown:
 
-   ```bash
-   NO_DNA=1 svmgov --rpc-url <MAINNET_RPC_URL> vote-breakdown <PROPOSAL_ID>
-   ```
+    ```bash
+    NO_DNA=1 svmgov --rpc-url <MAINNET_RPC_URL> vote-breakdown <PROPOSAL_ID>
+    ```
 
-   For machine-readable data, append `--json`. Lamport amounts in JSON are decimal strings; preserve them as integers when processing the result.
+    For machine-readable data, append `--json`. Lamport amounts in JSON are decimal strings; preserve them as integers when processing the result.
 
-   The command derives account sizes and proposal filters from its bundled IDL, decodes accounts with Anchor-generated types, and queries sequentially at finalized commitment. It reports validator and staker category amounts, original validator stake, overridden stake, account counts, rounding differences, proposal status, and query time. It checks category totals and account counts against the proposal before printing a report. Unsupported account layouts and failed reconciliations return an error; investigate rather than publishing inconsistent totals. If the command is unavailable, build the current CLI from `svmgov/cli/`.
+    The command derives account sizes and proposal filters from its bundled IDL, decodes accounts with Anchor-generated types, and queries sequentially at finalized commitment. It reports validator and staker category amounts, original validator stake, overridden stake, account counts, rounding differences, proposal status, and query time. It checks category totals and account counts against the proposal before printing a report. Unsupported account layouts and failed reconciliations return an error; investigate rather than publishing inconsistent totals. If the command is unavailable, build the current CLI from `svmgov/cli/`.
 
 2. Record the title, exact status, query date, vote breakdown, validator vote overridden, and account reconciliation from the output. Check that voting has ended before writing a postmortem. A finalized RPC commitment describes the data's confirmation level; it does not mean the proposal's voting period has ended.
 
@@ -73,11 +73,11 @@ Integer basis-point distribution can leave a few lamports between raw stake and 
 
 Amounts are in SOL. Percentages show the for/against/abstain share within each source row. See the shared [methodology](../.agents/skills/sf-add-svmgov-postmortem/SKILL.md#accounting-methodology).
 
-| Source | For (SOL) | Against (SOL) | Abstain (SOL) |
-| --- | ---: | ---: | ---: |
-| Total | <TOTAL_FOR> (<PERCENT>%) | <TOTAL_AGAINST> (<PERCENT>%) | <TOTAL_ABSTAIN> (<PERCENT>%) |
-| Validators | <VALIDATOR_FOR> (<PERCENT>%) | <VALIDATOR_AGAINST> (<PERCENT>%) | <VALIDATOR_ABSTAIN> (<PERCENT>%) |
-| Staker overrides | <STAKER_FOR> (<PERCENT>%) | <STAKER_AGAINST> (<PERCENT>%) | <STAKER_ABSTAIN> (<PERCENT>%) |
+| Source           |                    For (SOL) |                    Against (SOL) |                    Abstain (SOL) |
+| ---------------- | ---------------------------: | -------------------------------: | -------------------------------: |
+| Total            |     <TOTAL_FOR> (<PERCENT>%) |     <TOTAL_AGAINST> (<PERCENT>%) |     <TOTAL_ABSTAIN> (<PERCENT>%) |
+| Validators       | <VALIDATOR_FOR> (<PERCENT>%) | <VALIDATOR_AGAINST> (<PERCENT>%) | <VALIDATOR_ABSTAIN> (<PERCENT>%) |
+| Staker overrides |    <STAKER_FOR> (<PERCENT>%) |    <STAKER_AGAINST> (<PERCENT>%) |    <STAKER_ABSTAIN> (<PERCENT>%) |
 
 Validator vote overridden: **<OVERRIDDEN_SOL> SOL / <ORIGINAL_VALIDATOR_STAKE_SOL> SOL = <PERCENT>%**
 

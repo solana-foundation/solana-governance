@@ -2,10 +2,10 @@
 //! on. If any of these tests start failing, it means a wire-format-affecting change
 //! happened and downstream Squads transactions will be rejected on-chain.
 
+use solana_program::pubkey::Pubkey;
 use squads_client::discriminator::{account_discriminator, instruction_discriminator};
 use squads_client::pda::{multisig_pda, proposal_pda, transaction_pda, vault_pda};
 use squads_client::PROGRAM_ID;
-use solana_program::pubkey::Pubkey;
 
 // ============================================================================
 // Discriminator regression tests

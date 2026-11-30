@@ -1,19 +1,14 @@
-import { useMemo } from "react";
-import { useWalletStakeAccounts } from "./useWalletStakeAccounts";
+import { useMemo } from 'react';
 
-export function useStakerVotingPower(
-  userPubKey: string | undefined,
-  enabled = true
-) {
-  const { data: stakeAccounts, isLoading } = useWalletStakeAccounts(
-    userPubKey,
-    enabled
-  );
+import { useWalletStakeAccounts } from './useWalletStakeAccounts';
 
-  const votingPower = useMemo(
-    () => stakeAccounts?.reduce((acc, curr) => acc + curr.activeStake, 0n),
-    [stakeAccounts]
-  );
+export function useStakerVotingPower(userPubKey: string | undefined, enabled = true) {
+    const { data: stakeAccounts, isLoading } = useWalletStakeAccounts(userPubKey, enabled);
 
-  return { votingPower, isLoading: isLoading };
+    const votingPower = useMemo(
+        () => stakeAccounts?.reduce((acc, curr) => acc + curr.activeStake, 0n),
+        [stakeAccounts],
+    );
+
+    return { votingPower, isLoading: isLoading };
 }

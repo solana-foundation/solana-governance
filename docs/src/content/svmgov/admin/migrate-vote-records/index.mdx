@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Migrate Vote Records
 
@@ -11,7 +11,9 @@ Vote delegation added a `delegate_signer: Option<Pubkey>` field to every `Vote` 
 `migrate-vote-records` is **permissionless** and runs once per deployment. It finds every legacy record, grows each to the current size with `delegate_signer = None`, and charges the signer the added rent (about 0.00023 SOL per record) plus transaction fees. Records are migrated in batches of 25; re-running the command is safe because records already at the current size are skipped.
 
 <Callout type="warning">
-  Run this immediately after deploying the program version that introduced vote delegation. Until it completes, votes and overrides from earlier proposals do not load in the frontend or CLI, and any in-progress proposal's existing votes cannot be modified or overridden.
+    Run this immediately after deploying the program version that introduced vote delegation. Until it completes, votes
+    and overrides from earlier proposals do not load in the frontend or CLI, and any in-progress proposal's existing
+    votes cannot be modified or overridden.
 </Callout>
 
 ## Usage
@@ -22,16 +24,16 @@ svmgov migrate-vote-records
 
 ## Arguments
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--dry-run` | flag | No | Count the legacy records without sending transactions |
+| Argument    | Type | Required | Description                                           |
+| ----------- | ---- | -------- | ----------------------------------------------------- |
+| `--dry-run` | flag | No       | Count the legacy records without sending transactions |
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--keypair <PATH>` | `-k` | Path to keypair JSON (pays rent and fees) |
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option             | Short | Description                               |
+| ------------------ | ----- | ----------------------------------------- |
+| `--keypair <PATH>` | `-k`  | Path to keypair JSON (pays rent and fees) |
+| `--rpc-url <URL>`  | `-r`  | Custom RPC URL                            |
 
 ## Examples
 

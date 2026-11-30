@@ -1,9 +1,9 @@
 {
-  "editor.formatOnSave": true,
-  // Oxfmt cannot format a range, so format the whole file on save.
-  "editor.formatOnSaveMode": "file",
-  "editor.defaultFormatter": "oxc.oxc-vscode",
-  "[rust]": {
-    "editor.defaultFormatter": "rust-lang.rust-analyzer"
-  }
+    "editor.formatOnSave": true,
+    // Oxfmt cannot format a range, so format the whole file on save.
+    "editor.formatOnSaveMode": "file",
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer"
+    }
 }

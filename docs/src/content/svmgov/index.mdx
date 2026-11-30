@@ -1,4 +1,4 @@
-import { Cards, Callout, Steps } from 'nextra/components'
+import { Cards, Callout, Steps } from 'nextra/components';
 
 # svmgov — Solana Governance
 
@@ -7,7 +7,8 @@ import { Cards, Callout, Steps } from 'nextra/components'
 `svmgov` is an Anchor-based Solana program that implements the full governance lifecycle for Solana validators. Voting power is derived directly from active stake — weights are verified cryptographically using Merkle proofs from the [NCN snapshot system](/ncn).
 
 <Callout type="info">
-  New here? Start with <a href="/svmgov/terminology">Terminology</a> before diving into program internals and workflows.
+    New here? Start with <a href="/svmgov/terminology">Terminology</a> before diving into program internals and
+    workflows.
 </Callout>
 
 ## What is svmgov?
@@ -41,6 +42,7 @@ A validator with enough stake to satisfy `min_proposal_stake_lamports` calls `cr
 ### Support Phase
 
 Other validators call `support_proposal`. Each supporter's stake is added to `cluster_support_lamports`. Once the total crosses `cluster_support_pct_min_bps` (default: 1500 bps = 15%) of total cluster stake:
+
 - `proposal.voting = true`
 - `snapshot_slot` is computed from the target epoch's start slot plus the configured `snapshot_slot_offset`
 - `consensus_result` PDA is derived
@@ -53,6 +55,7 @@ While the proposal is in the support phase (or shortly after), NCN operators gen
 ### Voting Phase
 
 Validators call `cast_vote` with their vote allocation in basis points (for/against/abstain, must sum to 10,000). The program:
+
 1. Reads the validator's `MetaMerkleProof` PDA
 2. CPIs to `ncn-snapshot::verify_merkle_proof`
 3. Records the weighted vote on the `Proposal` account
@@ -69,38 +72,38 @@ After `end_epoch`, anyone calls `finalize_proposal`. The proposal's `finalized =
 
 ## Key Features
 
-| Feature | Description |
-|---|---|
-| Stake-weighted voting | Each vote weighted by active stake from NCN snapshot |
-| Merkle proof verification | Stake weights verified on-chain, no trusted oracle |
-| Delegator sovereignty | Stakers can override validators using stake account proofs |
-| Two-step proposals | Support phase prevents spam; only sufficiently backed proposals reach voting |
-| Permissionless finalization | Anyone can finalize after voting ends |
-| GitHub-linked descriptions | Full proposal text lives off-chain (GitHub), on-chain stores the link |
+| Feature                     | Description                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| Stake-weighted voting       | Each vote weighted by active stake from NCN snapshot                         |
+| Merkle proof verification   | Stake weights verified on-chain, no trusted oracle                           |
+| Delegator sovereignty       | Stakers can override validators using stake account proofs                   |
+| Two-step proposals          | Support phase prevents spam; only sufficiently backed proposals reach voting |
+| Permissionless finalization | Anyone can finalize after voting ends                                        |
+| GitHub-linked descriptions  | Full proposal text lives off-chain (GitHub), on-chain stores the link        |
 
 ## Core Concepts Map
 
-| Concept | Where to read | Why it matters |
-|---|---|---|
-| Lifecycle and governance flow | This page | Understand state transitions and responsibilities |
-| Terms and glossary | [`/svmgov/terminology`](/svmgov/terminology) | Build shared vocabulary before reading instruction docs |
-| Accounts/instructions/errors | [`/svmgov/program`](/svmgov/program) | Deep technical source of truth for integrators |
-| Validator actions | [`/svmgov/validators`](/svmgov/validators) | Operational guide for proposal creation/support/voting |
-| Delegator actions | [`/svmgov/stakers`](/svmgov/stakers) | Override flow and stake-account-level participation |
+| Concept                       | Where to read                                | Why it matters                                          |
+| ----------------------------- | -------------------------------------------- | ------------------------------------------------------- |
+| Lifecycle and governance flow | This page                                    | Understand state transitions and responsibilities       |
+| Terms and glossary            | [`/svmgov/terminology`](/svmgov/terminology) | Build shared vocabulary before reading instruction docs |
+| Accounts/instructions/errors  | [`/svmgov/program`](/svmgov/program)         | Deep technical source of truth for integrators          |
+| Validator actions             | [`/svmgov/validators`](/svmgov/validators)   | Operational guide for proposal creation/support/voting  |
+| Delegator actions             | [`/svmgov/stakers`](/svmgov/stakers)         | Override flow and stake-account-level participation     |
 
 ## Program Constants
 
-| Constant | Value | Description |
-|---|---|---|
-| `BASIS_POINTS_MAX` | `10,000` | Total basis points = 100% |
-| `MAX_TITLE_ACCOUNT_SIZE` | `200 bytes` | Maximum bytes allocated for title |
-| `MAX_DESC_ACCOUNT_SIZE` | `500 bytes` | Maximum bytes allocated for description |
+| Constant                 | Value       | Description                             |
+| ------------------------ | ----------- | --------------------------------------- |
+| `BASIS_POINTS_MAX`       | `10,000`    | Total basis points = 100%               |
+| `MAX_TITLE_ACCOUNT_SIZE` | `200 bytes` | Maximum bytes allocated for title       |
+| `MAX_DESC_ACCOUNT_SIZE`  | `500 bytes` | Maximum bytes allocated for description |
 
 ## Explore
 
 <Cards>
-  <Cards.Card title="Terminology" href="/svmgov/terminology" />
-  <Cards.Card title="Program Reference" href="/svmgov/program" />
-  <Cards.Card title="For Validators" href="/svmgov/validators" />
-  <Cards.Card title="For Stakers" href="/svmgov/stakers" />
+    <Cards.Card title="Terminology" href="/svmgov/terminology" />
+    <Cards.Card title="Program Reference" href="/svmgov/program" />
+    <Cards.Card title="For Validators" href="/svmgov/validators" />
+    <Cards.Card title="For Stakers" href="/svmgov/stakers" />
 </Cards>

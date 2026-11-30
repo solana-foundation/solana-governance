@@ -27,10 +27,10 @@ ncn-ledger = { path = "../ledger", version = "0.6.0-40200" }
 ncn-merkle-tree = { path = "../merkle-tree", version = "0.6.0-40200" }
 # The SDK account/bincode feature conflicts with Agave 4.4's wincode API.
 solana-account = "5.0.0"
-solana-accounts-db            = { version = "=4.4.0", features = ["agave-unstable-api"] }
-solana-runtime                = { version = "=4.4.0", features = ["agave-unstable-api"] }
-solana-vote                   = { version = "=4.4.0", features = ["agave-unstable-api"] }
-solana-vote-program           = { version = "=4.4.0", default-features = false, features = ["agave-unstable-api"] }
+solana-accounts-db = { version = "=4.4.0", features = ["agave-unstable-api"] }
+solana-runtime = { version = "=4.4.0", features = ["agave-unstable-api"] }
+solana-vote = { version = "=4.4.0", features = ["agave-unstable-api"] }
+solana-vote-program = { version = "=4.4.0", default-features = false, features = ["agave-unstable-api"] }
 solana-program = { version = "4.0.0", default-features = false, features = [] }
 solana-sdk = "=4.0.1"
 solana-stake-interface = { version = "=5.0.0", features = ["sysvar", "serde"] }

@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Update Global Config
 
@@ -21,28 +21,29 @@ svmgov -k <ADMIN_KEYPAIR> update-global-config \
 
 All arguments are optional; omit the ones you don't want to change. Same meanings and bounds as [`init-global-config`](/svmgov/admin/init-global-config):
 
-| Argument | Type | Bound |
-|---|---|---|
-| `--max-title-length` | u16 | 1–200 (bytes) |
-| `--max-description-length` | u16 | 1–500 (bytes) |
-| `--max-support-epochs` | u64 | |
-| `--min-proposal-stake-lamports` | u64 | |
-| `--cluster-support-pct-min-bps` | u64 | 0–10,000 |
-| `--discussion-epochs` | u64 | |
-| `--voting-epochs` | u64 | |
-| `--snapshot-epoch-extension` | u64 | |
-| `--snapshot-slot-offset` | i64 | May be negative; maximum 414,000 to preserve the NCN consensus window |
+| Argument                        | Type | Bound                                                                 |
+| ------------------------------- | ---- | --------------------------------------------------------------------- |
+| `--max-title-length`            | u16  | 1–200 (bytes)                                                         |
+| `--max-description-length`      | u16  | 1–500 (bytes)                                                         |
+| `--max-support-epochs`          | u64  |                                                                       |
+| `--min-proposal-stake-lamports` | u64  |                                                                       |
+| `--cluster-support-pct-min-bps` | u64  | 0–10,000                                                              |
+| `--discussion-epochs`           | u64  |                                                                       |
+| `--voting-epochs`               | u64  |                                                                       |
+| `--snapshot-epoch-extension`    | u64  |                                                                       |
+| `--snapshot-slot-offset`        | i64  | May be negative; maximum 414,000 to preserve the NCN consensus window |
 
 <Callout type="info">
-  Out-of-bounds values are rejected client-side before sending and on-chain, including snapshot offsets above 414,000 slots.
+    Out-of-bounds values are rejected client-side before sending and on-chain, including snapshot offsets above 414,000
+    slots.
 </Callout>
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--keypair <PATH>` | `-k` | Path to the admin keypair |
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option             | Short | Description               |
+| ------------------ | ----- | ------------------------- |
+| `--keypair <PATH>` | `-k`  | Path to the admin keypair |
+| `--rpc-url <URL>`  | `-r`  | Custom RPC URL            |
 
 ## Related
 

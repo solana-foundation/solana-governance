@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Terminology
 
@@ -21,6 +21,7 @@ The on-chain vote collection account for a specific `snapshot_slot`. Created onc
 ### Ballot
 
 The identity of a single snapshot — a pair of:
+
 - `meta_merkle_root: [u8; 32]` — Merkle root of the entire stake distribution tree
 - `snapshot_hash: [u8; 32]` — SHA-256 hash of the raw snapshot bytes (prevents two different snapshots from having the same root)
 
@@ -66,12 +67,12 @@ The top-level Merkle tree. Each leaf represents one validator's vote account. Co
 
 A single leaf in the `MetaMerkleTree`:
 
-| Field | Description |
-|---|---|
-| `voting_wallet` | The wallet authorized to vote on behalf of this validator (may differ from withdraw authority for stake pools) |
-| `vote_account` | The Solana SPL vote account address |
-| `stake_merkle_root` | Root of the `StakeMerkleTree` for this validator's delegators |
-| `active_stake` | Total lamports of active delegated stake |
+| Field               | Description                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `voting_wallet`     | The wallet authorized to vote on behalf of this validator (may differ from withdraw authority for stake pools) |
+| `vote_account`      | The Solana SPL vote account address                                                                            |
+| `stake_merkle_root` | Root of the `StakeMerkleTree` for this validator's delegators                                                  |
+| `active_stake`      | Total lamports of active delegated stake                                                                       |
 
 **Hash:** `SHA256(0x00 ‖ voting_wallet ‖ vote_account ‖ stake_merkle_root ‖ active_stake.le_bytes)`
 
@@ -83,11 +84,11 @@ A per-validator subtree. Each leaf represents one individual stake account deleg
 
 A single leaf in the `StakeMerkleTree`:
 
-| Field | Description |
-|---|---|
+| Field           | Description                                       |
+| --------------- | ------------------------------------------------- |
 | `voting_wallet` | Same voting wallet as the parent `MetaMerkleLeaf` |
-| `stake_account` | The individual stake account address |
-| `active_stake` | Lamports of active stake in this account |
+| `stake_account` | The individual stake account address              |
+| `active_stake`  | Lamports of active stake in this account          |
 
 **Hash:** `SHA256(0x00 ‖ voting_wallet ‖ stake_account ‖ active_stake.le_bytes)`
 

@@ -5,25 +5,25 @@ release_version = "0.6.0-40200"
 
 [networks.mainnet]
 rpc_url = "https://api.mainnet-beta.solana.com"
-svmgov_program_id       = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
+svmgov_program_id = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
 ncn_snapshot_program_id = "ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf"
 
 [networks.mainnet-staging]
 rpc_url = "https://api.mainnet-beta.solana.com"
-svmgov_program_id       = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
+svmgov_program_id = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
 ncn_snapshot_program_id = "ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf"
 
 [networks.testnet]
 rpc_url = "https://api.testnet.solana.com"
-svmgov_program_id       = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
+svmgov_program_id = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
 ncn_snapshot_program_id = "ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf"
 
 [networks.testnet-staging]
 rpc_url = "https://api.testnet.solana.com"
-svmgov_program_id       = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
+svmgov_program_id = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
 ncn_snapshot_program_id = "ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf"
 
 [networks.localnet]
 rpc_url = "http://localhost:8899"
-svmgov_program_id       = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
+svmgov_program_id = "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
 ncn_snapshot_program_id = "ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf"

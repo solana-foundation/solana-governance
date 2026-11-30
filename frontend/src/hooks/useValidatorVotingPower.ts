@@ -1,19 +1,11 @@
-import { useMemo } from "react";
-import { useValidatorVoteAccounts } from "./useValidatorVoteAccounts";
+import { useMemo } from 'react';
 
-export function useValidatorVotingPower(
-  userPubKey: string | undefined,
-  enabled = true
-) {
-  const { data: voteAccount, isLoading } = useValidatorVoteAccounts(
-    userPubKey,
-    enabled
-  );
+import { useValidatorVoteAccounts } from './useValidatorVoteAccounts';
 
-  const votingPower = useMemo(
-    () => voteAccount?.activeStake ?? 0n,
-    [voteAccount]
-  );
+export function useValidatorVotingPower(userPubKey: string | undefined, enabled = true) {
+    const { data: voteAccount, isLoading } = useValidatorVoteAccounts(userPubKey, enabled);
 
-  return { votingPower, isLoading: isLoading };
+    const votingPower = useMemo(() => voteAccount?.activeStake ?? 0n, [voteAccount]);
+
+    return { votingPower, isLoading: isLoading };
 }

@@ -57,8 +57,12 @@ impl<L, T> AsRef<[T]> for SmallVec<L, T> {
 
 impl<T: BorshSerialize> BorshSerialize for SmallVec<u8, T> {
     fn serialize<W: Write>(&self, writer: &mut W) -> std::io::Result<()> {
-        let len = u8::try_from(self.0.len())
-            .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "SmallVec<u8, T> overflow: length exceeds u8::MAX"))?;
+        let len = u8::try_from(self.0.len()).map_err(|_| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "SmallVec<u8, T> overflow: length exceeds u8::MAX",
+            )
+        })?;
         writer.write_all(&len.to_le_bytes())?;
         for item in &self.0 {
             item.serialize(writer)?;
@@ -69,8 +73,12 @@ impl<T: BorshSerialize> BorshSerialize for SmallVec<u8, T> {
 
 impl<T: BorshSerialize> BorshSerialize for SmallVec<u16, T> {
     fn serialize<W: Write>(&self, writer: &mut W) -> std::io::Result<()> {
-        let len = u16::try_from(self.0.len())
-            .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "SmallVec<u16, T> overflow: length exceeds u16::MAX"))?;
+        let len = u16::try_from(self.0.len()).map_err(|_| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "SmallVec<u16, T> overflow: length exceeds u16::MAX",
+            )
+        })?;
         writer.write_all(&len.to_le_bytes())?;
         for item in &self.0 {
             item.serialize(writer)?;
@@ -179,6 +187,9 @@ mod tests {
         let v: SmallVec<u8, u8> = vec![0u8; 256].into();
         let mut buf = vec![];
         let result = v.serialize(&mut buf);
-        assert!(result.is_err(), "256 elements should overflow u8 length prefix");
+        assert!(
+            result.is_err(),
+            "256 elements should overflow u8 length prefix"
+        );
     }
 }

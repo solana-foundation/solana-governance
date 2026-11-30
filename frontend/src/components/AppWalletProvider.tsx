@@ -1,17 +1,14 @@
-"use client";
+'use client';
 
-import { ReactNode } from "react";
-import { WalletProvider } from "@/contexts/WalletContext";
-import { ConnectorProvider } from "@/components/ConnectorProvider";
+import { ReactNode } from 'react';
 
-export default function AppWalletProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  return (
-    <ConnectorProvider>
-      <WalletProvider>{children}</WalletProvider>
-    </ConnectorProvider>
-  );
+import { ConnectorProvider } from '@/components/ConnectorProvider';
+import { WalletProvider } from '@/contexts/WalletContext';
+
+export default function AppWalletProvider({ children }: { children: ReactNode }) {
+    return (
+        <ConnectorProvider>
+            <WalletProvider>{children}</WalletProvider>
+        </ConnectorProvider>
+    );
 }

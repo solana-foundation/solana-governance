@@ -1,4 +1,4 @@
-import { Callout, Steps, FileTree } from 'nextra/components'
+import { Callout, Steps, FileTree } from 'nextra/components';
 
 # Snapshots
 
@@ -26,6 +26,7 @@ The NCN CLI generates a snapshot from a Solana ledger snapshot using `agave-ledg
 Scan all accounts to find SPL Stake Pool managers. Build a `stake_pool_voter_map` that maps each stake pool's withdraw authority to its designated voting wallet.
 
 The following special mappings are applied:
+
 - **SPL Stake Pools**: withdraw authority PDA → pool manager pubkey
 - **Marinade**: hardcoded withdraw authority `9eG63CdHjsfhHmobHgLtESGC8GabbmRcaSpHAZrtmhco` → ops wallet `opLSF7LdfyWNBby5o6FT8UFsr2A4UGKteECgtLSYrSm`
 - **Sanctum pools**: withdraw authority kept as-is (Sanctum validators vote directly)
@@ -42,6 +43,7 @@ For each validator, collect all its stake accounts as `StakeMerkleLeaf` entries 
 ### Build MetaMerkleLeaves
 
 For each validator, create a `MetaMerkleLeaf`:
+
 ```
 MetaMerkleLeaf {
   voting_wallet:      resolved from stake pool map or withdraw authority
@@ -78,7 +80,7 @@ meta_merkle-{slot}.zip
 ```
 
 <Callout>
-The `.zip` extension is used for compatibility, but the format is actually gzip compression, not ZIP archive format.
+    The `.zip` extension is used for compatibility, but the format is actually gzip compression, not ZIP archive format.
 </Callout>
 
 ## Size Constraints
@@ -137,6 +139,6 @@ The `snapshot_slot` must be strictly greater than the current slot at the time `
 
 ## Environment Variables
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `NCN_SNAPSHOT_MAX_MB` | `256` | Max decompressed snapshot size (MiB) |
+| Variable              | Default | Purpose                              |
+| --------------------- | ------- | ------------------------------------ |
+| `NCN_SNAPSHOT_MAX_MB` | `256`   | Max decompressed snapshot size (MiB) |

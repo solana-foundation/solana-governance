@@ -35,7 +35,9 @@ impl std::fmt::Display for MessageCompileError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::AccountIndexOverflow => write!(f, "account index overflow"),
-            Self::AddressTableLookupIndexOverflow => write!(f, "address lookup table index overflow"),
+            Self::AddressTableLookupIndexOverflow => {
+                write!(f, "address lookup table index overflow")
+            }
             Self::InstructionCompileFailure(msg) => write!(f, "instruction compile failure: {msg}"),
             Self::SolanaCompileError(msg) => write!(f, "solana compile error: {msg}"),
         }
@@ -226,11 +228,13 @@ pub fn try_compile(
 
     let compiled_lookups: Vec<MessageAddressTableLookup> = address_table_lookups
         .into_iter()
-        .map(|lookup: V0MessageAddressTableLookup| MessageAddressTableLookup {
-            account_key: lookup.account_key,
-            writable_indexes: lookup.writable_indexes.into(),
-            readonly_indexes: lookup.readonly_indexes.into(),
-        })
+        .map(
+            |lookup: V0MessageAddressTableLookup| MessageAddressTableLookup {
+                account_key: lookup.account_key,
+                writable_indexes: lookup.writable_indexes.into(),
+                readonly_indexes: lookup.readonly_indexes.into(),
+            },
+        )
         .collect();
 
     Ok(TransactionMessage {
@@ -250,7 +254,11 @@ mod tests {
     use super::*;
     use solana_program::instruction::AccountMeta;
 
-    fn dummy_instruction(program_id: Pubkey, accounts: Vec<AccountMeta>, data: Vec<u8>) -> Instruction {
+    fn dummy_instruction(
+        program_id: Pubkey,
+        accounts: Vec<AccountMeta>,
+        data: Vec<u8>,
+    ) -> Instruction {
         Instruction {
             program_id,
             accounts,
@@ -263,11 +271,7 @@ mod tests {
         let vault = Pubkey::new_unique();
         let prog = Pubkey::new_unique();
         let writable = Pubkey::new_unique();
-        let ix = dummy_instruction(
-            prog,
-            vec![AccountMeta::new(writable, false)],
-            vec![1, 2, 3],
-        );
+        let ix = dummy_instruction(prog, vec![AccountMeta::new(writable, false)], vec![1, 2, 3]);
         let msg = try_compile(&vault, &[ix], &[]).unwrap();
         // The vault is forced to be a writable signer. With one extra writable non-signer
         // and the program ID (readonly non-signer), we should have:

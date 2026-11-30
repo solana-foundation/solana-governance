@@ -198,8 +198,8 @@ apply_sed svmgov/cli/src/constants.rs \
 
 # Frontend default RPC URL map — keep mainnet/testnet pinned to networks.toml.
 apply_sed frontend/src/lib/getRpcUrls.ts \
-  "s|mainnet: \"[^\"]*\"|mainnet: \"$MAINNET_RPC\"|" \
-  "s|testnet: \"[^\"]*\"|testnet: \"$TESTNET_RPC\"|"
+  "s|mainnet: '[^']*'|mainnet: '$MAINNET_RPC'|" \
+  "s|testnet: '[^']*'|testnet: '$TESTNET_RPC'|"
 
 # ncn-router cron job default-rpc match — anchored on the literal
 # "testnet" => "..." arm and the fallback `_ => "https://api.*.solana.com"` arm.

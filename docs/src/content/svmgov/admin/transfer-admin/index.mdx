@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # Transfer Admin
 
@@ -14,7 +14,8 @@ A single-step transfer risks setting `admin` to a key that can't sign, permanent
 Each step is signed by a different party in a **separate transaction**, so this works for multisig-to-multisig handoffs (e.g. two Squads) that cannot co-sign a single transaction.
 
 <Callout type="info">
-  The current admin can re-run `nominate-admin` at any time to change the nominee before it's accepted. A pending nomination grants no authority until accepted.
+    The current admin can re-run `nominate-admin` at any time to change the nominee before it's accepted. A pending
+    nomination grants no authority until accepted.
 </Callout>
 
 ## Step 1 — Nominate
@@ -26,8 +27,8 @@ svmgov -k <CURRENT_ADMIN_KEYPAIR> nominate-admin \
   --new-admin <NEW_ADMIN_PUBKEY>
 ```
 
-| Argument | Type | Description |
-|---|---|---|
+| Argument      | Type            | Description                              |
+| ------------- | --------------- | ---------------------------------------- |
 | `--new-admin` | Pubkey (base58) | The nominee who must accept to take over |
 
 The nominee cannot be the default (all-zero) pubkey (`InvalidAdmin`). Verify the pending nominee with [`show-global-config`](/svmgov/admin/show-global-config).
@@ -49,10 +50,10 @@ On success the signer becomes `GlobalConfig.admin` and `pending_admin` is reset 
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--keypair <PATH>` | `-k` | Path to the signer keypair |
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option             | Short | Description                |
+| ------------------ | ----- | -------------------------- |
+| `--keypair <PATH>` | `-k`  | Path to the signer keypair |
+| `--rpc-url <URL>`  | `-r`  | Custom RPC URL             |
 
 ## Related
 

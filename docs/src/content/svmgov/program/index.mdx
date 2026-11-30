@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from 'nextra/components';
 
 # svmgov Program Reference
 
@@ -7,7 +7,8 @@ import { Callout } from 'nextra/components'
 Complete reference for all on-chain accounts, instructions, and error codes in the `svmgov` Anchor program.
 
 <Callout type="info">
-  If any term is unfamiliar, use the <a href="/svmgov/terminology">svmgov Terminology</a> page as a glossary while reading this reference.
+    If any term is unfamiliar, use the <a href="/svmgov/terminology">svmgov Terminology</a> page as a glossary while
+    reading this reference.
 </Callout>
 
 ---
@@ -20,20 +21,20 @@ Complete reference for all on-chain accounts, instructions, and error codes in t
 
 The global governance configuration singleton. Initialized by the admin once.
 
-| Field | Type | Description |
-|---|---|---|
-| `admin` | `Pubkey` | Admin who can update config. Set to the program upgrade authority at init; transferable via the two-step `nominate_admin` / `accept_admin` flow |
-| `pending_admin` | `Option<Pubkey>` | Nominated next admin awaiting acceptance; `None` when no transfer is in progress |
-| `max_title_length` | `u16` | Maximum bytes in a proposal title (≤ 200) |
-| `max_description_length` | `u16` | Maximum bytes in a proposal description (≤ 500) |
-| `max_support_epochs` | `u64` | Max epochs a proposal can remain in the support phase |
-| `min_proposal_stake_lamports` | `u64` | Minimum stake (lamports) to create a proposal |
-| `cluster_support_pct_min_bps` | `u64` | % of cluster stake required to activate voting (basis points) |
-| `discussion_epochs` | `u64` | Epochs reserved for discussion after voting is activated |
-| `voting_epochs` | `u64` | Number of epochs in the active voting window |
-| `snapshot_epoch_extension` | `u64` | Epochs of extension before the snapshot slot is set |
-| `snapshot_slot_offset` | `i64` | Slot offset from the target epoch start slot; may be negative if the computed slot remains in the future |
-| `bump` | `u8` | PDA bump |
+| Field                         | Type             | Description                                                                                                                                     |
+| ----------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin`                       | `Pubkey`         | Admin who can update config. Set to the program upgrade authority at init; transferable via the two-step `nominate_admin` / `accept_admin` flow |
+| `pending_admin`               | `Option<Pubkey>` | Nominated next admin awaiting acceptance; `None` when no transfer is in progress                                                                |
+| `max_title_length`            | `u16`            | Maximum bytes in a proposal title (≤ 200)                                                                                                       |
+| `max_description_length`      | `u16`            | Maximum bytes in a proposal description (≤ 500)                                                                                                 |
+| `max_support_epochs`          | `u64`            | Max epochs a proposal can remain in the support phase                                                                                           |
+| `min_proposal_stake_lamports` | `u64`            | Minimum stake (lamports) to create a proposal                                                                                                   |
+| `cluster_support_pct_min_bps` | `u64`            | % of cluster stake required to activate voting (basis points)                                                                                   |
+| `discussion_epochs`           | `u64`            | Epochs reserved for discussion after voting is activated                                                                                        |
+| `voting_epochs`               | `u64`            | Number of epochs in the active voting window                                                                                                    |
+| `snapshot_epoch_extension`    | `u64`            | Epochs of extension before the snapshot slot is set                                                                                             |
+| `snapshot_slot_offset`        | `i64`            | Slot offset from the target epoch start slot; may be negative if the computed slot remains in the future                                        |
+| `bump`                        | `u8`             | PDA bump                                                                                                                                        |
 
 ---
 
@@ -43,10 +44,10 @@ The global governance configuration singleton. Initialized by the admin once.
 
 Tracks the global proposal counter. Incremented on each new proposal.
 
-| Field | Type | Description |
-|---|---|---|
+| Field           | Type  | Description                 |
+| --------------- | ----- | --------------------------- |
 | `current_index` | `u32` | Sequential proposal counter |
-| `bump` | `u8` | PDA bump |
+| `bump`          | `u8`  | PDA bump                    |
 
 ---
 
@@ -56,29 +57,29 @@ Tracks the global proposal counter. Incremented on each new proposal.
 
 The main proposal account. One per governance proposal.
 
-| Field | Type | Description |
-|---|---|---|
-| `author` | `Pubkey` | Validator who created the proposal |
-| `title` | `String` | Short title (length in bytes ≤ `max_title_length`, ≤ 200) |
-| `description` | `String` | Full-commit-SHA GitHub `blob` URL to one `.md` file in `solana-governance-proposals` (length in bytes ≤ `max_description_length`, ≤ 500) |
-| `creation_epoch` | `u64` | Epoch when created |
-| `start_epoch` | `u64` | Epoch when voting begins |
-| `end_epoch` | `u64` | Epoch when voting ends |
-| `proposer_stake_weight_bp` | `u64` | Proposer's stake weight (basis points) at creation |
-| `cluster_support_lamports` | `u64` | Running total of supporting stake (lamports) |
-| `for_votes_lamports` | `u64` | Accumulated lamports voted For |
-| `against_votes_lamports` | `u64` | Accumulated lamports voted Against |
-| `abstain_votes_lamports` | `u64` | Accumulated lamports voted Abstain |
-| `voting` | `bool` | `true` once support threshold is reached |
-| `finalized` | `bool` | `true` after `finalize_proposal` |
-| `proposal_bump` | `u8` | PDA bump (used as seed for CPI signing) |
-| `creation_timestamp` | `i64` | Unix timestamp at creation |
-| `vote_count` | `u32` | Number of votes cast |
-| `index` | `u32` | Sequential proposal index from `ProposalIndex` |
-| `consensus_result` | `Option<Pubkey>` | The NCN `ConsensusResult` PDA for this proposal |
-| `snapshot_slot` | `u64` | Slot of stake snapshot (set when voting activates) |
-| `proposal_seed` | `u64` | Seed used to derive proposal PDA (needed for CPI) |
-| `vote_account_pubkey` | `Pubkey` | Proposer's SPL vote account |
+| Field                      | Type             | Description                                                                                                                              |
+| -------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `author`                   | `Pubkey`         | Validator who created the proposal                                                                                                       |
+| `title`                    | `String`         | Short title (length in bytes ≤ `max_title_length`, ≤ 200)                                                                                |
+| `description`              | `String`         | Full-commit-SHA GitHub `blob` URL to one `.md` file in `solana-governance-proposals` (length in bytes ≤ `max_description_length`, ≤ 500) |
+| `creation_epoch`           | `u64`            | Epoch when created                                                                                                                       |
+| `start_epoch`              | `u64`            | Epoch when voting begins                                                                                                                 |
+| `end_epoch`                | `u64`            | Epoch when voting ends                                                                                                                   |
+| `proposer_stake_weight_bp` | `u64`            | Proposer's stake weight (basis points) at creation                                                                                       |
+| `cluster_support_lamports` | `u64`            | Running total of supporting stake (lamports)                                                                                             |
+| `for_votes_lamports`       | `u64`            | Accumulated lamports voted For                                                                                                           |
+| `against_votes_lamports`   | `u64`            | Accumulated lamports voted Against                                                                                                       |
+| `abstain_votes_lamports`   | `u64`            | Accumulated lamports voted Abstain                                                                                                       |
+| `voting`                   | `bool`           | `true` once support threshold is reached                                                                                                 |
+| `finalized`                | `bool`           | `true` after `finalize_proposal`                                                                                                         |
+| `proposal_bump`            | `u8`             | PDA bump (used as seed for CPI signing)                                                                                                  |
+| `creation_timestamp`       | `i64`            | Unix timestamp at creation                                                                                                               |
+| `vote_count`               | `u32`            | Number of votes cast                                                                                                                     |
+| `index`                    | `u32`            | Sequential proposal index from `ProposalIndex`                                                                                           |
+| `consensus_result`         | `Option<Pubkey>` | The NCN `ConsensusResult` PDA for this proposal                                                                                          |
+| `snapshot_slot`            | `u64`            | Slot of stake snapshot (set when voting activates)                                                                                       |
+| `proposal_seed`            | `u64`            | Seed used to derive proposal PDA (needed for CPI)                                                                                        |
+| `vote_account_pubkey`      | `Pubkey`         | Proposer's SPL vote account                                                                                                              |
 
 ---
 
@@ -88,11 +89,11 @@ The main proposal account. One per governance proposal.
 
 A receipt proving that a validator has already supported a proposal. Prevents double-supporting.
 
-| Field | Type | Description |
-|---|---|---|
-| `proposal` | `Pubkey` | The supported proposal |
+| Field       | Type     | Description              |
+| ----------- | -------- | ------------------------ |
+| `proposal`  | `Pubkey` | The supported proposal   |
 | `validator` | `Pubkey` | The supporting validator |
-| `bump` | `u8` | PDA bump |
+| `bump`      | `u8`     | PDA bump                 |
 
 ---
 
@@ -102,20 +103,20 @@ A receipt proving that a validator has already supported a proposal. Prevents do
 
 Records a validator's vote on a proposal.
 
-| Field | Type | Description |
-|---|---|---|
-| `validator` | `Pubkey` | Validator who voted |
-| `proposal` | `Pubkey` | The voted-on proposal |
-| `for_votes_bp` | `u64` | Basis points allocated to For |
-| `against_votes_bp` | `u64` | Basis points allocated to Against |
-| `abstain_votes_bp` | `u64` | Basis points allocated to Abstain |
-| `for_votes_lamports` | `u64` | Actual lamports for For (stake × bp / 10,000) |
-| `against_votes_lamports` | `u64` | Actual lamports for Against |
-| `abstain_votes_lamports` | `u64` | Actual lamports for Abstain |
-| `stake` | `u64` | Validator's total stake at vote time |
-| `override_lamports` | `u64` | Stake already overridden by delegators |
-| `vote_timestamp` | `i64` | Unix timestamp |
-| `bump` | `u8` | PDA bump |
+| Field                    | Type     | Description                                   |
+| ------------------------ | -------- | --------------------------------------------- |
+| `validator`              | `Pubkey` | Validator who voted                           |
+| `proposal`               | `Pubkey` | The voted-on proposal                         |
+| `for_votes_bp`           | `u64`    | Basis points allocated to For                 |
+| `against_votes_bp`       | `u64`    | Basis points allocated to Against             |
+| `abstain_votes_bp`       | `u64`    | Basis points allocated to Abstain             |
+| `for_votes_lamports`     | `u64`    | Actual lamports for For (stake × bp / 10,000) |
+| `against_votes_lamports` | `u64`    | Actual lamports for Against                   |
+| `abstain_votes_lamports` | `u64`    | Actual lamports for Abstain                   |
+| `stake`                  | `u64`    | Validator's total stake at vote time          |
+| `override_lamports`      | `u64`    | Stake already overridden by delegators        |
+| `vote_timestamp`         | `i64`    | Unix timestamp                                |
+| `bump`                   | `u8`     | PDA bump                                      |
 
 ---
 
@@ -125,22 +126,22 @@ Records a validator's vote on a proposal.
 
 Records a delegator's override of their validator's vote.
 
-| Field | Type | Description |
-|---|---|---|
-| `delegator` | `Pubkey` | Delegator who overrode |
-| `stake_account` | `Pubkey` | Stake account used for the override |
-| `validator` | `Pubkey` | Validator's vote account being overridden |
-| `proposal` | `Pubkey` | The proposal |
-| `vote_account_validator` | `Pubkey` | The validator's `Vote` PDA address |
-| `for_votes_bp` | `u64` | Delegator's For allocation (basis points) |
-| `against_votes_bp` | `u64` | Delegator's Against allocation |
-| `abstain_votes_bp` | `u64` | Delegator's Abstain allocation |
-| `for_votes_lamports` | `u64` | Delegator's For (stake × bp / 10,000) |
-| `against_votes_lamports` | `u64` | Delegator's Against |
-| `abstain_votes_lamports` | `u64` | Delegator's Abstain |
-| `stake_amount` | `u64` | Delegator's stake amount in this account |
-| `vote_override_timestamp` | `i64` | Unix timestamp |
-| `bump` | `u8` | PDA bump |
+| Field                     | Type     | Description                               |
+| ------------------------- | -------- | ----------------------------------------- |
+| `delegator`               | `Pubkey` | Delegator who overrode                    |
+| `stake_account`           | `Pubkey` | Stake account used for the override       |
+| `validator`               | `Pubkey` | Validator's vote account being overridden |
+| `proposal`                | `Pubkey` | The proposal                              |
+| `vote_account_validator`  | `Pubkey` | The validator's `Vote` PDA address        |
+| `for_votes_bp`            | `u64`    | Delegator's For allocation (basis points) |
+| `against_votes_bp`        | `u64`    | Delegator's Against allocation            |
+| `abstain_votes_bp`        | `u64`    | Delegator's Abstain allocation            |
+| `for_votes_lamports`      | `u64`    | Delegator's For (stake × bp / 10,000)     |
+| `against_votes_lamports`  | `u64`    | Delegator's Against                       |
+| `abstain_votes_lamports`  | `u64`    | Delegator's Abstain                       |
+| `stake_amount`            | `u64`    | Delegator's stake amount in this account  |
+| `vote_override_timestamp` | `i64`    | Unix timestamp                            |
+| `bump`                    | `u8`     | PDA bump                                  |
 
 ---
 
@@ -150,22 +151,23 @@ Records a delegator's override of their validator's vote.
 
 Aggregates all delegator overrides for a validator on a proposal. Used when a delegator overrides before the validator has voted.
 
-| Field | Type | Description |
-|---|---|---|
-| `validator` | `Pubkey` | Validator vote account |
-| `proposal` | `Pubkey` | Proposal |
-| `vote_account_validator` | `Pubkey` | The validator's `Vote` PDA address |
-| `for_votes_bp` | `u64` | Accumulated For (basis points) from all delegators |
-| `against_votes_bp` | `u64` | Accumulated Against |
-| `abstain_votes_bp` | `u64` | Accumulated Abstain |
-| `for_votes_lamports` | `u64` | Accumulated For (lamports) |
-| `against_votes_lamports` | `u64` | Accumulated Against |
-| `abstain_votes_lamports` | `u64` | Accumulated Abstain |
-| `total_stake` | `u64` | Total delegator stake in this cache |
-| `bump` | `u8` | PDA bump |
+| Field                    | Type     | Description                                        |
+| ------------------------ | -------- | -------------------------------------------------- |
+| `validator`              | `Pubkey` | Validator vote account                             |
+| `proposal`               | `Pubkey` | Proposal                                           |
+| `vote_account_validator` | `Pubkey` | The validator's `Vote` PDA address                 |
+| `for_votes_bp`           | `u64`    | Accumulated For (basis points) from all delegators |
+| `against_votes_bp`       | `u64`    | Accumulated Against                                |
+| `abstain_votes_bp`       | `u64`    | Accumulated Abstain                                |
+| `for_votes_lamports`     | `u64`    | Accumulated For (lamports)                         |
+| `against_votes_lamports` | `u64`    | Accumulated Against                                |
+| `abstain_votes_lamports` | `u64`    | Accumulated Abstain                                |
+| `total_stake`            | `u64`    | Total delegator stake in this cache                |
+| `bump`                   | `u8`     | PDA bump                                           |
 
 <Callout>
-  `VoteOverrideCache` is created with `init_if_needed` to prevent prefunding DoS attacks. The validator's `cast_vote` checks for an existing cache and applies it to reduce their effective stake.
+    `VoteOverrideCache` is created with `init_if_needed` to prevent prefunding DoS attacks. The validator's `cast_vote`
+    checks for an existing cache and applies it to reduce their effective stake.
 </Callout>
 
 ---
@@ -180,17 +182,17 @@ One-time initialization. Sets all governance parameters and stores the signer as
 
 **Required accounts:** `admin` (signer), `global_config` (PDA, init), `system_program`, `program` (this program), `program_data` (this program's ProgramData account).
 
-| Parameter | Type | Description | Validation |
-|---|---|---|---|
-| `max_title_length` | `u16` | Max title bytes | 1–200 |
-| `max_description_length` | `u16` | Max description bytes | 1–500 |
-| `max_support_epochs` | `u64` | Max epochs in support phase | |
-| `min_proposal_stake_lamports` | `u64` | Min stake to create a proposal | |
-| `cluster_support_pct_min_bps` | `u64` | Cluster support threshold | 0–10,000 |
-| `discussion_epochs` | `u64` | Epochs of discussion | |
-| `voting_epochs` | `u64` | Epochs for voting | |
-| `snapshot_epoch_extension` | `u64` | Extension epochs before snapshot | |
-| `snapshot_slot_offset` | `i64` | Slot offset from epoch start for the snapshot | ≤ 414,000 |
+| Parameter                     | Type  | Description                                   | Validation |
+| ----------------------------- | ----- | --------------------------------------------- | ---------- |
+| `max_title_length`            | `u16` | Max title bytes                               | 1–200      |
+| `max_description_length`      | `u16` | Max description bytes                         | 1–500      |
+| `max_support_epochs`          | `u64` | Max epochs in support phase                   |            |
+| `min_proposal_stake_lamports` | `u64` | Min stake to create a proposal                |            |
+| `cluster_support_pct_min_bps` | `u64` | Cluster support threshold                     | 0–10,000   |
+| `discussion_epochs`           | `u64` | Epochs of discussion                          |            |
+| `voting_epochs`               | `u64` | Epochs for voting                             |            |
+| `snapshot_epoch_extension`    | `u64` | Extension epochs before snapshot              |            |
+| `snapshot_slot_offset`        | `i64` | Slot offset from epoch start for the snapshot | ≤ 414,000  |
 
 ---
 
@@ -210,8 +212,8 @@ Step 1 of the two-step admin transfer. Records `proposed_admin` in `GlobalConfig
 
 **Signer:** the current `admin`.
 
-| Parameter | Type | Description |
-|---|---|---|
+| Parameter        | Type     | Description                                           |
+| ---------------- | -------- | ----------------------------------------------------- |
 | `proposed_admin` | `Pubkey` | The nominee who must call `accept_admin` to take over |
 
 ---
@@ -238,10 +240,10 @@ Creates a new governance proposal.
 
 **Signer:** validator (must match `spl_vote_account.node_pubkey`)
 
-| Parameter | Type | Validation |
-|---|---|---|
-| `seed: u64` | `u64` | Unique seed for PDA derivation |
-| `title: String` | `String` | Non-empty, ≤ `max_title_length` |
+| Parameter             | Type     | Validation                                                                                                                  |
+| --------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `seed: u64`           | `u64`    | Unique seed for PDA derivation                                                                                              |
+| `title: String`       | `String` | Non-empty, ≤ `max_title_length`                                                                                             |
 | `description: String` | `String` | Non-empty, ≤ `max_description_length`, full-commit-SHA GitHub `blob` URL to one `.md` file in `solana-governance-proposals` |
 
 **Additional checks:** proposer stake ≥ `min_proposal_stake_lamports`
@@ -254,8 +256,8 @@ Replaces a proposal's pinned document URL. It does not resize the proposal accou
 
 **Signer:** the proposal's original `author`.
 
-| Parameter | Type | Validation |
-|---|---|---|
+| Parameter     | Type     | Validation                                                                          |
+| ------------- | -------- | ----------------------------------------------------------------------------------- |
 | `description` | `String` | Same canonical, full-commit-SHA Markdown `blob` URL validation as `create_proposal` |
 
 The instruction is permitted during support while the support window remains open. Once support has activated the lifecycle, it remains permitted only while `clock.epoch < start_epoch`. It is rejected at the start of voting and for finalized proposals. Emits `ProposalDescriptionUpdated`, including the old URL, new URL, author, and timestamp.
@@ -269,6 +271,7 @@ A validator signals support for a proposal.
 **Signer:** validator
 
 Adds the validator's stake to `proposal.cluster_support_lamports`. When the total crosses the cluster support threshold:
+
 - Sets `proposal.voting = true`
 - Calculates `snapshot_slot` from the target epoch start slot plus `GlobalConfig.snapshot_slot_offset`
 - Sets `start_epoch` to the epoch after the snapshot and sets `end_epoch` from the voting duration
@@ -283,13 +286,14 @@ A validator votes on an active proposal.
 
 **Signer:** validator (must match `meta_merkle_leaf.voting_wallet`)
 
-| Parameter | Type | Validation |
-|---|---|---|
-| `for_votes_bp` | `u64` | |
-| `against_votes_bp` | `u64` | |
+| Parameter          | Type  | Validation                         |
+| ------------------ | ----- | ---------------------------------- |
+| `for_votes_bp`     | `u64` |                                    |
+| `against_votes_bp` | `u64` |                                    |
 | `abstain_votes_bp` | `u64` | Sum of all three must equal 10,000 |
 
 **Flow:**
+
 1. Verifies proposal is in voting phase and epoch range
 2. Reads `MetaMerkleProof` PDA
 3. CPIs to `ncn-snapshot::verify_merkle_proof`
@@ -314,15 +318,16 @@ A delegator overrides their validator's vote using a stake account proof.
 
 **Signer:** delegator (must match `stake_merkle_leaf.voting_wallet`)
 
-| Parameter | Type | Description |
-|---|---|---|
-| `for_votes_bp` | `u64` | |
-| `against_votes_bp` | `u64` | |
-| `abstain_votes_bp` | `u64` | Must sum to 10,000 |
-| `stake_merkle_proof` | `Vec<[u8;32]>` | Proof path for the stake account |
-| `stake_merkle_leaf` | `StakeMerkleLeaf` | Stake account leaf data |
+| Parameter            | Type              | Description                      |
+| -------------------- | ----------------- | -------------------------------- |
+| `for_votes_bp`       | `u64`             |                                  |
+| `against_votes_bp`   | `u64`             |                                  |
+| `abstain_votes_bp`   | `u64`             | Must sum to 10,000               |
+| `stake_merkle_proof` | `Vec<[u8;32]>`    | Proof path for the stake account |
+| `stake_merkle_leaf`  | `StakeMerkleLeaf` | Stake account leaf data          |
 
 **Two paths:**
+
 - **Path A (validator has voted):** Immediately adjusts the validator's `Vote` — subtracts delegator's portion from old vote, adds delegator's preferred allocation, updates `override_lamports`
 - **Path B (validator hasn't voted yet):** Adds the delegator's vote to the proposal totals immediately and records the overridden stake in `VoteOverrideCache`, so the validator's later `cast_vote` excludes it from their weight
 
@@ -354,52 +359,52 @@ Admin-only recovery instruction. Re-anchors a supported proposal's snapshot/voti
 
 ## Error Codes
 
-| Error | Description |
-|---|---|
-| `NotEnoughStake` | Insufficient stake to create or vote |
-| `TitleEmpty` | Proposal title is empty |
-| `TitleTooLong` | Title exceeds max length (bytes) |
-| `DescriptionEmpty` | Description is empty |
-| `DescriptionTooLong` | Description exceeds max length (bytes) |
-| `DescriptionInvalid` | Description must be a full-commit-SHA GitHub `blob` URL to one `.md` file in `solana-governance-proposals` |
-| `InvalidProposalId` | Invalid proposal ID |
-| `VotingNotStarted` | Proposal has not yet entered voting phase |
-| `ProposalClosed` | Voting period has ended |
-| `ProposalFinalized` | Proposal already finalized |
-| `InvalidVoteDistribution` | For + Against + Abstain ≠ 10,000 bps |
-| `VotingPeriodNotEnded` | Tried to finalize before `end_epoch` |
-| `InvalidVoteAccount` | Vote account mismatch |
-| `FailedDeserializeNodePubkey` | Could not read node_pubkey from vote account |
-| `VoteNodePubkeyMismatch` | Signer doesn't match vote account's node_pubkey |
-| `InvalidClusterStake` | Cluster stake is zero |
-| `InvalidStartEpoch` | Start epoch in the past |
-| `InvalidVotingLength` | Voting length must be > 0 |
-| `InvalidVoteAccountVersion` | Unsupported vote account version |
-| `InvalidVoteAccountSize` | Vote account has unexpected size |
-| `InvalidStakeAccount` | Stake account invalid |
-| `InvalidStakeState` | Stake account in unexpected state |
-| `InvalidStakeAccountSize` | Stake account has unexpected size |
-| `InvalidSnapshotProgram` | Provided program ID is not the ncn-snapshot program |
-| `UnauthorizedAdmin` | Only the program admin (`global_config.admin`) can call `flush_merkle_root` |
-| `MerkleRootAlreadySet` | Cannot set Merkle root that is already set |
-| `InvalidMerkleRoot` | Merkle root cannot be all zeros |
-| `InvalidSnapshotSlot` | Snapshot slot must be past or current |
-| `MustBeOwnedBySnapshotProgram` | Account must be owned by ncn-snapshot |
-| `InvalidConsensusResultPDA` | ConsensusResult PDA address mismatch |
-| `CannotDeserializeMetaMerkleProofPDA` | MetaMerkleProof deserialization failed |
-| `CannotDeserializeConsensusResult` | ConsensusResult deserialization failed |
-| `CannotModifyAfterStart` | Cannot modify proposal after voting starts |
-| `UnauthorizedProposalUpdate` | Only the original proposal author can update its document URL |
-| `VotingLengthTooLong` | Voting length exceeds `max_support_epochs` |
-| `ArithmeticOverflow` | Overflow in stake calculations |
-| `SnapshotProgramUpgraded` | Snapshot program upgrade protection triggered |
-| `MerkleRootNotSet` | Merkle root not yet set for this proposal |
-| `SupportPeriodExpired` | Support period has expired |
-| `UnauthorizedAdmin` | Signer is not the configured `GlobalConfig.admin` |
-| `InvalidProgram` | `program`/`program_data` do not belong to this program (init upgrade-authority gate) |
-| `InvalidClusterSupportPctMin` | `cluster_support_pct_min_bps` must be 0–10,000 |
-| `InvalidMaxTitleLength` | `max_title_length` must be 1–200 (bytes) |
-| `InvalidMaxDescriptionLength` | `max_description_length` must be 1–500 (bytes) |
-| `InvalidAdmin` | Nominated admin cannot be the default (all-zero) pubkey |
-| `NoPendingAdmin` | `accept_admin` called with no pending nomination |
-| `NotPendingAdmin` | Signer is not the pending admin nominee |
+| Error                                 | Description                                                                                                |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `NotEnoughStake`                      | Insufficient stake to create or vote                                                                       |
+| `TitleEmpty`                          | Proposal title is empty                                                                                    |
+| `TitleTooLong`                        | Title exceeds max length (bytes)                                                                           |
+| `DescriptionEmpty`                    | Description is empty                                                                                       |
+| `DescriptionTooLong`                  | Description exceeds max length (bytes)                                                                     |
+| `DescriptionInvalid`                  | Description must be a full-commit-SHA GitHub `blob` URL to one `.md` file in `solana-governance-proposals` |
+| `InvalidProposalId`                   | Invalid proposal ID                                                                                        |
+| `VotingNotStarted`                    | Proposal has not yet entered voting phase                                                                  |
+| `ProposalClosed`                      | Voting period has ended                                                                                    |
+| `ProposalFinalized`                   | Proposal already finalized                                                                                 |
+| `InvalidVoteDistribution`             | For + Against + Abstain ≠ 10,000 bps                                                                       |
+| `VotingPeriodNotEnded`                | Tried to finalize before `end_epoch`                                                                       |
+| `InvalidVoteAccount`                  | Vote account mismatch                                                                                      |
+| `FailedDeserializeNodePubkey`         | Could not read node_pubkey from vote account                                                               |
+| `VoteNodePubkeyMismatch`              | Signer doesn't match vote account's node_pubkey                                                            |
+| `InvalidClusterStake`                 | Cluster stake is zero                                                                                      |
+| `InvalidStartEpoch`                   | Start epoch in the past                                                                                    |
+| `InvalidVotingLength`                 | Voting length must be > 0                                                                                  |
+| `InvalidVoteAccountVersion`           | Unsupported vote account version                                                                           |
+| `InvalidVoteAccountSize`              | Vote account has unexpected size                                                                           |
+| `InvalidStakeAccount`                 | Stake account invalid                                                                                      |
+| `InvalidStakeState`                   | Stake account in unexpected state                                                                          |
+| `InvalidStakeAccountSize`             | Stake account has unexpected size                                                                          |
+| `InvalidSnapshotProgram`              | Provided program ID is not the ncn-snapshot program                                                        |
+| `UnauthorizedAdmin`                   | Only the program admin (`global_config.admin`) can call `flush_merkle_root`                                |
+| `MerkleRootAlreadySet`                | Cannot set Merkle root that is already set                                                                 |
+| `InvalidMerkleRoot`                   | Merkle root cannot be all zeros                                                                            |
+| `InvalidSnapshotSlot`                 | Snapshot slot must be past or current                                                                      |
+| `MustBeOwnedBySnapshotProgram`        | Account must be owned by ncn-snapshot                                                                      |
+| `InvalidConsensusResultPDA`           | ConsensusResult PDA address mismatch                                                                       |
+| `CannotDeserializeMetaMerkleProofPDA` | MetaMerkleProof deserialization failed                                                                     |
+| `CannotDeserializeConsensusResult`    | ConsensusResult deserialization failed                                                                     |
+| `CannotModifyAfterStart`              | Cannot modify proposal after voting starts                                                                 |
+| `UnauthorizedProposalUpdate`          | Only the original proposal author can update its document URL                                              |
+| `VotingLengthTooLong`                 | Voting length exceeds `max_support_epochs`                                                                 |
+| `ArithmeticOverflow`                  | Overflow in stake calculations                                                                             |
+| `SnapshotProgramUpgraded`             | Snapshot program upgrade protection triggered                                                              |
+| `MerkleRootNotSet`                    | Merkle root not yet set for this proposal                                                                  |
+| `SupportPeriodExpired`                | Support period has expired                                                                                 |
+| `UnauthorizedAdmin`                   | Signer is not the configured `GlobalConfig.admin`                                                          |
+| `InvalidProgram`                      | `program`/`program_data` do not belong to this program (init upgrade-authority gate)                       |
+| `InvalidClusterSupportPctMin`         | `cluster_support_pct_min_bps` must be 0–10,000                                                             |
+| `InvalidMaxTitleLength`               | `max_title_length` must be 1–200 (bytes)                                                                   |
+| `InvalidMaxDescriptionLength`         | `max_description_length` must be 1–500 (bytes)                                                             |
+| `InvalidAdmin`                        | Nominated admin cannot be the default (all-zero) pubkey                                                    |
+| `NoPendingAdmin`                      | `accept_admin` called with no pending nomination                                                           |
+| `NotPendingAdmin`                     | Signer is not the pending admin nominee                                                                    |

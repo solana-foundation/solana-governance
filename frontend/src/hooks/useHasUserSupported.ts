@@ -1,55 +1,45 @@
-import { useEndpoint } from "@/contexts/EndpointContext";
-import { getUserHasSupported } from "@/data";
-import { GET_USER_HAS_SUPPORTED } from "@/helpers";
-import { useConnector } from "@solana/connector/react";
-import { useQuery } from "@tanstack/react-query";
-import { buildSupportFilters, useSupportAccounts } from "./useSupportAccounts";
-import { useWalletRole } from "./useWalletRole";
-import { WalletRole } from "@/types";
+import { useConnector } from '@solana/connector/react';
+import { useQuery } from '@tanstack/react-query';
 
-export const useHasUserSupported = (
-  proposalPublicKey: string | undefined,
-  enabledProp = true
-) => {
-  const { endpointUrl: endpoint } = useEndpoint();
-  const { account, isConnected: connected } = useConnector();
-  const publicKey = account ?? undefined;
+import { useEndpoint } from '@/contexts/EndpointContext';
+import { getUserHasSupported } from '@/data';
+import { GET_USER_HAS_SUPPORTED } from '@/helpers';
+import { WalletRole } from '@/types';
 
-  const { walletRole } = useWalletRole(publicKey);
+import { buildSupportFilters, useSupportAccounts } from './useSupportAccounts';
+import { useWalletRole } from './useWalletRole';
 
-  const isValidator = walletRole === WalletRole.VALIDATOR;
-  const isBoth = walletRole === WalletRole.BOTH;
+export const useHasUserSupported = (proposalPublicKey: string | undefined, enabledProp = true) => {
+    const { endpointUrl: endpoint } = useEndpoint();
+    const { account, isConnected: connected } = useConnector();
+    const publicKey = account ?? undefined;
 
-  const fetchSupportEnabled = isBoth || isValidator;
+    const { walletRole } = useWalletRole(publicKey);
 
-  const supportFilters = buildSupportFilters(proposalPublicKey, publicKey);
+    const isValidator = walletRole === WalletRole.VALIDATOR;
+    const isBoth = walletRole === WalletRole.BOTH;
 
-  const fetchSupportAccountsEnabled =
-    fetchSupportEnabled && supportFilters.length > 0; // at least one filter is required
+    const fetchSupportEnabled = isBoth || isValidator;
 
-  const { data: supportAccounts = [], isLoading: isLoadingSupportAccounts } =
-    useSupportAccounts(supportFilters, fetchSupportAccountsEnabled);
+    const supportFilters = buildSupportFilters(proposalPublicKey, publicKey);
 
-  const enabled =
-    connected &&
-    !!publicKey &&
-    enabledProp &&
-    !!proposalPublicKey &&
-    !isLoadingSupportAccounts;
+    const fetchSupportAccountsEnabled = fetchSupportEnabled && supportFilters.length > 0; // at least one filter is required
 
-  const query = useQuery({
-    queryKey: [
-      GET_USER_HAS_SUPPORTED,
-      endpoint,
-      proposalPublicKey,
-      supportAccounts.length,
-    ],
-    enabled,
-    staleTime: 1000 * 120, // 2 minutes
-    queryFn: () => getUserHasSupported(supportAccounts),
-  });
+    const { data: supportAccounts = [], isLoading: isLoadingSupportAccounts } = useSupportAccounts(
+        supportFilters,
+        fetchSupportAccountsEnabled,
+    );
 
-  const isLoading = isLoadingSupportAccounts || query.isLoading;
+    const enabled = connected && !!publicKey && enabledProp && !!proposalPublicKey && !isLoadingSupportAccounts;
 
-  return { ...query, isLoading };
+    const query = useQuery({
+        queryKey: [GET_USER_HAS_SUPPORTED, endpoint, proposalPublicKey, supportAccounts.length],
+        enabled,
+        staleTime: 1000 * 120, // 2 minutes
+        queryFn: () => getUserHasSupported(supportAccounts),
+    });
+
+    const isLoading = isLoadingSupportAccounts || query.isLoading;
+
+    return { ...query, isLoading };
 };

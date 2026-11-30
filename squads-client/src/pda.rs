@@ -43,11 +43,7 @@ pub fn multisig_pda(create_key: &Pubkey, program_id: Option<&Pubkey>) -> (Pubkey
 
 /// Derives a vault PDA for the given multisig and vault index. A multisig may have many
 /// vaults; index `0` is the default.
-pub fn vault_pda(
-    multisig: &Pubkey,
-    vault_index: u8,
-    program_id: Option<&Pubkey>,
-) -> (Pubkey, u8) {
+pub fn vault_pda(multisig: &Pubkey, vault_index: u8, program_id: Option<&Pubkey>) -> (Pubkey, u8) {
     Pubkey::find_program_address(
         &[SEED_PREFIX, multisig.as_ref(), SEED_VAULT, &[vault_index]],
         &with_program_id_or_default(program_id),
@@ -150,6 +146,9 @@ mod tests {
         let multisig = Pubkey::new_unique();
         let (tx, _) = transaction_pda(&multisig, 7, None);
         let (prop, _) = proposal_pda(&multisig, 7, None);
-        assert_ne!(tx, prop, "Proposal and VaultTransaction PDAs must be distinct");
+        assert_ne!(
+            tx, prop,
+            "Proposal and VaultTransaction PDAs must be distinct"
+        );
     }
 }

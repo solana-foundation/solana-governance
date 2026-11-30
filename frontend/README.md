@@ -19,23 +19,26 @@ Next.js web interface for the Solana Validator Governance System. Provides a das
 ## Getting Started
 
 1. Copy the environment template:
-   ```bash
-   cp .env.example .env.local
-   ```
+
+    ```bash
+    cp .env.example .env.local
+    ```
 
 2. Configure the server-only `SOLANA_RPC_*` endpoints in `.env.local`. Do not
    prefix them with `NEXT_PUBLIC_`; browser RPC traffic is sent through the
    allowlisted `/api/rpc` proxy.
 
 3. Install dependencies:
-   ```bash
-   pnpm install
-   ```
+
+    ```bash
+    pnpm install
+    ```
 
 4. Start the development server:
-   ```bash
-   pnpm dev
-   ```
+
+    ```bash
+    pnpm dev
+    ```
 
 5. Open [http://localhost:3000](http://localhost:3000)
 
