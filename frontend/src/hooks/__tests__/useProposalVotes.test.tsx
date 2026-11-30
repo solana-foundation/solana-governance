@@ -1,7 +1,7 @@
-import * as React from "react";
 import type { Address } from "@solana/kit";
-import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import * as React from "react";
 
 const mockGetProposalVotes = jest.fn();
 const mockGetProposalVoteOverrides = jest.fn();
