@@ -67,7 +67,8 @@ const getValidators = async (endpoint: string): Promise<Validators> => {
         activated_stake: vote.activatedStake,
         epoch_credits: toBigInt(metadata.epoch_credits),
         last_vote: toBigInt(metadata.last_vote),
-        identity: metadata.identity ?? vote.nodePubkey,
+        // The RPC reports the current node identity; StakeWiz can lag a rotation.
+        identity: vote.nodePubkey,
       } satisfies Validator;
     }
 

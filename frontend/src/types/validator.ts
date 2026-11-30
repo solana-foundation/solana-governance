@@ -2,7 +2,7 @@ export type Validators = Validator[];
 
 export interface Validator {
   name: string;
-  /** Validator identity (withdrawal authority). Used by governance votes. */
+  /** Validator node identity. Governance votes record this address. */
   identity?: string;
   vote_identity: string;
   activated_stake: bigint;
