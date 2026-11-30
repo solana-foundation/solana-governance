@@ -35,6 +35,16 @@ const stakeSizeOptions = [
   { value: "1000000", label: "> 1,000,000 SOL" },
 ];
 
+// A row is a governance vote record. Operators look their rows up by what
+// they know: the validator name, its identity, or its vote account. The
+// record address stays searchable too.
+function matchesSearch(entry: VoteValidatorEntry, query: string): boolean {
+  const { voteAccount: row, validator } = entry;
+  return [row.voteAccount, row.identity, row.name, validator?.vote_identity]
+    .filter((value): value is string => !!value)
+    .some(value => value.toLowerCase().includes(query));
+}
+
 export function VoteAccountsTable() {
   // State Management
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -52,28 +62,27 @@ export function VoteAccountsTable() {
     // error,
   } = useVoteAccountsWithValidators();
 
-  const data = React.useMemo(() => {
-    const values: VoteValidatorEntry[] = votingAccountsValidators
-      ? Object.values(votingAccountsValidators.voteMap)
-      : [];
-    return values.flatMap(v => v.voteAccount);
-  }, [votingAccountsValidators]);
+  const entries = React.useMemo<VoteValidatorEntry[]>(
+    () => (votingAccountsValidators ? Object.values(votingAccountsValidators.voteMap) : []),
+    [votingAccountsValidators],
+  );
 
   // Data Filtering
   const filteredData = React.useMemo(() => {
-    let filtered = [...data];
+    let filtered = entries;
 
-    if (searchValue) {
-      filtered = filtered.filter(row => row.voteAccount.toLowerCase().includes(searchValue.toLowerCase()));
+    const query = searchValue.trim().toLowerCase();
+    if (query) {
+      filtered = filtered.filter(entry => matchesSearch(entry, query));
     }
 
     if (stakeSizeFilter !== "All") {
       const threshold = parseFloat(stakeSizeFilter) * 1e9;
-      filtered = filtered.filter(row => row.activeStake >= threshold);
+      filtered = filtered.filter(entry => entry.voteAccount.activeStake >= threshold);
     }
 
-    return filtered;
-  }, [data, searchValue, stakeSizeFilter]);
+    return filtered.map(entry => entry.voteAccount);
+  }, [entries, searchValue, stakeSizeFilter]);
 
   // Table Setup
   const table = useReactTable({
