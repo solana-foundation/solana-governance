@@ -40,7 +40,7 @@ const stakeSizeOptions = [
 // record address stays searchable too.
 function matchesSearch(entry: VoteValidatorEntry, query: string): boolean {
   const { voteAccount: row, validator } = entry;
-  return [row.voteAccount, row.identity, row.name, validator?.vote_identity]
+  return [row.voteAccount, row.identity, row.name, validator?.vote_identity, validator?.identity]
     .filter((value): value is string => !!value)
     .some(value => value.toLowerCase().includes(query));
 }

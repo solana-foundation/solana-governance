@@ -58,6 +58,7 @@ const record = (recordAddress: string, identity: string, validator?: Validator):
 
 const alpha = validator("Alpha");
 const beta = validator("Beta");
+const delta = validator("Delta");
 
 // Alpha voted on two proposals, so it owns two vote records.
 const RECORDS = {
@@ -65,6 +66,7 @@ const RECORDS = {
   alphaSecond: "Rec2AlphaSecondProposalRecord",
   beta: "Rec3BetaProposalRecord",
   unknown: "Rec4UnknownValidatorRecord",
+  deltaByVoteAccount: "Rec5DeltaVoteAccountKeyedRecord",
 };
 
 const entries = [
@@ -72,6 +74,9 @@ const entries = [
   record(RECORDS.alphaSecond, alpha.identity!, alpha),
   record(RECORDS.beta, beta.identity!, beta),
   record(RECORDS.unknown, "GammaIdentityAddress"),
+  // Some records store the validator's vote account in the identity field.
+  // The hook still matches the validator, whose real identity differs.
+  record(RECORDS.deltaByVoteAccount, delta.vote_identity, delta),
 ];
 
 const search = (value: string) =>
@@ -119,6 +124,14 @@ describe("VoteAccountsTable search", () => {
     search(alpha.identity!);
 
     expect(shownRecords()).toEqual([RECORDS.alphaFirst, RECORDS.alphaSecond]);
+  });
+
+  it("finds a record keyed by vote account when searching the validator identity", () => {
+    render(<VoteAccountsTable />);
+
+    search(delta.identity!);
+
+    expect(shownRecords()).toEqual([RECORDS.deltaByVoteAccount]);
   });
 
   it("finds a validator by name, ignoring case and surrounding spaces", () => {
