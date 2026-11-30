@@ -149,7 +149,9 @@ jobs:
 
   codegen:
     name: Check generated IDLs & clients
-    runs-on: ubuntu-22.04
+    # The prebuilt anchor-cli release binary links against glibc 2.39, which
+    # ubuntu-22.04 (glibc 2.35) lacks.
+    runs-on: ubuntu-24.04
     env:
       ANCHOR_VERSION: "0.31.1"
     steps:
