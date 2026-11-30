@@ -19,9 +19,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  RUST_VERSION: '1.93.1'
+  RUST_VERSION: "1.93.1"
   # Agave release providing cargo-build-sbf for the on-chain program build.
-  AGAVE_VERSION: '4.1.2'
+  AGAVE_VERSION: "4.1.2"
 
 jobs:
   quality:
@@ -59,7 +59,7 @@ jobs:
     name: Build & test CLIs
     runs-on: ubuntu-22.04
     env:
-      RUST_VERSION: '1.98.1'
+      RUST_VERSION: "1.98.1"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
@@ -75,7 +75,7 @@ jobs:
           # deprecations from anchor's #[program] macro (e.g. AccountInfo::realloc)
           # into hard errors. The install scripts build without -D warnings, so
           # clear it here to match the shipped build.
-          rustflags: ''
+          rustflags: ""
 
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
@@ -111,7 +111,7 @@ jobs:
         with:
           toolchain: ${{ env.RUST_VERSION }}
           # See the note on rustflags in the build job above.
-          rustflags: ''
+          rustflags: ""
 
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
@@ -162,7 +162,7 @@ jobs:
           toolchain: ${{ env.RUST_VERSION }}
           components: rustfmt, clippy
           # See the note on rustflags in the build job above.
-          rustflags: ''
+          rustflags: ""
 
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
