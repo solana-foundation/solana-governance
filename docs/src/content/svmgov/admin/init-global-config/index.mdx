@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Initialize Global Config
 
@@ -9,8 +9,8 @@ Create the on-chain `GlobalConfig` singleton and set all governance parameters. 
 The transaction must be signed by the **program's upgrade authority**. Init is gated on-chain: the program verifies the supplied `program_data` account belongs to this program and that its `upgrade_authority_address` equals the signer. The signer becomes the stored `GlobalConfig.admin`.
 
 <Callout type="warning">
-    Run this **before** making the program immutable. If the upgrade authority is set to `None`, initialization can no
-    longer succeed.
+  Run this **before** making the program immutable. If the upgrade authority is set to `None`, initialization can no
+  longer succeed.
 </Callout>
 
 The CLI derives and passes the program and `ProgramData` accounts automatically, and runs a best-effort pre-flight check that the signer is the upgrade authority before sending.

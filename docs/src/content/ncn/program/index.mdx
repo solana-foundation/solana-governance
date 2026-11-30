@@ -1,4 +1,4 @@
-import { Callout, Tabs } from 'nextra/components';
+import { Callout, Tabs } from "nextra/components";
 
 # ncn-snapshot Program
 
@@ -159,8 +159,8 @@ Add or remove operators atomically.
 | `operators_to_remove: Option<Vec<Pubkey>>` |                                     |
 
 <Callout type="warning">
-    Add and remove lists must not overlap. If the same pubkey appears in both, the instruction fails with
-    `OverlappingWhitelistEntries`.
+  Add and remove lists must not overlap. If the same pubkey appears in both, the instruction fails with
+  `OverlappingWhitelistEntries`.
 </Callout>
 
 ---
@@ -181,9 +181,9 @@ Creates a new `BallotBox` for a given `snapshot_slot`. Called by the `svmgov` pr
 Snapshots `whitelisted_operators` into `voter_list` at creation time.
 
 <Callout>
-    The `proposal` account must be a PDA from the `svmgov` program stored in `ProgramConfig.svmgov_program_pubkey`
-    (`govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU` in the current release manifest). Compile with `skip-pda-check`
-    feature to disable this check for testing.
+  The `proposal` account must be a PDA from the `svmgov` program stored in `ProgramConfig.svmgov_program_pubkey`
+  (`govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU` in the current release manifest). Compile with `skip-pda-check` feature
+  to disable this check for testing.
 </Callout>
 
 ---

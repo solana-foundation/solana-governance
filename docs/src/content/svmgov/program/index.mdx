@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # svmgov Program Reference
 
@@ -7,8 +7,8 @@ import { Callout } from 'nextra/components';
 Complete reference for all on-chain accounts, instructions, and error codes in the `svmgov` Anchor program.
 
 <Callout type="info">
-    If any term is unfamiliar, use the <a href="/svmgov/terminology">svmgov Terminology</a> page as a glossary while
-    reading this reference.
+  If any term is unfamiliar, use the <a href="/svmgov/terminology">svmgov Terminology</a> page as a glossary while
+  reading this reference.
 </Callout>
 
 ---
@@ -166,8 +166,8 @@ Aggregates all delegator overrides for a validator on a proposal. Used when a de
 | `bump`                   | `u8`     | PDA bump                                           |
 
 <Callout>
-    `VoteOverrideCache` is created with `init_if_needed` to prevent prefunding DoS attacks. The validator's `cast_vote`
-    checks for an existing cache and applies it to reduce their effective stake.
+  `VoteOverrideCache` is created with `init_if_needed` to prevent prefunding DoS attacks. The validator's `cast_vote`
+  checks for an existing cache and applies it to reduce their effective stake.
 </Callout>
 
 ---

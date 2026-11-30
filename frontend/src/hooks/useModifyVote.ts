@@ -1,1 +1,1 @@
-export { useModifyVoteTransaction as useModifyVote } from './useVoteTransaction';
+export { useModifyVoteTransaction as useModifyVote } from "./useVoteTransaction";

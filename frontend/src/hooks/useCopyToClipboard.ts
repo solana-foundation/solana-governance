@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 /**
  * Hook to copy text to clipboard
@@ -6,22 +6,22 @@ import { useState } from 'react';
  * @returns Object with copied state and copy function
  */
 export const useCopyToClipboard = (duration = 1000) => {
-    const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-    const copyToClipboard = async (text: string) => {
-        if (!text) return;
+  const copyToClipboard = async (text: string) => {
+    if (!text) return;
 
-        try {
-            await navigator.clipboard.writeText(text);
-            setCopied(true);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
 
-            setTimeout(() => {
-                setCopied(false);
-            }, duration);
-        } catch (error) {
-            console.error('Failed to copy text:', error);
-        }
-    };
+      setTimeout(() => {
+        setCopied(false);
+      }, duration);
+    } catch (error) {
+      console.error("Failed to copy text:", error);
+    }
+  };
 
-    return { copied, copyToClipboard };
+  return { copied, copyToClipboard };
 };

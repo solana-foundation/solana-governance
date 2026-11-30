@@ -41,9 +41,9 @@ The 40 GB minimum matches the AWS gp3 sizing in step 1; provision more headroom 
 4. Instance type: x86_64 class (e.g., c6a.xlarge) or similar
 5. Key pair: Select or create one for SSH access
 6. Network settings (Security Group):
-    - Allow SSH on port 22 (Anywhere for testing; preferably restrict to your IP)
-    - Allow HTTP on port 80 from Anywhere (0.0.0.0/0, ::/0)
-    - If using Cloudflare proxy for rate limiting: no AWS change required. Optionally restrict inbound 80 to Cloudflare IP ranges to block direct origin hits
+   - Allow SSH on port 22 (Anywhere for testing; preferably restrict to your IP)
+   - Allow HTTP on port 80 from Anywhere (0.0.0.0/0, ::/0)
+   - If using Cloudflare proxy for rate limiting: no AWS change required. Optionally restrict inbound 80 to Cloudflare IP ranges to block direct origin hits
 7. Storage: gp3 volume, at least 40 GB (headroom for growth and DB indices)
 8. Launch instance
 
@@ -234,13 +234,13 @@ The verifier service provides these monitoring surfaces:
 - `GET /meta` — metadata for the most recent snapshot, including its slot
 - `GET /admin/stats` — requires the `x-metrics-token` header, matched against the `METRICS_AUTH_TOKEN` environment variable. Returns `401` if the token is missing or wrong, and `503` if `METRICS_AUTH_TOKEN` is unset on the service. Response shape (from [`src/metrics.rs`](./src/metrics.rs)):
 
-    - `upload_total` — array of `{outcome, count}`; outcomes are `success`, `bad_request`, `unauthorized`, `internal`
-    - `proofs_not_found_total` — array of `{kind, count}`; kinds are `vote`, `stake`
-    - `storage.free_storage_mb` — free space in MB on the filesystem holding `DB_PATH`
-    - `storage.db_size_mb` — current size of the SQLite database
-    - `storage.db_path` — resolved database path
+  - `upload_total` — array of `{outcome, count}`; outcomes are `success`, `bad_request`, `unauthorized`, `internal`
+  - `proofs_not_found_total` — array of `{kind, count}`; kinds are `vote`, `stake`
+  - `storage.free_storage_mb` — free space in MB on the filesystem holding `DB_PATH`
+  - `storage.db_size_mb` — current size of the SQLite database
+  - `storage.db_path` — resolved database path
 
-    Note the storage fields are nested under `storage`, not top level.
+  Note the storage fields are nested under `storage`, not top level.
 
 ### Recommended Alerts
 

@@ -1,4 +1,4 @@
-import { bigintPercentage } from '@/helpers/bigint';
+import { bigintPercentage } from "@/helpers/bigint";
 
 /**
  * Quorum per SGP-0001 Art. IV.3: one-third of network stake must participate,
@@ -14,15 +14,15 @@ export const QUORUM_DENOMINATOR = 3;
 export const QUORUM_FRACTION = QUORUM_NUMERATOR / QUORUM_DENOMINATOR;
 
 export interface QuorumInput {
-    forLamports: bigint;
-    againstLamports: bigint;
-    abstainLamports: bigint;
-    /**
-     * Total active stake in the proposal's snapshot. Art. IV.2 fixes the stake
-     * distribution for the whole voting period, so a live cluster total is not a
-     * substitute — it drifts as stake moves.
-     */
-    totalActiveStake: bigint | undefined;
+  forLamports: bigint;
+  againstLamports: bigint;
+  abstainLamports: bigint;
+  /**
+   * Total active stake in the proposal's snapshot. Art. IV.2 fixes the stake
+   * distribution for the whole voting period, so a live cluster total is not a
+   * substitute — it drifts as stake moves.
+   */
+  totalActiveStake: bigint | undefined;
 }
 
 /**
@@ -30,53 +30,53 @@ export interface QuorumInput {
  * "0%, quorum not met" for a vote that may have met it.
  */
 export type QuorumStatus =
-    | { known: false }
-    | {
-          known: true;
-          totalActiveStake: bigint;
-          /** 0–100. */
-          participationPercent: number;
-          isMet: boolean;
-      };
+  | { known: false }
+  | {
+      known: true;
+      totalActiveStake: bigint;
+      /** 0–100. */
+      participationPercent: number;
+      isMet: boolean;
+    };
 
 /** Percentages for the three recorded vote options. */
 export type VotePercentageBreakdown =
-    | { known: false }
-    | {
-          known: true;
-          forPercent: number;
-          againstPercent: number;
-          abstainPercent: number;
-      };
+  | { known: false }
+  | {
+      known: true;
+      forPercent: number;
+      againstPercent: number;
+      abstainPercent: number;
+    };
 
 /** The distinct percentage views shown for a proposal. */
 export interface ProposalVoteStats {
-    /** Overall participation measured against the frozen snapshot stake. */
-    quorum: QuorumStatus;
-    /** Each option measured against all votes cast. */
-    voteShare: VotePercentageBreakdown;
-    /** Each option measured against the frozen snapshot stake. */
-    stakeShare: VotePercentageBreakdown;
+  /** Overall participation measured against the frozen snapshot stake. */
+  quorum: QuorumStatus;
+  /** Each option measured against all votes cast. */
+  voteShare: VotePercentageBreakdown;
+  /** Each option measured against the frozen snapshot stake. */
+  stakeShare: VotePercentageBreakdown;
 }
 
 export function computeQuorum({
-    forLamports,
-    againstLamports,
-    abstainLamports,
-    totalActiveStake,
+  forLamports,
+  againstLamports,
+  abstainLamports,
+  totalActiveStake,
 }: QuorumInput): QuorumStatus {
-    if (totalActiveStake === undefined || totalActiveStake <= 0n) {
-        return { known: false };
-    }
+  if (totalActiveStake === undefined || totalActiveStake <= 0n) {
+    return { known: false };
+  }
 
-    const participatingLamports = forLamports + againstLamports + abstainLamports;
+  const participatingLamports = forLamports + againstLamports + abstainLamports;
 
-    return {
-        known: true,
-        totalActiveStake,
-        participationPercent: bigintPercentage(participatingLamports, totalActiveStake),
-        isMet: participatingLamports >= (totalActiveStake * BigInt(QUORUM_NUMERATOR)) / BigInt(QUORUM_DENOMINATOR),
-    };
+  return {
+    known: true,
+    totalActiveStake,
+    participationPercent: bigintPercentage(participatingLamports, totalActiveStake),
+    isMet: participatingLamports >= (totalActiveStake * BigInt(QUORUM_NUMERATOR)) / BigInt(QUORUM_DENOMINATOR),
+  };
 }
 
 /**
@@ -86,39 +86,39 @@ export function computeQuorum({
  * recorded votes, so it remains available when snapshot metadata is unavailable.
  */
 export function computeProposalVoteStats(input: QuorumInput): ProposalVoteStats {
-    const quorum = computeQuorum(input);
-    const participatingLamports = input.forLamports + input.againstLamports + input.abstainLamports;
+  const quorum = computeQuorum(input);
+  const participatingLamports = input.forLamports + input.againstLamports + input.abstainLamports;
 
-    const voteShare: VotePercentageBreakdown =
-        participatingLamports > 0n
-            ? {
-                  known: true,
-                  forPercent: bigintPercentage(input.forLamports, participatingLamports),
-                  againstPercent: bigintPercentage(input.againstLamports, participatingLamports),
-                  abstainPercent: bigintPercentage(input.abstainLamports, participatingLamports),
-              }
-            : { known: false };
+  const voteShare: VotePercentageBreakdown =
+    participatingLamports > 0n
+      ? {
+          known: true,
+          forPercent: bigintPercentage(input.forLamports, participatingLamports),
+          againstPercent: bigintPercentage(input.againstLamports, participatingLamports),
+          abstainPercent: bigintPercentage(input.abstainLamports, participatingLamports),
+        }
+      : { known: false };
 
-    const stakeShare: VotePercentageBreakdown = quorum.known
-        ? {
-              known: true,
-              forPercent: bigintPercentage(input.forLamports, quorum.totalActiveStake),
-              againstPercent: bigintPercentage(input.againstLamports, quorum.totalActiveStake),
-              abstainPercent: bigintPercentage(input.abstainLamports, quorum.totalActiveStake),
-          }
-        : { known: false };
+  const stakeShare: VotePercentageBreakdown = quorum.known
+    ? {
+        known: true,
+        forPercent: bigintPercentage(input.forLamports, quorum.totalActiveStake),
+        againstPercent: bigintPercentage(input.againstLamports, quorum.totalActiveStake),
+        abstainPercent: bigintPercentage(input.abstainLamports, quorum.totalActiveStake),
+      }
+    : { known: false };
 
-    return {
-        quorum,
-        voteShare,
-        stakeShare,
-    };
+  return {
+    quorum,
+    voteShare,
+    stakeShare,
+  };
 }
 
 /** The `/meta` fields quorum needs. */
 export interface SnapshotTotalSource {
-    slot: bigint;
-    total_active_stake?: bigint | null;
+  slot: bigint;
+  total_active_stake?: bigint | null;
 }
 
 /**
@@ -132,10 +132,10 @@ export interface SnapshotTotalSource {
  * A `/meta?slot=` lookup would resolve this for any proposal.
  */
 export function resolveQuorumDenominator(
-    meta: SnapshotTotalSource | undefined,
-    proposalSnapshotSlot: bigint | undefined,
+  meta: SnapshotTotalSource | undefined,
+  proposalSnapshotSlot: bigint | undefined,
 ): bigint | undefined {
-    if (!meta || !proposalSnapshotSlot) return undefined;
-    if (meta.slot !== proposalSnapshotSlot) return undefined;
-    return meta.total_active_stake ?? undefined;
+  if (!meta || !proposalSnapshotSlot) return undefined;
+  if (meta.slot !== proposalSnapshotSlot) return undefined;
+  return meta.total_active_stake ?? undefined;
 }

@@ -1,1 +1,1 @@
-export { default as ProposalsTable } from './ProposalsTable';
+export { default as ProposalsTable } from "./ProposalsTable";

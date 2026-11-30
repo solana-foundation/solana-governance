@@ -46,8 +46,8 @@ To use this program, you'll need to:
 5. **Support a proposal**: Use the `support_proposal` instruction to show support for a proposal with stake verification.
 6. **Cast a vote**: Use the `cast_vote` instruction to cast a validator vote on a proposal.
 7. **Cast delegator vote**: Use the `cast_vote_override` instruction for delegators to vote on a proposal. This works in two scenarios:
-    - **Independent voting**: If the validator hasn't voted yet, the delegator's vote counts immediately and their stake is recorded in a cache, so it is excluded from the validator's weight if the validator votes later
-    - **Override voting**: If the validator has already voted, the delegator's vote overrides the validator's vote for their stake portion
+   - **Independent voting**: If the validator hasn't voted yet, the delegator's vote counts immediately and their stake is recorded in a cache, so it is excluded from the validator's weight if the validator votes later
+   - **Override voting**: If the validator has already voted, the delegator's vote overrides the validator's vote for their stake portion
 8. **Modify vote**: Use the `modify_vote` instruction to update an existing vote.
 9. **Delegate the vote (optional)**: `delegate_vote` names a delegate key for a subject: an SPL vote account (signed by its node identity or authorized withdrawer) or a staker's voting wallet (signed by the wallet). The delegate calls `accept_vote_delegation`. From then on the delegate alone signs `create_proposal`, `support_proposal`, `cast_vote`, `modify_vote` and `update_proposal_description` for a vote account, or `cast_vote_override` and `modify_vote_override` for a wallet's stake (each takes the `VoteDelegation` PDA, seeds `["vote_delegation", subject]`), and the subject's own key is locked out. `remove_vote_delegation` closes it: the delegate may always remove, the withdrawer or wallet may always remove, the node identity only while it is still pending. All records (`Proposal.author`, `Support.validator`, `Vote.validator`, `VoteOverride.delegator`) keep naming the voter.
 10. **Add merkle root**: Use the `add_merkle_root` instruction to set the merkle root hash for a proposal.
@@ -264,27 +264,27 @@ Emitted when a nominated admin accepts the role (step 2 of the two-step transfer
 Frontend applications can listen to these events using Anchor's event system:
 
 ```javascript
-import * as anchor from '@coral-xyz/anchor';
+import * as anchor from "@coral-xyz/anchor";
 
 // Initialize program
 const program = new anchor.Program(IDL, PROGRAM_ID, provider);
 
 // Listen for proposal creation
-const proposalListener = program.addEventListener('ProposalCreated', (event, slot) => {
-    console.log('New proposal:', event.title);
-    // Update proposals list in UI
+const proposalListener = program.addEventListener("ProposalCreated", (event, slot) => {
+  console.log("New proposal:", event.title);
+  // Update proposals list in UI
 });
 
 // Listen for votes
-const voteListener = program.addEventListener('VoteCast', (event, slot) => {
-    console.log('Vote cast:', event.forVotesBp, 'basis points');
-    // Update voting results in real-time
+const voteListener = program.addEventListener("VoteCast", (event, slot) => {
+  console.log("Vote cast:", event.forVotesBp, "basis points");
+  // Update voting results in real-time
 });
 
 // Listen for delegator votes (both independent and override)
-const overrideListener = program.addEventListener('VoteOverrideCast', (event, slot) => {
-    console.log('Delegator vote cast:', event.forVotesBp, 'basis points');
-    // Update delegator voting status (could be cached or override)
+const overrideListener = program.addEventListener("VoteOverrideCast", (event, slot) => {
+  console.log("Delegator vote cast:", event.forVotesBp, "basis points");
+  // Update delegator voting status (could be cached or override)
 });
 
 // Cleanup listeners when component unmounts

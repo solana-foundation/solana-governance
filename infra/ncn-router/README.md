@@ -203,34 +203,34 @@ nginx. No frontend deployment is required.
    credentials described above and does not apply the plan.
 3. Start the production workflow:
 
-    ```bash
-    gh workflow run deploy-ncn-router.yaml --ref main
-    gh run list --workflow deploy-ncn-router.yaml --limit 1
-    ```
+   ```bash
+   gh workflow run deploy-ncn-router.yaml --ref main
+   gh run list --workflow deploy-ncn-router.yaml --limit 1
+   ```
 
-    Watch the returned run with `gh run watch RUN_ID`. The workflow applies Terraform,
-    provisions nginx, builds the image, and deploys its immutable digest.
+   Watch the returned run with `gh run watch RUN_ID`. The workflow applies Terraform,
+   provisions nginx, builds the image, and deploys its immutable digest.
 
 4. Verify the public redirect without following it:
 
-    ```bash
-    curl --silent --show-error --dump-header - --output /dev/null \
-      --header 'Origin: https://governance.solana.com' \
-      'https://ncn-governance.solana.com/meta?network=mainnet'
-    ```
+   ```bash
+   curl --silent --show-error --dump-header - --output /dev/null \
+     --header 'Origin: https://governance.solana.com' \
+     'https://ncn-governance.solana.com/meta?network=mainnet'
+   ```
 
-    Expect HTTP 302, a verifier `Location`, and exactly one
-    `Access-Control-Allow-Origin: *` header. Verify public OPTIONS too:
+   Expect HTTP 302, a verifier `Location`, and exactly one
+   `Access-Control-Allow-Origin: *` header. Verify public OPTIONS too:
 
-    ```bash
-    curl --silent --show-error --dump-header - --output /dev/null \
-      --request OPTIONS \
-      --header 'Origin: https://governance.solana.com' \
-      --header 'Access-Control-Request-Method: GET' \
-      'https://ncn-governance.solana.com/meta?network=mainnet'
-    ```
+   ```bash
+   curl --silent --show-error --dump-header - --output /dev/null \
+     --request OPTIONS \
+     --header 'Origin: https://governance.solana.com' \
+     --header 'Access-Control-Request-Method: GET' \
+     'https://ncn-governance.solana.com/meta?network=mainnet'
+   ```
 
-    Expect HTTP 204, the wildcard origin, and allowed methods `GET, OPTIONS`.
+   Expect HTTP 204, the wildcard origin, and allowed methods `GET, OPTIONS`.
 
 5. Reload `/proposals` in the affected browser with DevTools open. Check the previously
    failing pinned slot if it is still retained. Every redirect and final response must

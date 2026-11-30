@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Transfer Admin
 
@@ -14,8 +14,8 @@ A single-step transfer risks setting `admin` to a key that can't sign, permanent
 Each step is signed by a different party in a **separate transaction**, so this works for multisig-to-multisig handoffs (e.g. two Squads) that cannot co-sign a single transaction.
 
 <Callout type="info">
-    The current admin can re-run `nominate-admin` at any time to change the nominee before it's accepted. A pending
-    nomination grants no authority until accepted.
+  The current admin can re-run `nominate-admin` at any time to change the nominee before it's accepted. A pending
+  nomination grants no authority until accepted.
 </Callout>
 
 ## Step 1 — Nominate

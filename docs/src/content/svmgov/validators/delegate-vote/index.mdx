@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Delegate Vote
 
@@ -19,8 +19,8 @@ Delegation is a two-step handshake, so a mistyped key can never lock you out:
 All on-chain records stay attributed to the voter: a `Vote` cast by a delegate still names the identity and counts the validator's full stake, and a `VoteOverride` still names the staker's wallet.
 
 <Callout type="info">
-    The delegate can be any key that can sign a transaction, including a Squads vault. Every delegation and voting
-    command accepts `--squads`; see [Using a Squads vault](#using-a-squads-vault).
+  The delegate can be any key that can sign a transaction, including a Squads vault. Every delegation and voting command
+  accepts `--squads`; see [Using a Squads vault](#using-a-squads-vault).
 </Callout>
 
 ## Removing a delegation
@@ -37,8 +37,8 @@ All on-chain records stay attributed to the voter: a `Vote` cast by a delegate s
 For a vote account the authorized withdrawer is the cold root authority, so a lost or hostile delegate key never strands the vote: the withdrawer revokes and the identity votes again (or delegates to a new key). A wallet is its own root authority and keeps that control.
 
 <Callout type="warning">
-    Once a vote account delegation is accepted, the identity key cannot vote or revoke. Keep the authorized withdrawer
-    key safe; it is the escape hatch.
+  Once a vote account delegation is accepted, the identity key cannot vote or revoke. Keep the authorized withdrawer key
+  safe; it is the escape hatch.
 </Callout>
 
 ## Usage
@@ -131,18 +131,18 @@ svmgov -k /path/to/member.json cast-vote --proposal-id "ABC123..." \
 ```
 
 <Callout type="warning">
-    The vault pays the rent of any account the instruction creates: the delegation record for `delegate-vote`, and the
-    `Proposal`, `Support`, `Vote` or `VoteOverride` record for the voting commands. Fund the vault before approving, or
-    execution fails and the proposal must be cancelled in Squads.
+  The vault pays the rent of any account the instruction creates: the delegation record for `delegate-vote`, and the
+  `Proposal`, `Support`, `Vote` or `VoteOverride` record for the voting commands. Fund the vault before approving, or
+  execution fails and the proposal must be cancelled in Squads.
 </Callout>
 
 <Callout type="warning">
-    `support-proposal` re-tallies every existing supporter, so its compute need grows with the supporter list and can
-    exceed the default limit at execution; the CLI prints the amount to set. Both `support-proposal` and
-    `create-proposal --with-support` bind their ballot box account to the epoch the vault transaction was created in,
-    which the program checks only when the support crosses the activation threshold. Approve and execute within that
-    epoch: a later execution that crosses the threshold fails with `InvalidBallotBox`, and the vault transaction must be
-    cancelled and re-created. The CLI prints the epoch.
+  `support-proposal` re-tallies every existing supporter, so its compute need grows with the supporter list and can
+  exceed the default limit at execution; the CLI prints the amount to set. Both `support-proposal` and `create-proposal
+  --with-support` bind their ballot box account to the epoch the vault transaction was created in, which the program
+  checks only when the support crosses the activation threshold. Approve and execute within that epoch: a later
+  execution that crosses the threshold fails with `InvalidBallotBox`, and the vault transaction must be cancelled and
+  re-created. The CLI prints the epoch.
 </Callout>
 
 ## What Happens On-Chain

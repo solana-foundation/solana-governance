@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Cast Vote
 
@@ -92,22 +92,22 @@ svmgov cast-vote \
 1. CLI fetches your `MetaMerkleProof` from the operator API (`/proof/vote_account/:vote_account`)
 2. CLI stores the proof in a temporary on-chain `MetaMerkleProof` PDA, setting its `close_timestamp` to the proposal's vote-expiry time (or the `--close-timestamp` override) so the rent-bearing account can be reclaimed permissionlessly once voting ends
 3. `cast_vote` instruction:
-    - Reads the `MetaMerkleProof` PDA
-    - CPIs to `ncn-snapshot::verify_merkle_proof` to confirm your stake weight
-    - If delegators have already overridden your vote via `VoteOverrideCache`, their portion is subtracted
-    - Records your `Vote` PDA with lamport amounts
+   - Reads the `MetaMerkleProof` PDA
+   - CPIs to `ncn-snapshot::verify_merkle_proof` to confirm your stake weight
+   - If delegators have already overridden your vote via `VoteOverrideCache`, their portion is subtracted
+   - Records your `Vote` PDA with lamport amounts
 4. `proposal.for_votes_lamports / against_votes_lamports / abstain_votes_lamports` are updated
 
 <Callout type="warning">
-    If delegators have pre-submitted vote overrides before you vote, their stake is automatically subtracted from your
-    effective vote weight when you call `cast_vote`.
+  If delegators have pre-submitted vote overrides before you vote, their stake is automatically subtracted from your
+  effective vote weight when you call `cast_vote`.
 </Callout>
 
 <Callout>
-    You normally don't need `--close-timestamp`. The CLI defaults it to the proposal's vote-expiry time (the start of
-    `end_epoch`), so the `MetaMerkleProof` PDA stays protected during voting and only becomes permissionlessly closeable
-    afterward. Pass an explicit Unix timestamp only if you want different close semantics. The value is an estimate
-    derived from the current epoch and slot timing.
+  You normally don't need `--close-timestamp`. The CLI defaults it to the proposal's vote-expiry time (the start of
+  `end_epoch`), so the `MetaMerkleProof` PDA stays protected during voting and only becomes permissionlessly closeable
+  afterward. Pass an explicit Unix timestamp only if you want different close semantics. The value is an estimate
+  derived from the current epoch and slot timing.
 </Callout>
 
 ## Related

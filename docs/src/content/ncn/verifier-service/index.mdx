@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Verifier Service
 
@@ -82,8 +82,8 @@ During the run, you will be prompted to select `mainnet` vs `testnet`, then ente
 The Docker image tag is auto-selected as `verifier-service:latest-mainnet` or `verifier-service:latest-testnet` (there is no separate `IMAGE` prompt).
 
 <Callout type="info">
-    `make install-verifier-service` runs `setup.sh`, which starts container `verifier`, persists data under
-    `/srv/verifier/data`, and skips `docker pull` if the image tag already exists locally.
+  `make install-verifier-service` runs `setup.sh`, which starts container `verifier`, persists data under
+  `/srv/verifier/data`, and skips `docker pull` if the image tag already exists locally.
 </Callout>
 
 ---
@@ -168,10 +168,10 @@ curl http://localhost:3000/version
 
 ```json
 {
-    "name": "verifier-service",
-    "version": "0.1.0",
-    "git_hash": "abc1234",
-    "build_time_unix": 1710000000
+  "name": "verifier-service",
+  "version": "0.1.0",
+  "git_hash": "abc1234",
+  "build_time_unix": 1710000000
 }
 ```
 
@@ -189,11 +189,11 @@ curl "http://localhost:3000/meta?network=mainnet"
 
 ```json
 {
-    "network": "mainnet",
-    "slot": 300000000,
-    "merkle_root": "AbCd...",
-    "snapshot_hash": "XyZw...",
-    "created_at": "2025-01-01T00:00:00Z"
+  "network": "mainnet",
+  "slot": 300000000,
+  "merkle_root": "AbCd...",
+  "snapshot_hash": "XyZw...",
+  "created_at": "2025-01-01T00:00:00Z"
 }
 ```
 
@@ -211,20 +211,20 @@ curl "http://localhost:3000/voter/AbCd...?network=mainnet"
 
 ```json
 {
-    "voting_wallet": "AbCd...",
-    "vote_accounts": [
+  "voting_wallet": "AbCd...",
+  "vote_accounts": [
+    {
+      "vote_account": "VoTe...",
+      "active_stake": 1000000000000,
+      "stake_merkle_root": "MrKl...",
+      "stake_accounts": [
         {
-            "vote_account": "VoTe...",
-            "active_stake": 1000000000000,
-            "stake_merkle_root": "MrKl...",
-            "stake_accounts": [
-                {
-                    "stake_account": "StAk...",
-                    "active_stake": 500000000000
-                }
-            ]
+          "stake_account": "StAk...",
+          "active_stake": 500000000000
         }
-    ]
+      ]
+    }
+  ]
 }
 ```
 
@@ -242,13 +242,13 @@ curl "http://localhost:3000/proof/vote_account/VoTe...?network=mainnet"
 
 ```json
 {
-    "meta_merkle_leaf": {
-        "voting_wallet": "AbCd...",
-        "vote_account": "VoTe...",
-        "stake_merkle_root": "MrKl...",
-        "active_stake": 1000000000000
-    },
-    "meta_merkle_proof": ["SiblingHash1Base58...", "SiblingHash2Base58...", "SiblingHash3Base58..."]
+  "meta_merkle_leaf": {
+    "voting_wallet": "AbCd...",
+    "vote_account": "VoTe...",
+    "stake_merkle_root": "MrKl...",
+    "active_stake": 1000000000000
+  },
+  "meta_merkle_proof": ["SiblingHash1Base58...", "SiblingHash2Base58...", "SiblingHash3Base58..."]
 }
 ```
 
@@ -268,13 +268,13 @@ curl "http://localhost:3000/proof/stake_account/StAk...?network=mainnet"
 
 ```json
 {
-    "stake_merkle_leaf": {
-        "voting_wallet": "AbCd...",
-        "stake_account": "StAk...",
-        "active_stake": 500000000000
-    },
-    "stake_merkle_proof": ["SiblingHash1Base58..."],
-    "vote_account": "VoTe..."
+  "stake_merkle_leaf": {
+    "voting_wallet": "AbCd...",
+    "stake_account": "StAk...",
+    "active_stake": 500000000000
+  },
+  "stake_merkle_proof": ["SiblingHash1Base58..."],
+  "vote_account": "VoTe..."
 }
 ```
 
@@ -347,8 +347,8 @@ cargo build --release -p verifier-service
 ```
 
 <Callout type="info">
-    The verifier service is operator infrastructure. Validators and stakers use the public read endpoints (`/proof/*`)
-    but do not need to run their own instance.
+  The verifier service is operator infrastructure. Validators and stakers use the public read endpoints (`/proof/*`) but
+  do not need to run their own instance.
 </Callout>
 
 ---

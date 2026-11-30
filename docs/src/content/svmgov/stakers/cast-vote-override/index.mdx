@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Cast Vote Override
 
@@ -90,14 +90,14 @@ Then calls `cast_vote_override` which:
 - **If validator hasn't voted (Path B):** Writes to `VoteOverrideCache` PDA
 
 <Callout>
-    Multiple stake accounts delegated to the same validator can each be overridden independently. Each creates a
-    separate `VoteOverride` PDA.
+  Multiple stake accounts delegated to the same validator can each be overridden independently. Each creates a separate
+  `VoteOverride` PDA.
 </Callout>
 
 <Callout>
-    If the validator's `MetaMerkleProof` PDA does not yet exist, the CLI creates it first and sets its `close_timestamp`
-    to the proposal's vote-expiry time (or the `--close-timestamp` override), so it can be reclaimed permissionlessly
-    once voting ends. You normally don't need to set this flag.
+  If the validator's `MetaMerkleProof` PDA does not yet exist, the CLI creates it first and sets its `close_timestamp`
+  to the proposal's vote-expiry time (or the `--close-timestamp` override), so it can be reclaimed permissionlessly once
+  voting ends. You normally don't need to set this flag.
 </Callout>
 
 ## Related

@@ -101,12 +101,12 @@ Mobile nodes have dynamic scaling based on position and state:
 
 ```typescript
 export const PHASES: PhaseDefinition[] = [
-    { key: 'supporting', label: 'Support Phase', icon: 'flame' },
-    { key: 'discussion', label: 'Discussion Phase', icon: 'discussion' },
-    { key: 'voting', label: 'Voting Active', icon: 'voting' },
-    // Add new phase here:
-    { key: 'execution', label: 'Execution', icon: 'clock' },
-    { key: 'finalized', label: 'Finalized', icon: 'clock' },
+  { key: "supporting", label: "Support Phase", icon: "flame" },
+  { key: "discussion", label: "Discussion Phase", icon: "discussion" },
+  { key: "voting", label: "Voting Active", icon: "voting" },
+  // Add new phase here:
+  { key: "execution", label: "Execution", icon: "clock" },
+  { key: "finalized", label: "Finalized", icon: "clock" },
 ];
 ```
 
@@ -125,7 +125,7 @@ export const PHASES: PhaseDefinition[] = [
 1. Add icon key to `PhaseIconKey` type in `types.ts`:
 
 ```typescript
-export type PhaseIconKey = 'voting' | 'clock' | 'flame' | 'discussion' | 'newicon';
+export type PhaseIconKey = "voting" | "clock" | "flame" | "discussion" | "newicon";
 ```
 
 2. Add case in `phase-icon.tsx`:

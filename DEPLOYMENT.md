@@ -39,10 +39,10 @@ decide, and the **contract initialization** order.
 - [ ] Toolchain pinned: Rust `1.89.0`, Solana CLI ≥ 3.0, Anchor (matching `ncn/Anchor.toml` /
       `svmgov/program/Anchor.toml`).
 - [ ] Decide the target network and confirm `networks.toml`:
-    - [ ] ⚠️ `networks.toml` currently uses **public RPCs** (`api.mainnet-beta.solana.com`) and
-          the **same program IDs for every network**. Replace mainnet
-          `rpc_url` with a real provider (Helius/Triton/etc.) before prod, and confirm program
-          IDs are the ones you actually control.
+  - [ ] ⚠️ `networks.toml` currently uses **public RPCs** (`api.mainnet-beta.solana.com`) and
+        the **same program IDs for every network**. Replace mainnet
+        `rpc_url` with a real provider (Helius/Triton/etc.) before prod, and confirm program
+        IDs are the ones you actually control.
 - [ ] Deploy/upgrade authority keypairs secured (program upgrade authority — decide multisig
       vs single key, ideally **squads/multisig** for mainnet). Note: the svmgov **upgrade
       authority is also the bootstrap admin** — whoever signs `init-global-config` must be the

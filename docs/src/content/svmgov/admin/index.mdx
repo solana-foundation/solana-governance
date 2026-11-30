@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Administration
 
@@ -13,8 +13,8 @@ These commands are not needed by validators or stakers participating in governan
 - **Admin is transferable via a two-step handoff.** `nominate-admin` (current admin) then `accept-admin` (nominee). See [Transfer Admin](/svmgov/admin/transfer-admin).
 
 <Callout type="warning">
-    Initialize the global config **before** relinquishing the program's upgrade authority. If the program is made
-    immutable (upgrade authority set to `None`), `init-global-config` can no longer succeed.
+  Initialize the global config **before** relinquishing the program's upgrade authority. If the program is made
+  immutable (upgrade authority set to `None`), `init-global-config` can no longer succeed.
 </Callout>
 
 ## Commands
@@ -39,6 +39,6 @@ The CLI validates these client-side before sending, and the program enforces the
 | `cluster_support_pct_min_bps` | 0–10,000 (basis points) |
 
 <Callout type="info">
-    Title and description limits are measured in **bytes**, not characters. Multi-byte UTF-8 input (emoji, non-Latin
-    scripts) consumes more than one byte per character.
+  Title and description limits are measured in **bytes**, not characters. Multi-byte UTF-8 input (emoji, non-Latin
+  scripts) consumes more than one byte per character.
 </Callout>

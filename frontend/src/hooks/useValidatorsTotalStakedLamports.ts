@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo } from "react";
 
-import { useGetValidators } from './useGetValidators';
+import { useGetValidators } from "./useGetValidators";
 
 /**
  * Total activated stake across all validators, or `undefined` when it is not
@@ -11,20 +11,20 @@ import { useGetValidators } from './useGetValidators';
  * indistinguishable from a real result.
  */
 export const useValidatorsTotalStakedLamports = () => {
-    const { data: validators, isLoading, isError, error } = useGetValidators();
+  const { data: validators, isLoading, isError, error } = useGetValidators();
 
-    const totalStakedLamports = useMemo(() => {
-        if (!validators) {
-            return undefined;
-        }
+  const totalStakedLamports = useMemo(() => {
+    if (!validators) {
+      return undefined;
+    }
 
-        return validators.reduce((sum, validator) => sum + validator.activated_stake, 0n);
-    }, [validators]);
+    return validators.reduce((sum, validator) => sum + validator.activated_stake, 0n);
+  }, [validators]);
 
-    return {
-        totalStakedLamports,
-        isLoading,
-        isError,
-        error,
-    };
+  return {
+    totalStakedLamports,
+    isLoading,
+    isError,
+    error,
+  };
 };

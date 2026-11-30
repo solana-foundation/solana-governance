@@ -1,12 +1,12 @@
-import { Cards, Callout } from 'nextra/components';
+import { Cards, Callout } from "nextra/components";
 
 # For Stakers
 
 Delegators (stakers) can override their validator's governance vote using their individual stake account. This is a core feature of svmgov: **delegator sovereignty**.
 
 <Callout type="info">
-    Read <a href="/svmgov/terminology">Terminology</a> first if you want a quick definition of vote override, snapshot
-    slot, and proof terms.
+  Read <a href="/svmgov/terminology">Terminology</a> first if you want a quick definition of vote override, snapshot
+  slot, and proof terms.
 </Callout>
 
 ## What Is a Vote Override?
@@ -76,9 +76,9 @@ svmgov config set operator-api-url https://your-operator-api.example.com
 ## Commands
 
 <Cards>
-    <Cards.Card title="Cast Vote Override" href="/svmgov/stakers/cast-vote-override" />
-    <Cards.Card title="Modify Vote Override" href="/svmgov/stakers/modify-vote-override" />
-    <Cards.Card title="Delegate Vote" href="/svmgov/validators/delegate-vote" />
+  <Cards.Card title="Cast Vote Override" href="/svmgov/stakers/cast-vote-override" />
+  <Cards.Card title="Modify Vote Override" href="/svmgov/stakers/modify-vote-override" />
+  <Cards.Card title="Delegate Vote" href="/svmgov/validators/delegate-vote" />
 </Cards>
 
 ## Global Arguments
@@ -88,6 +88,6 @@ svmgov config set operator-api-url https://your-operator-api.example.com
 | `--rpc-url <URL>` | `-r`  | Custom RPC URL |
 
 <Callout type="info">
-    The `operator-api-url` config key defaults to the main NCN router, `https://ncn-governance.solana.com`, for override
-    commands. Override it only if you need a different verifier/router.
+  The `operator-api-url` config key defaults to the main NCN router, `https://ncn-governance.solana.com`, for override
+  commands. Override it only if you need a different verifier/router.
 </Callout>

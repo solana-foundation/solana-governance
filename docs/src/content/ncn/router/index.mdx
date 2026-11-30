@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # NCN Router
 
@@ -11,8 +11,8 @@ https://ncn-governance.solana.com
 Validators, stakers, and frontends use this router as the default `operator_api_url` for proof and metadata requests. The router selects from verifier services that have matching on-chain NCN consensus data.
 
 <Callout type="info">
-    Verifier domains are configured as base URLs. The meta cron appends `/meta?network=mainnet|testnet`, and the router
-    forwards proof requests to the selected verifier.
+  Verifier domains are configured as base URLs. The meta cron appends `/meta?network=mainnet|testnet`, and the router
+  forwards proof requests to the selected verifier.
 </Callout>
 
 ## Public Endpoints

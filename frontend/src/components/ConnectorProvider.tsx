@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { AppProvider, getDefaultConfig, getDefaultMobileConfig, useCluster } from '@solana/connector/react';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { AppProvider, getDefaultConfig, getDefaultMobileConfig, useCluster } from "@solana/connector/react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
-import { useEndpoint } from '@/contexts/EndpointContext';
-import { getRpcProxyUrl } from '@/lib/getRpcProxyUrl';
+import { useEndpoint } from "@/contexts/EndpointContext";
+import { getRpcProxyUrl } from "@/lib/getRpcProxyUrl";
 
 function appUrl() {
-    return typeof window === 'undefined' ? 'http://localhost:3000' : window.location.origin;
+  return typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
 }
 
 /**
@@ -16,46 +16,46 @@ function appUrl() {
  * sign for the cluster the page first loaded with.
  */
 function ConnectorClusterSync() {
-    const { network } = useEndpoint();
-    const { cluster, setCluster } = useCluster();
-    const clusterId = cluster?.id;
+  const { network } = useEndpoint();
+  const { cluster, setCluster } = useCluster();
+  const clusterId = cluster?.id;
 
-    useEffect(() => {
-        const target = `solana:${network}` as const;
-        if (clusterId === undefined || clusterId === target) return;
-        setCluster(target).catch((error: unknown) => {
-            console.warn(`Could not switch the wallet connector to ${network}`, error);
-        });
-    }, [clusterId, network, setCluster]);
+  useEffect(() => {
+    const target = `solana:${network}` as const;
+    if (clusterId === undefined || clusterId === target) return;
+    setCluster(target).catch((error: unknown) => {
+      console.warn(`Could not switch the wallet connector to ${network}`, error);
+    });
+  }, [clusterId, network, setCluster]);
 
-    return null;
+  return null;
 }
 
 export function ConnectorProvider({ children }: { children: ReactNode }) {
-    const { network } = useEndpoint();
-    const connectorConfig = useMemo(
-        () =>
-            getDefaultConfig({
-                appName: 'Solana Governance',
-                appUrl: appUrl(),
-                autoConnect: true,
-                clusters: [
-                    { id: 'solana:mainnet', label: 'Mainnet', url: getRpcProxyUrl('mainnet') },
-                    { id: 'solana:devnet', label: 'Devnet', url: getRpcProxyUrl('devnet') },
-                    { id: 'solana:testnet', label: 'Testnet', url: getRpcProxyUrl('testnet') },
-                ],
-                network,
-                persistClusterSelection: false,
-                walletConnect: false,
-            }),
-        [network],
-    );
-    const mobile = useMemo(() => getDefaultMobileConfig({ appName: 'Solana Governance', appUrl: appUrl() }), []);
+  const { network } = useEndpoint();
+  const connectorConfig = useMemo(
+    () =>
+      getDefaultConfig({
+        appName: "Solana Governance",
+        appUrl: appUrl(),
+        autoConnect: true,
+        clusters: [
+          { id: "solana:mainnet", label: "Mainnet", url: getRpcProxyUrl("mainnet") },
+          { id: "solana:devnet", label: "Devnet", url: getRpcProxyUrl("devnet") },
+          { id: "solana:testnet", label: "Testnet", url: getRpcProxyUrl("testnet") },
+        ],
+        network,
+        persistClusterSelection: false,
+        walletConnect: false,
+      }),
+    [network],
+  );
+  const mobile = useMemo(() => getDefaultMobileConfig({ appName: "Solana Governance", appUrl: appUrl() }), []);
 
-    return (
-        <AppProvider connectorConfig={connectorConfig} mobile={mobile}>
-            <ConnectorClusterSync />
-            {children}
-        </AppProvider>
-    );
+  return (
+    <AppProvider connectorConfig={connectorConfig} mobile={mobile}>
+      <ConnectorClusterSync />
+      {children}
+    </AppProvider>
+  );
 }

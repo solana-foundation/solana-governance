@@ -1,4 +1,4 @@
-import type { RpcNetwork } from '@/types';
+import type { RpcNetwork } from "@/types";
 
 /**
  * Returns the same-origin HTTP endpoint used by browser Solana clients.
@@ -8,8 +8,8 @@ import type { RpcNetwork } from '@/types';
  * window origin before issuing RPC requests.
  */
 export function getRpcProxyUrl(network: RpcNetwork): string {
-    const origin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
-    const url = new URL('/api/rpc', origin);
-    url.searchParams.set('cluster', network);
-    return url.toString();
+  const origin = typeof window === "undefined" ? "http://localhost" : window.location.origin;
+  const url = new URL("/api/rpc", origin);
+  url.searchParams.set("cluster", network);
+  return url.toString();
 }

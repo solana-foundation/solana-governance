@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components';
+import { Callout } from "nextra/components";
 
 # Merkle Trees
 
@@ -75,12 +75,12 @@ To verify that validator `V` has `100 SOL` of stake in snapshot `S`:
 1. Retrieve the `MetaMerkleProof` PDA for `(ConsensusResult, V)` from the verifier service
 2. Reconstruct `leaf_content_hash = MetaMerkleLeaf.hash()` (32 bytes), then compute `merkle_leaf_hash = SHA256(0x00 ‖ leaf_content_hash)`
 3. Walk up the proof sibling hashes:
-    ```
-    current = merkle_leaf_hash
-    for sibling in proof:
-        current = SHA256(0x01 ‖ sort(current, sibling))
-    assert current == consensus_result.meta_merkle_root
-    ```
+   ```
+   current = merkle_leaf_hash
+   for sibling in proof:
+       current = SHA256(0x01 ‖ sort(current, sibling))
+   assert current == consensus_result.meta_merkle_root
+   ```
 
 ---
 
@@ -149,7 +149,7 @@ pub struct MetaMerkleProof {
 - After `close_timestamp`, anyone can close it.
 
 <Callout type="warning">
-    Proof PDAs are temporary storage. Applications should close them after use to reclaim rent.
+  Proof PDAs are temporary storage. Applications should close them after use to reclaim rent.
 </Callout>
 
 ---
