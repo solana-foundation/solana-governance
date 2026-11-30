@@ -8,8 +8,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use borsh::BorshDeserialize;
-use solana_client::rpc_client::RpcClient;
-use solana_sdk::pubkey::Pubkey;
+use solana_pubkey::Pubkey;
+use solana_rpc_client::rpc_client::RpcClient;
 use std::fs;
 use std::str::FromStr;
 
@@ -580,7 +580,7 @@ fn read_u64(data: &mut &[u8]) -> Result<u64, String> {
 }
 
 fn bytes32_base58(b: &[u8; 32]) -> String {
-    solana_sdk::bs58::encode(b).into_string()
+    bs58::encode(b).into_string()
 }
 
 fn load_config(path: &str) -> Result<Config, Box<dyn std::error::Error>> {

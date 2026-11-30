@@ -49,5 +49,7 @@ overrides:
   "source-map-js@<1.2.2": "^1.2.2"
   "handlebars@<4.7.10": "^4.7.10"
   "zod@<4.6.6": "^4.6.7"
+  "image-size@<2.0.3": "^2.0.3"
+  "tinypool@<2.1.2": "^2.1.2"
   "isomorphic-ws>ws": "*"
   "isows>ws": "*"
