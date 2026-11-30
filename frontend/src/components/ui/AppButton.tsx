@@ -1,22 +1,14 @@
+import { Loader2 } from "lucide-react";
 import * as React from "react";
+
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
 
-type ShadcnVariants =
-  | "default"
-  | "destructive"
-  | "outline"
-  | "secondary"
-  | "ghost"
-  | "link";
+type ShadcnVariants = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
 type CustomVariants = "gradient";
 type AllVariants = ShadcnVariants | CustomVariants;
 
-type AppButtonProps = Omit<
-  React.ComponentProps<typeof ShadcnButton>,
-  "variant" | "size" | "children"
-> & {
+type AppButtonProps = Omit<React.ComponentProps<typeof ShadcnButton>, "variant" | "size" | "children"> & {
   variant?: AllVariants;
   size?: "default" | "sm" | "lg" | "icon";
   asChild?: boolean;
@@ -30,8 +22,7 @@ type AppButtonProps = Omit<
 
 // Only override the variants that are actually different from shadcn defaults
 const variantOverrides: Record<string, string> = {
-  destructive:
-    "text-white dark:bg-destructive dark:hover:bg-destructive/90 disabled:hover:bg-destructive",
+  destructive: "text-white dark:bg-destructive dark:hover:bg-destructive/90 disabled:hover:bg-destructive",
   outline:
     "border-white/13 bg-transparent hover:bg-white/13 hover:text-foreground hover:border-white/13 sm:hover:[background:var(--color-dao-gradient-hover)] sm:hover:text-foreground/90 sm:hover:border-[var(--color-dao-gradient-hover-border)] disabled:hover:bg-transparent disabled:hover:border-white/13 shadow-none dark:border-white/13 transition-all duration-200",
   gradient:
@@ -67,9 +58,7 @@ export function AppButton({
   const { disabled, ...buttonProps } = props;
   const resolvedDisabled = Boolean(disabled || isLoading);
 
-  const resolvedLoader = loadingIcon ?? (
-    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-  );
+  const resolvedLoader = loadingIcon ?? <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
 
   const defaultContent = (
     <>
@@ -82,9 +71,7 @@ export function AppButton({
   const buttonContent = isLoading ? (
     <>
       {resolvedLoader} Loading...
-      <span className="sr-only">
-        {typeof text === "string" ? text : "Loading"}
-      </span>
+      <span className="sr-only">{typeof text === "string" ? text : "Loading"}</span>
     </>
   ) : (
     children || defaultContent

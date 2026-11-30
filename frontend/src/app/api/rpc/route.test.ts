@@ -8,14 +8,12 @@ jest.mock("next/cache", () => ({
 }));
 
 import { NextRequest } from "next/server";
+
 import { POST } from "./route";
 
 const UPSTREAM_URL = "https://rpc.internal.example/?api-key=server-secret";
 
-function rpcRequest(
-  body: unknown,
-  options: { cluster?: string; origin?: string } = {},
-) {
+function rpcRequest(body: unknown, options: { cluster?: string; origin?: string } = {}) {
   const cluster = options.cluster ?? "mainnet";
   const headers = new Headers({ "Content-Type": "application/json" });
   if (options.origin) headers.set("Origin", options.origin);
@@ -44,9 +42,7 @@ describe("POST /api/rpc", () => {
       }),
     );
 
-    const response = await POST(
-      rpcRequest({ jsonrpc: "2.0", id: 42, method: "getEpochInfo", params: [] }),
-    );
+    const response = await POST(rpcRequest({ jsonrpc: "2.0", id: 42, method: "getEpochInfo", params: [] }));
 
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -64,9 +60,7 @@ describe("POST /api/rpc", () => {
 
   it("rejects a method outside the allowlist before calling upstream", async () => {
     const fetchMock = jest.spyOn(global, "fetch");
-    const response = await POST(
-      rpcRequest({ jsonrpc: "2.0", id: 1, method: "getBlock", params: [123] }),
-    );
+    const response = await POST(rpcRequest({ jsonrpc: "2.0", id: 1, method: "getBlock", params: [123] }));
 
     expect(response.status).toBe(403);
     expect(await response.json()).toMatchObject({
@@ -77,10 +71,7 @@ describe("POST /api/rpc", () => {
 
   it("rejects cross-origin browser requests", async () => {
     const response = await POST(
-      rpcRequest(
-        { jsonrpc: "2.0", id: 1, method: "getEpochInfo", params: [] },
-        { origin: "https://attacker.example" },
-      ),
+      rpcRequest({ jsonrpc: "2.0", id: 1, method: "getEpochInfo", params: [] }, { origin: "https://attacker.example" }),
     );
 
     expect(response.status).toBe(403);

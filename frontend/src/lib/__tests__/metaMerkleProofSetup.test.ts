@@ -1,7 +1,4 @@
-import {
-  computeProofCloseTimestamp,
-  ensureMetaMerkleProofInitialized,
-} from "../metaMerkleProofSetup";
+import { computeProofCloseTimestamp, ensureMetaMerkleProofInitialized } from "../metaMerkleProofSetup";
 
 type Rpc = Parameters<typeof computeProofCloseTimestamp>[0];
 
@@ -41,9 +38,7 @@ describe("computeProofCloseTimestamp", () => {
     const { rpc } = rpcAt(0n, { "0": NOW });
 
     // Two full epochs away: 864,000 slots = 345,600s, plus a 69,120s buffer.
-    await expect(computeProofCloseTimestamp(rpc, 902n)).resolves.toBe(
-      NOW + 345_600n + 69_120n,
-    );
+    await expect(computeProofCloseTimestamp(rpc, 902n)).resolves.toBe(NOW + 345_600n + 69_120n);
   });
 
   it("pads by at least an hour when the vote ends soon", async () => {
@@ -51,9 +46,7 @@ describe("computeProofCloseTimestamp", () => {
     // 12 minutes, too little slack for a proof that must outlive the vote.
     const { rpc } = rpcAt(SLOTS_IN_EPOCH - 9_000n, { "0": NOW });
 
-    await expect(computeProofCloseTimestamp(rpc, 901n)).resolves.toBe(
-      NOW + 3_600n + 3_600n,
-    );
+    await expect(computeProofCloseTimestamp(rpc, 901n)).resolves.toBe(NOW + 3_600n + 3_600n);
   });
 
   it("falls back to an earlier slot when the latest one has no block time", async () => {
@@ -61,18 +54,14 @@ describe("computeProofCloseTimestamp", () => {
     const { rpc, getBlockTime } = rpcAt(0n, { "0": null, "-2": NOW });
 
     // Projected from slot -2: 432,002 slots = 172,800s (truncated) + 34,560s.
-    await expect(computeProofCloseTimestamp(rpc, 901n)).resolves.toBe(
-      NOW + 172_800n + 34_560n,
-    );
+    await expect(computeProofCloseTimestamp(rpc, 901n)).resolves.toBe(NOW + 172_800n + 34_560n);
     expect(getBlockTime).toHaveBeenCalledTimes(3);
   });
 
   it("fails rather than guess when no recent slot has a block time", async () => {
     const { rpc } = rpcAt(0n, {});
 
-    await expect(computeProofCloseTimestamp(rpc, 901n)).rejects.toThrow(
-      "Failed to fetch a recent block time",
-    );
+    await expect(computeProofCloseTimestamp(rpc, 901n)).rejects.toThrow("Failed to fetch a recent block time");
   });
 });
 
@@ -93,10 +82,7 @@ describe("ensureMetaMerkleProofInitialized", () => {
   it("carries on when another delegator created the proof first", async () => {
     // Every delegator of a validator shares one proof account, so two wallets
     // voting at once race to create it and the loser's transaction fails.
-    const isInitialized = jest
-      .fn()
-      .mockResolvedValueOnce(false)
-      .mockResolvedValueOnce(true);
+    const isInitialized = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
 
     await expect(
       ensureMetaMerkleProofInitialized({

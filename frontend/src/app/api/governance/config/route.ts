@@ -1,10 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  fetchGovernanceConfigFromChain,
-  governanceConfigToJson,
-} from "@/lib/getGovernanceConfig";
+
+import { fetchGovernanceConfigFromChain, governanceConfigToJson } from "@/lib/getGovernanceConfig";
 import { getRpcUrlForNetwork, type RpcEnvSource } from "@/lib/getRpcUrls";
 import type { RpcNetwork } from "@/types";
 
@@ -38,10 +36,7 @@ export async function GET(request: NextRequest) {
 
     if (!parsed.success) {
       const flat = parsed.error.flatten();
-      const message =
-        flat.fieldErrors.network?.[0] ??
-        flat.formErrors[0] ??
-        parsed.error.message;
+      const message = flat.fieldErrors.network?.[0] ?? flat.formErrors[0] ?? parsed.error.message;
       return NextResponse.json({ error: message }, { status: 400 });
     }
 
@@ -54,9 +49,6 @@ export async function GET(request: NextRequest) {
     console.error("Failed to fetch governance config", {
       errorName: e instanceof Error ? e.name : "UnknownError",
     });
-    return NextResponse.json(
-      { error: "Failed to fetch governance config" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Failed to fetch governance config" }, { status: 500 });
   }
 }

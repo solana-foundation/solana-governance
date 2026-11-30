@@ -1,6 +1,11 @@
 "use client";
 
+import { captureException } from "@sentry/nextjs";
+import { useConnector } from "@solana/connector/react";
 import * as React from "react";
+import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
 import {
   Dialog,
   DialogContent,
@@ -9,19 +14,13 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useSupportProposal } from "@/hooks";
+import { formatAddress } from "@/lib/governance/formatters";
 import { cn } from "@/lib/utils";
-import { AppButton } from "@/components/ui/AppButton";
+import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
+
 import ErrorMessage from "./shared/ErrorMessage";
 import RequirementItem from "./shared/RequirementItem";
-import { toast } from "sonner";
-import { formatAddress } from "@/lib/governance/formatters";
-import { useConnector } from "@solana/connector/react";
-import { useSupportProposal } from "@/hooks";
-import { captureException } from "@sentry/nextjs";
-import {
-  isWalletSigningCancellation,
-  WALLET_SIGNING_CANCELLED_MESSAGE,
-} from "@/lib/walletSigning";
 
 interface SupportProposalModalProps {
   proposalId?: string;
@@ -42,9 +41,7 @@ export function SupportProposalModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { mutate: supportProposal } = useSupportProposal(
-    publicKey,
-  );
+  const { mutate: supportProposal } = useSupportProposal(publicKey);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -106,7 +103,7 @@ export function SupportProposalModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -114,32 +111,21 @@ export function SupportProposalModal({
             <div className="app-modal-handle" />
 
             <DialogHeader>
-              <DialogTitle className="text-foreground">
-                Support Proposal
-              </DialogTitle>
-              <DialogDescription className="sr-only">
-                Support a proposal by entering its public key
-              </DialogDescription>
+              <DialogTitle className="text-foreground">Support Proposal</DialogTitle>
+              <DialogDescription className="sr-only">Support a proposal by entering its public key</DialogDescription>
             </DialogHeader>
 
-            <form
-              id="support-proposal-form"
-              onSubmit={handleSubmit}
-              className="space-y-6"
-            >
+            <form id="support-proposal-form" onSubmit={handleSubmit} className="space-y-6">
               {/* Proposal ID Input */}
               <div className="space-y-2">
-                <label
-                  htmlFor="proposal-id"
-                  className="text-sm font-medium text-white/80"
-                >
+                <label htmlFor="proposal-id" className="text-sm font-medium text-white/80">
                   Proposal ID
                 </label>
                 <input
                   id="proposal-id"
                   type="text"
                   value={proposalId}
-                  onChange={(e) => setProposalId(e.target.value)}
+                  onChange={e => setProposalId(e.target.value)}
                   placeholder="Enter proposal public key"
                   className={cn(
                     "input",
@@ -148,9 +134,7 @@ export function SupportProposalModal({
                   )}
                   disabled={isLoading || !!initialProposalId}
                 />
-                <p className="text-xs text-white/50">
-                  The public key of the proposal you want to support
-                </p>
+                <p className="text-xs text-white/50">The public key of the proposal you want to support</p>
               </div>
 
               {/* Supporting Info */}
@@ -161,10 +145,7 @@ export function SupportProposalModal({
                     <span className="font-mono text-xs sm:text-sm text-foreground">
                       {formatAddress(publicKey || "", 6)}
                     </span>
-                    <button
-                      type="button"
-                      className="text-xs text-cyan-400 transition-colors hover:text-cyan-300"
-                    >
+                    <button type="button" className="text-xs text-cyan-400 transition-colors hover:text-cyan-300">
                       PREVIEW
                     </button>
                   </div>
@@ -173,22 +154,14 @@ export function SupportProposalModal({
 
               {/* Requirements */}
               <div className="space-y-3">
-                <h3 className="text-xs font-medium uppercase tracking-wide text-white/80 sm:text-sm">
-                  Requirements:
-                </h3>
+                <h3 className="text-xs font-medium uppercase tracking-wide text-white/80 sm:text-sm">Requirements:</h3>
                 <div className="space-y-2">
                   <RequirementItem
                     met={requirements.hasActiveVoteAccount}
                     text="Must be a validator with an active vote account"
                   />
-                  <RequirementItem
-                    met={requirements.hasIdentityKeypair}
-                    text="Validator identity keypair required"
-                  />
-                  <RequirementItem
-                    met={requirements.canSupportOnce}
-                    text="Can only support once per proposal"
-                  />
+                  <RequirementItem met={requirements.hasIdentityKeypair} text="Validator identity keypair required" />
+                  <RequirementItem met={requirements.canSupportOnce} text="Can only support once per proposal" />
                 </div>
               </div>
 
@@ -199,13 +172,7 @@ export function SupportProposalModal({
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Cancel"
-            size="lg"
-            onClick={handleClose}
-            disabled={isLoading}
-          />
+          <AppButton variant="outline" text="Cancel" size="lg" onClick={handleClose} disabled={isLoading} />
           <AppButton
             form="support-proposal-form"
             size="lg"

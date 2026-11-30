@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
 import { CircleCheck, Zap } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+
 import { cn } from "@/lib/utils";
 
 interface NotificationButtonProps {
@@ -10,11 +11,7 @@ interface NotificationButtonProps {
   message: string;
 }
 
-export function NotificationButton({
-  isVisible,
-  isThresholdMet,
-  message,
-}: NotificationButtonProps) {
+export function NotificationButton({ isVisible, isThresholdMet, message }: NotificationButtonProps) {
   const [showMessage, setShowMessage] = useState(false);
   const hasInteracted = useRef(false);
 
@@ -30,7 +27,7 @@ export function NotificationButton({
 
   const handleClick = () => {
     hasInteracted.current = true;
-    setShowMessage((prev) => !prev);
+    setShowMessage(prev => !prev);
   };
 
   if (!isVisible) return null;
@@ -59,28 +56,15 @@ export function NotificationButton({
         ) : (
           <Zap className="size-4 animate-pulse" aria-hidden="true" />
         )}
-        <span className="hidden sm:inline">
-          {isThresholdMet ? "Threshold Met" : "Almost There"}
-        </span>
+        <span className="hidden sm:inline">{isThresholdMet ? "Threshold Met" : "Almost There"}</span>
       </button>
 
       {/* Auto-show on first render, hidden once user interacts */}
-      {!hasInteracted.current && (
-        <div className={cn(tooltipClasses, "animate-notification-auto-show")}>
-          {message}
-        </div>
-      )}
+      {!hasInteracted.current && <div className={cn(tooltipClasses, "animate-notification-auto-show")}>{message}</div>}
 
       {/* Manual toggle */}
       {showMessage && (
-        <div
-          className={cn(
-            tooltipClasses,
-            "animate-in fade-in slide-in-from-bottom-2 duration-200",
-          )}
-        >
-          {message}
-        </div>
+        <div className={cn(tooltipClasses, "animate-in fade-in slide-in-from-bottom-2 duration-200")}>{message}</div>
       )}
     </div>
   );

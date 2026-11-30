@@ -1,16 +1,12 @@
 "use client";
 
-import * as React from "react";
 import { Search, ListFilter } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import * as React from "react";
+
 import { AppButton } from "@/components/ui/AppButton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 import { AccountFilterModal } from "./AccountFilterModal";
 
 interface FilterOption {
@@ -48,19 +44,13 @@ export function TableFilters({
 
   // Count active filters (only non-default values)
   const activeFilterCount = filters.filter(
-    (filter) =>
-      filter.value &&
-      filter.value !== "all" &&
-      filter.value !== "All" &&
-      filter.value !== ""
+    filter => filter.value && filter.value !== "all" && filter.value !== "All" && filter.value !== "",
   ).length;
 
   return (
     <>
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h3 className="h3 font-semibold whitespace-nowrap md:flex-1">
-          {title}
-        </h3>
+        <h3 className="h3 font-semibold whitespace-nowrap md:flex-1">{title}</h3>
 
         {/* Search, Filters and Reset - aligned right on tablet */}
         <div className="flex items-center gap-3 justify-end md:flex-1">
@@ -69,7 +59,7 @@ export function TableFilters({
             <input
               placeholder={searchPlaceholder}
               value={searchValue}
-              onChange={(e) => onSearchChange(e.target.value)}
+              onChange={e => onSearchChange(e.target.value)}
               className="w-full pl-10 pr-4 py-2 input"
               disabled={disabled}
             />
@@ -106,24 +96,13 @@ export function TableFilters({
           {/* Desktop Filters */}
           <div className="hidden items-center gap-3 lg:flex">
             {filters.map((filter, index) => (
-              <Select
-                key={index}
-                value={filter.value}
-                onValueChange={filter.onChange}
-                disabled={disabled}
-              >
-                <SelectTrigger
-                  className={filter.className || "w-[180px] text-white/60"}
-                >
+              <Select key={index} value={filter.value} onValueChange={filter.onChange} disabled={disabled}>
+                <SelectTrigger className={filter.className || "w-[180px] text-white/60"}>
                   <SelectValue placeholder={filter.placeholder} />
                 </SelectTrigger>
                 <SelectContent className="select-background">
-                  {filter.options.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      className="text-foreground"
-                    >
+                  {filter.options.map(option => (
+                    <SelectItem key={option.value} value={option.value} className="text-foreground">
                       {option.label}
                     </SelectItem>
                   ))}
@@ -131,12 +110,7 @@ export function TableFilters({
               </Select>
             ))}
 
-            <AppButton
-              variant="outline"
-              onClick={onReset}
-              className="bg-transparent text-white"
-              disabled={disabled}
-            >
+            <AppButton variant="outline" onClick={onReset} className="bg-transparent text-white" disabled={disabled}>
               Reset
             </AppButton>
           </div>
@@ -148,7 +122,7 @@ export function TableFilters({
         isOpen={filterModalOpen}
         onClose={() => setFilterModalOpen(false)}
         title={title}
-        filters={filters.map((filter) => ({
+        filters={filters.map(filter => ({
           label: filter.label || filter.placeholder || "Filter",
           value: filter.value,
           onChange: filter.onChange,

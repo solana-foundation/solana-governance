@@ -1,6 +1,7 @@
 import { address, createSolanaRpc } from "@solana/kit";
 import { fetchProposal } from "@solana/svmgov";
 import { useMutation } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
 import { getFirstSlotInEpoch } from "@/helpers/date";
@@ -9,9 +10,10 @@ import {
   MAX_SUPPORTERS,
   supportComputeUnitLimit,
 } from "@/lib/supportComputeBudget";
-import { buildSupportProposalInstruction } from "@/lib/transactions";
-import { useResolveSignerVoteAccount } from "./useResolveSignerVoteAccount";
 import { withReadableErrors } from "@/lib/transactionErrors";
+import { buildSupportProposalInstruction } from "@/lib/transactions";
+
+import { useResolveSignerVoteAccount } from "./useResolveSignerVoteAccount";
 import { useSignTransaction } from "./useSignTransaction";
 
 export function useSupportProposal(_userPubKey: string | undefined) {
@@ -28,14 +30,16 @@ export function useSupportProposal(_userPubKey: string | undefined) {
       const rpc = createSolanaRpc(endpointUrl);
       const [splVoteAccount, epochInfo, epochSchedule, numSupporters] = await Promise.all([
         // The wallet is either the validator identity or its accepted vote delegate.
-        resolveSignerVoteAccount(publicKey), rpc.getEpochInfo().send(), rpc.getEpochSchedule().send(),
+        resolveSignerVoteAccount(publicKey),
+        rpc.getEpochInfo().send(),
+        rpc.getEpochSchedule().send(),
         // The handler re-tallies every existing supporter, so the compute
         // budget is sized from the current list length. A failed read must not
         // block a support that could still succeed, so fall back to the
         // program's supporter cap.
         fetchProposal(rpc, address(proposalId)).then(
-          (proposal) => proposal.data.numSupporters,
-          (error) => {
+          proposal => proposal.data.numSupporters,
+          error => {
             console.warn(
               `Could not read the supporter count for ${proposalId}; requesting the compute budget for a full ${MAX_SUPPORTERS}-supporter list`,
               error,
@@ -48,7 +52,12 @@ export function useSupportProposal(_userPubKey: string | undefined) {
       const snapshotSlot = getFirstSlotInEpoch(targetEpoch, epochSchedule) + BigInt(config.snapshotSlotOffset);
       const signature = await signAndSend(async ({ signer }) => [
         buildSetComputeUnitLimitInstruction(supportComputeUnitLimit(numSupporters)),
-        await buildSupportProposalInstruction({ proposal: address(proposalId), signer, snapshotSlot, splVoteAccount }),
+        await buildSupportProposalInstruction({
+          proposal: address(proposalId),
+          signer,
+          snapshotSlot,
+          splVoteAccount,
+        }),
       ]);
       return { signature, success: true };
     }),

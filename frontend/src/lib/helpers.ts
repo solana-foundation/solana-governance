@@ -5,6 +5,6 @@ export const roundDecimals = (num: string, decimals = 2) => {
 export const humanizeText = (text: string) => {
   return text
     .split(/[\s_]+/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(" ");
 };

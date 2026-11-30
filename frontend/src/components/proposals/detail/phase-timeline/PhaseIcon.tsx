@@ -1,7 +1,9 @@
 import { Check, Clock, Flame, MessageCircleMore, X } from "lucide-react";
-import { cn } from "@/lib/utils";
-import type { PhaseIconKey, PhaseState } from "./types";
+
 import { VotingIcon } from "@/components/icons/SvgIcons";
+import { cn } from "@/lib/utils";
+
+import type { PhaseIconKey, PhaseState } from "./types";
 
 interface PhaseIconProps {
   icon: PhaseIconKey;
@@ -23,32 +25,17 @@ export function PhaseIcon({ icon, state }: PhaseIconProps) {
     case "voting":
       return <VotingIcon className={cn("size-6", iconClassName)} />;
     case "flame":
-      return (
-        <Flame
-          className={cn("size-5", iconClassName)}
-          strokeWidth={2.5}
-          aria-hidden="true"
-        />
-      );
+      return <Flame className={cn("size-5", iconClassName)} strokeWidth={2.5} aria-hidden="true" />;
     case "discussion":
       return (
         <MessageCircleMore
-          className={cn(
-            state === "current" ? "size-5" : "size-4",
-            iconClassName
-          )}
+          className={cn(state === "current" ? "size-5" : "size-4", iconClassName)}
           strokeWidth={2}
           aria-hidden="true"
         />
       );
     case "clock":
     default:
-      return (
-        <Clock
-          className={cn("size-4", iconClassName)}
-          strokeWidth={2.5}
-          aria-hidden="true"
-        />
-      );
+      return <Clock className={cn("size-4", iconClassName)} strokeWidth={2.5} aria-hidden="true" />;
   }
 }

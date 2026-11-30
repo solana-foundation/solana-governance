@@ -14,11 +14,11 @@ svmgov update-proposal-description \
 
 ## Arguments
 
-| Argument | Required | Description |
-|---|---|---|
-| `--proposal-id` | **Yes** | Proposal PDA address |
-| `--description` | **Yes** | Full-commit-SHA GitHub `blob` URL to one Markdown file in `solana-governance-proposals` |
-| `--skip-link-check` | No | Explicitly skip the CLI's GitHub fetch and frontmatter preflight; cannot bypass URL validation |
+| Argument            | Required | Description                                                                                    |
+| ------------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `--proposal-id`     | **Yes**  | Proposal PDA address                                                                           |
+| `--description`     | **Yes**  | Full-commit-SHA GitHub `blob` URL to one Markdown file in `solana-governance-proposals`        |
+| `--skip-link-check` | No       | Explicitly skip the CLI's GitHub fetch and frontmatter preflight; cannot bypass URL validation |
 
 The CLI checks that the document can be fetched at the pinned commit and starts with non-empty YAML frontmatter. These are off-chain quality checks. A fetch or frontmatter failure can be bypassed only with `--skip-link-check`; malformed URLs are always rejected.
 

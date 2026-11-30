@@ -45,10 +45,8 @@ export function computeSupportStats({
   thresholdCrossed = false,
 }: SupportStatsInput): SupportStats {
   const [whole, fraction = ""] = thresholdPercent.split(".");
-  const thresholdBasisPoints =
-    BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
-  const requiredThresholdLamports =
-    (totalStakedLamports * thresholdBasisPoints) / 10_000n;
+  const thresholdBasisPoints = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
+  const requiredThresholdLamports = (totalStakedLamports * thresholdBasisPoints) / 10_000n;
 
   const liveProgressPercent =
     requiredThresholdLamports > 0n
@@ -57,14 +55,10 @@ export function computeSupportStats({
 
   // A crossed proposal is never shown below 100%, even when the live estimate
   // disagrees with the frozen on-chain tally.
-  const progressPercent = thresholdCrossed
-    ? Math.max(liveProgressPercent, 100)
-    : liveProgressPercent;
+  const progressPercent = thresholdCrossed ? Math.max(liveProgressPercent, 100) : liveProgressPercent;
 
   const supportPercentOfTotal =
-    totalStakedLamports > 0n
-      ? Number(formatBigintPercentage(currentSupportLamports, totalStakedLamports, 4))
-      : 0;
+    totalStakedLamports > 0n ? Number(formatBigintPercentage(currentSupportLamports, totalStakedLamports, 4)) : 0;
 
   const remainingLamports = thresholdCrossed
     ? 0n
@@ -78,14 +72,10 @@ export function computeSupportStats({
   // program permits 0..=10000 bps) genuinely is satisfied by any support, which
   // is what the on-chain check does, so it must still report met.
   const isThresholdMet =
-    thresholdCrossed ||
-    (totalStakedLamports > 0n &&
-      currentSupportLamports >= requiredThresholdLamports);
+    thresholdCrossed || (totalStakedLamports > 0n && currentSupportLamports >= requiredThresholdLamports);
 
-  const participationPercent =
-    numOfValidators > 0 ? (validatorCount / numOfValidators) * 100 : 0;
-  const avgStakePerValidator =
-    validatorCount > 0 ? currentSupportLamports / BigInt(validatorCount) : 0n;
+  const participationPercent = numOfValidators > 0 ? (validatorCount / numOfValidators) * 100 : 0;
+  const avgStakePerValidator = validatorCount > 0 ? currentSupportLamports / BigInt(validatorCount) : 0n;
 
   return {
     currentSupportLamports,

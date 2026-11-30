@@ -201,7 +201,10 @@ fn support_and_retally_reject_after_finalization() {
         .unwrap();
     retally_one(&mut h, proposal, UNDER_THRESHOLD, ballot_box);
     let activated = fetch_proposal(&h.svm, &proposal);
-    assert!(activated.voting, "proposal must activate before it can finalize");
+    assert!(
+        activated.voting,
+        "proposal must activate before it can finalize"
+    );
 
     // Finalization needs the voting window to have closed.
     set_clock(&mut h.svm, activated.end_epoch);

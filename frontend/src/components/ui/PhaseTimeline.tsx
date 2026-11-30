@@ -1,6 +1,7 @@
+import { Vote, PenLine, MessageSquareText } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 import { ProposalStatus } from "@/types";
-import { Vote, PenLine, MessageSquareText } from "lucide-react";
 
 interface Props {
   currentPhase: ProposalStatus | undefined;
@@ -8,9 +9,7 @@ interface Props {
 
 export const PhaseTimeline = ({ currentPhase }: Props) => {
   const isSupporting = currentPhase === "supporting";
-  const inPreVoting =
-    currentPhase === "supporting" ||
-    currentPhase === "discussion";
+  const inPreVoting = currentPhase === "supporting" || currentPhase === "discussion";
   const isVoting = currentPhase === "voting";
   const isFinished = currentPhase === "finalized";
 
@@ -22,19 +21,13 @@ export const PhaseTimeline = ({ currentPhase }: Props) => {
           <div className="w-10.5 h-10.5 bg-green-dark rounded-full border-green-secondary border-[1px] z-1 flex items-center justify-center">
             <MessageSquareText
               size={18}
-              className={
-                inPreVoting && !isFinished
-                  ? "text-green-icon-active"
-                  : "text-green-icon"
-              }
+              className={inPreVoting && !isFinished ? "text-green-icon-active" : "text-green-icon"}
             />
           </div>
           <div
             className={cn(
               "absolute left-10 h-1.5 w-[calc(100%-theme(spacing.9))] border-[1px]",
-              isVoting || isFinished
-                ? "bg-green-dark border-green-secondary"
-                : "bg-black border-gray-secondary"
+              isVoting || isFinished ? "bg-green-dark border-green-secondary" : "bg-black border-gray-secondary",
             )}
           />
           {isSupporting && (
@@ -44,19 +37,12 @@ export const PhaseTimeline = ({ currentPhase }: Props) => {
         {/* phase 2 */}
         <div className="flex items-center relative w-[33%]">
           <div className="w-10.5 h-10.5 bg-green-dark rounded-full border-green-secondary border-[1px] z-1 flex items-center justify-center">
-            <PenLine
-              size={18}
-              className={
-                isVoting ? "text-green-icon-active" : "text-green-icon"
-              }
-            />
+            <PenLine size={18} className={isVoting ? "text-green-icon-active" : "text-green-icon"} />
           </div>
           <div
             className={cn(
               "absolute left-10 h-1.5 w-[calc(100%-theme(spacing.9))] border-[1px]",
-              isFinished
-                ? "bg-green-dark border-green-secondary"
-                : "bg-black border-gray-secondary"
+              isFinished ? "bg-green-dark border-green-secondary" : "bg-black border-gray-secondary",
             )}
           />
           {isVoting && (
@@ -67,12 +53,7 @@ export const PhaseTimeline = ({ currentPhase }: Props) => {
         {/* phase 3 */}
         <div className="flex items-center relative">
           <div className="w-10.5 h-10.5 bg-green-dark rounded-full border-green-secondary border-[1px] z-1 flex items-center justify-center">
-            <Vote
-              size={18}
-              className={
-                isFinished ? "text-green-icon-active" : "text-green-icon"
-              }
-            />
+            <Vote size={18} className={isFinished ? "text-green-icon-active" : "text-green-icon"} />
           </div>
         </div>
       </div>

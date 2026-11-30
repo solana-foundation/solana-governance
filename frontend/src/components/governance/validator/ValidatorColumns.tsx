@@ -1,14 +1,15 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+
+import { CopyableAddress } from "@/components/governance/shared/CopyableAddress";
+import { SortableHeaderButton } from "@/components/governance/shared/SortableHeaderButton";
 import {
   formatAddress,
   formatCommission,
   formatLamportsDisplay,
   formatOptionalCount,
 } from "@/lib/governance/formatters";
-import { CopyableAddress } from "@/components/governance/shared/CopyableAddress";
-import { SortableHeaderButton } from "@/components/governance/shared/SortableHeaderButton";
 import { OldVoteAccountData } from "@/types";
 
 export const columns: ColumnDef<OldVoteAccountData>[] = [
@@ -21,17 +22,11 @@ export const columns: ColumnDef<OldVoteAccountData>[] = [
         <>
           {/* Mobile: Simple text without copy button */}
           <div className="sm:hidden">
-            <p className="font-mono text-white/90 text-xs">
-              {formatAddress(account, 4)}
-            </p>
+            <p className="font-mono text-white/90 text-xs">{formatAddress(account, 4)}</p>
           </div>
           {/* Desktop: Full CopyableAddress component */}
           <div className="hidden sm:block">
-            <CopyableAddress
-              address={account}
-              shortenedLength={4}
-              copyLabel="Copy full address"
-            />
+            <CopyableAddress address={account} shortenedLength={4} copyLabel="Copy full address" />
           </div>
         </>
       );
@@ -44,14 +39,9 @@ export const columns: ColumnDef<OldVoteAccountData>[] = [
       const { name, identity } = row.original;
       // The name where the validator is known, the address otherwise; the
       // column is too narrow for both.
-      const cellValue =
-        name ?? (identity ? formatAddress(identity, 6) : undefined);
+      const cellValue = name ?? (identity ? formatAddress(identity, 6) : undefined);
 
-      return (
-        <p className="hidden sm:block font-mono text-xs lg:text-sm">
-          {cellValue || "-"}
-        </p>
-      );
+      return <p className="hidden sm:block font-mono text-xs lg:text-sm">{cellValue || "-"}</p>;
     },
   },
   {

@@ -10,11 +10,7 @@ interface RoleToggleProps {
   canToggle: boolean;
 }
 
-export function RoleToggle({
-  currentView,
-  onViewChange,
-  canToggle,
-}: RoleToggleProps) {
+export function RoleToggle({ currentView, onViewChange, canToggle }: RoleToggleProps) {
   const [indicatorStyle, setIndicatorStyle] = useState<React.CSSProperties>({});
   const validatorRef = useRef<HTMLButtonElement>(null);
   const stakerRef = useRef<HTMLButtonElement>(null);
@@ -45,9 +41,7 @@ export function RoleToggle({
         ref={validatorRef}
         onClick={() => onViewChange("validator")}
         className={`role-toggle-button ${
-          currentView === "validator"
-            ? "role-toggle-button-active"
-            : "role-toggle-button-inactive"
+          currentView === "validator" ? "role-toggle-button-active" : "role-toggle-button-inactive"
         }`}
       >
         Validator
@@ -56,9 +50,7 @@ export function RoleToggle({
         ref={stakerRef}
         onClick={() => onViewChange("staker")}
         className={`role-toggle-button ${
-          currentView === "staker"
-            ? "role-toggle-button-active"
-            : "role-toggle-button-inactive"
+          currentView === "staker" ? "role-toggle-button-active" : "role-toggle-button-inactive"
         }`}
       >
         Staker

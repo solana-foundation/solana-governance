@@ -27,17 +27,14 @@ describe("fetchNcnJson", () => {
       json: async () => meta,
     }) as unknown as typeof fetch;
 
-    await expect(
-      fetchNcnJson(URL_UNDER_TEST, { label: "snapshot meta info" }),
-    ).resolves.toEqual(meta);
+    await expect(fetchNcnJson(URL_UNDER_TEST, { label: "snapshot meta info" })).resolves.toEqual(meta);
   });
 
   it("preserves selected u64 fields beyond Number.MAX_SAFE_INTEGER", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
-      text: async () =>
-        '{"meta_merkle_leaf":{"active_stake":16054077974334921},"snapshot_slot":440641000}',
+      text: async () => '{"meta_merkle_leaf":{"active_stake":16054077974334921},"snapshot_slot":440641000}',
     }) as unknown as typeof fetch;
 
     await expect(
@@ -75,9 +72,7 @@ describe("fetchNcnJson", () => {
     expect(error).toBeInstanceOf(NcnApiHttpError);
     expect((error as NcnApiHttpError).status).toBe(503);
     expect((error as NcnApiHttpError).host).toBe("ncn.brewlabs.so");
-    expect((error as NcnApiHttpError).bodySnippet).toBe(
-      '{"error":"snapshot not ready"}',
-    );
+    expect((error as NcnApiHttpError).bodySnippet).toBe('{"error":"snapshot not ready"}');
     expect((error as Error).message).toContain("503");
     expect((error as Error).message).toContain("ncn.brewlabs.so");
   });
@@ -140,11 +135,7 @@ describe("fetchNcnJson", () => {
 
   it("wraps a network-level TypeError, naming the host", async () => {
     // What Safari actually throws when a cross-origin response fails the CORS check.
-    global.fetch = jest
-      .fn()
-      .mockRejectedValue(
-        new TypeError("Load failed"),
-      ) as unknown as typeof fetch;
+    global.fetch = jest.fn().mockRejectedValue(new TypeError("Load failed")) as unknown as typeof fetch;
 
     const error = await fetchNcnJson(URL_UNDER_TEST, {
       label: "snapshot meta info",
@@ -162,9 +153,7 @@ describe("fetchNcnJson", () => {
     global.fetch = jest.fn(
       (_url: unknown, init?: { signal?: AbortSignal }) =>
         new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener("abort", () =>
-            reject(new DOMException("Aborted", "AbortError")),
-          );
+          init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
         }),
     ) as unknown as typeof fetch;
 
@@ -178,9 +167,7 @@ describe("fetchNcnJson", () => {
 
     expect(error).toBeInstanceOf(NcnApiNetworkError);
     expect((error as Error).message).toContain("Timed out after 50ms");
-    expect((error as NcnApiNetworkError).host).toBe(
-      "ncn-governance.solana.com",
-    );
+    expect((error as NcnApiNetworkError).host).toBe("ncn-governance.solana.com");
     // The only cause available is our own abort. Attaching it just adds a second, contentless
     // "signal is aborted without reason" exception to the Sentry event.
     expect((error as NcnApiNetworkError).cause).toBeUndefined();
@@ -219,9 +206,7 @@ describe("fetchNcnJson", () => {
       .mockImplementationOnce(
         (_url: unknown, init?: { signal?: AbortSignal }) =>
           new Promise((_resolve, reject) => {
-            init?.signal?.addEventListener("abort", () =>
-              reject(new DOMException("Aborted", "AbortError")),
-            );
+            init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
           }),
       )
       .mockResolvedValueOnce({
@@ -241,11 +226,7 @@ describe("fetchNcnJson", () => {
   });
 
   it("retries a network failure three times before returning the final error", async () => {
-    global.fetch = jest
-      .fn()
-      .mockRejectedValue(
-        new TypeError("Load failed"),
-      ) as unknown as typeof fetch;
+    global.fetch = jest.fn().mockRejectedValue(new TypeError("Load failed")) as unknown as typeof fetch;
 
     const error = await fetchNcnJson(URL_UNDER_TEST, {
       label: "snapshot meta info",
@@ -338,9 +319,7 @@ describe("fetchNcnJson", () => {
     global.fetch = jest.fn(
       (_url: unknown, init?: { signal?: AbortSignal }) =>
         new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener("abort", () =>
-            reject(new DOMException("Aborted", "AbortError")),
-          );
+          init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
         }),
     ) as unknown as typeof fetch;
 
@@ -370,17 +349,11 @@ describe("isNetworkFailure", () => {
   });
 
   it("classifies NcnApiNetworkError as a network failure", () => {
-    expect(
-      isNetworkFailure(new NcnApiNetworkError("unreachable", URL_UNDER_TEST)),
-    ).toBe(true);
+    expect(isNetworkFailure(new NcnApiNetworkError("unreachable", URL_UNDER_TEST))).toBe(true);
   });
 
   it("does not classify an HTTP error as a network failure", () => {
-    expect(
-      isNetworkFailure(
-        new NcnApiHttpError("meta", 503, { url: URL_UNDER_TEST }),
-      ),
-    ).toBe(false);
+    expect(isNetworkFailure(new NcnApiHttpError("meta", 503, { url: URL_UNDER_TEST }))).toBe(false);
   });
 });
 
@@ -400,11 +373,7 @@ describe("classifyNcnFailure", () => {
     // Unrecognized statuses stay loud rather than being assumed to be someone else's problem.
     [418, "request"],
   ])("classifies HTTP %i as %s", (status, expected) => {
-    expect(
-      classifyNcnFailure(
-        new NcnApiHttpError("meta", status, { url: URL_UNDER_TEST }),
-      ),
-    ).toBe(expected);
+    expect(classifyNcnFailure(new NcnApiHttpError("meta", status, { url: URL_UNDER_TEST }))).toBe(expected);
   });
 
   it.each([
@@ -429,11 +398,7 @@ describe("isPermanentNcnFailure", () => {
     [403, false],
     [503, false],
   ])("HTTP %i => %s", (status, expected) => {
-    expect(
-      isPermanentNcnFailure(
-        new NcnApiHttpError("meta", status, { url: URL_UNDER_TEST }),
-      ),
-    ).toBe(expected);
+    expect(isPermanentNcnFailure(new NcnApiHttpError("meta", status, { url: URL_UNDER_TEST }))).toBe(expected);
   });
 
   it.each([

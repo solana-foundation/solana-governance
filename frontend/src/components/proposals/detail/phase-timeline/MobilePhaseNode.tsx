@@ -1,20 +1,19 @@
 "use client";
 
 import { Check } from "lucide-react";
+
 import { cn } from "@/lib/utils";
+
 import { NODE_STATE_STYLES, NODE_GLOW_STYLES } from "./constants";
-import type { VisibleNode, PhaseState } from "./types";
 import { PhaseIcon } from "./PhaseIcon";
+import type { VisibleNode, PhaseState } from "./types";
 
 interface MobilePhaseNodeProps {
   node: VisibleNode;
   isProposalFinalized: boolean;
 }
 
-export function MobilePhaseNode({
-  node,
-  isProposalFinalized,
-}: MobilePhaseNodeProps) {
+export function MobilePhaseNode({ node, isProposalFinalized }: MobilePhaseNodeProps) {
   const { position, type, state, phase } = node;
 
   const isCreatedNode = type === "created";
@@ -30,16 +29,11 @@ export function MobilePhaseNode({
   });
 
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center relative transition-all duration-300",
-        emphasis.containerClass
-      )}
-    >
+    <div className={cn("flex flex-col items-center relative transition-all duration-300", emphasis.containerClass)}>
       <div
         className={cn(
           "relative flex items-center justify-center transition-transform duration-300",
-          emphasis.isScaled && "scale-105"
+          emphasis.isScaled && "scale-105",
         )}
       >
         <NodeGlowRing state={state} isFinalizedPhase={isFinalizedPhase} />
@@ -48,15 +42,12 @@ export function MobilePhaseNode({
           className={cn(
             "relative z-10 flex shrink-0 items-center justify-center rounded-full text-sm transition-all duration-300",
             emphasis.sizeClass,
-            getNodeColorStyles(state, isFinalizedPhase)
+            getNodeColorStyles(state, isFinalizedPhase),
           )}
         >
           {isCreatedNode ? (
             <Check
-              className={cn(
-                "transition-all",
-                emphasis.isScaled ? "size-5 sm:size-6" : "size-4 sm:size-5"
-              )}
+              className={cn("transition-all", emphasis.isScaled ? "size-5 sm:size-6" : "size-4 sm:size-5")}
               strokeWidth={3}
             />
           ) : (
@@ -65,10 +56,7 @@ export function MobilePhaseNode({
         </span>
       </div>
 
-      <NodeLabel
-        label={getNodeLabel(isCreatedNode, state, phase?.label)}
-        isHighlighted={emphasis.isHighlighted}
-      />
+      <NodeLabel label={getNodeLabel(isCreatedNode, state, phase?.label)} isHighlighted={emphasis.isHighlighted} />
     </div>
   );
 }
@@ -109,29 +97,17 @@ function getNodeEmphasis({
   const isPassedDuringFinalized = isPassed && isProposalFinalized;
 
   // Scale center node, except for finalized phase, passed during finalized, or failed
-  const isScaled =
-    isCenterPosition &&
-    !isCurrentFinalizedPhase &&
-    !isPassedDuringFinalized &&
-    !isFailed;
+  const isScaled = isCenterPosition && !isCurrentFinalizedPhase && !isPassedDuringFinalized && !isFailed;
 
   // Highlighted = full opacity (scaled, finalized, or failed nodes)
   const isHighlighted = isScaled || isCurrentFinalizedPhase || isFailed;
 
   // De-emphasized nodes get reduced opacity and scale
-  const isDeemphasized =
-    !isScaled &&
-    !isCurrentFinalizedPhase &&
-    !isPassedDuringFinalized &&
-    !isFailed;
+  const isDeemphasized = !isScaled && !isCurrentFinalizedPhase && !isPassedDuringFinalized && !isFailed;
 
-  const containerClass = cn(
-    isDeemphasized && "opacity-60 scale-90",
-    isPassedDuringFinalized && "opacity-60 scale-90"
-  );
+  const containerClass = cn(isDeemphasized && "opacity-60 scale-90", isPassedDuringFinalized && "opacity-60 scale-90");
 
-  const sizeClass =
-    isFailed || !isScaled ? "size-8 sm:size-10" : "size-10 sm:size-12";
+  const sizeClass = isFailed || !isScaled ? "size-8 sm:size-10" : "size-10 sm:size-12";
 
   return { isScaled, isHighlighted, sizeClass, containerClass };
 }
@@ -170,21 +146,13 @@ function NodeGlowRing({ state, isFinalizedPhase }: NodeGlowRingProps) {
 
   // Failed: red glow
   if (isFailed) {
-    return (
-      <span
-        className="absolute inset-[-10px] rounded-full bg-destructive/40"
-        aria-hidden="true"
-      />
-    );
+    return <span className="absolute inset-[-10px] rounded-full bg-destructive/40" aria-hidden="true" />;
   }
 
   return null;
 }
 
-function getNodeColorStyles(
-  state: PhaseState,
-  isFinalizedPhase: boolean
-): string {
+function getNodeColorStyles(state: PhaseState, isFinalizedPhase: boolean): string {
   const shadowClass = "shadow-lg";
 
   switch (state) {
@@ -203,11 +171,7 @@ function getNodeColorStyles(
   }
 }
 
-function getNodeLabel(
-  isCreatedNode: boolean,
-  state: PhaseState,
-  phaseLabel?: string
-): string {
+function getNodeLabel(isCreatedNode: boolean, state: PhaseState, phaseLabel?: string): string {
   if (isCreatedNode) return "Created";
   if (state === "failed") return "Support Failed";
   return phaseLabel ?? "";
@@ -223,7 +187,7 @@ function NodeLabel({ label, isHighlighted }: NodeLabelProps) {
     <span
       className={cn(
         "absolute top-full mt-4 text-xs transition-all duration-300 text-center whitespace-nowrap",
-        isHighlighted ? "text-white" : "text-white/50"
+        isHighlighted ? "text-white" : "text-white/50",
       )}
     >
       {label}

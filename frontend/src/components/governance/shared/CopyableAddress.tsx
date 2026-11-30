@@ -1,7 +1,7 @@
 "use client";
 
-import { formatAddress } from "@/lib/governance/formatters";
 import { useCopyToClipboard } from "@/hooks";
+import { formatAddress } from "@/lib/governance/formatters";
 import { cn } from "@/lib/utils";
 
 interface CopyableAddressProps {
@@ -11,12 +11,7 @@ interface CopyableAddressProps {
   className?: string;
 }
 
-export function CopyableAddress({
-  address,
-  shortenedLength = 4,
-  copyLabel = "Copy",
-  className,
-}: CopyableAddressProps) {
+export function CopyableAddress({ address, shortenedLength = 4, copyLabel = "Copy", className }: CopyableAddressProps) {
   const { copied, copyToClipboard } = useCopyToClipboard();
 
   const shortened = formatAddress(address, shortenedLength);

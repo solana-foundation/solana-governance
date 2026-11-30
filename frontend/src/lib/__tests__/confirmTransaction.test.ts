@@ -4,18 +4,13 @@ import {
   SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM,
   type Signature,
 } from "@solana/kit";
-import {
-  confirmTransactionByPolling,
-  TransactionOutcomeUnknownError,
-} from "../confirmTransaction";
+
+import { confirmTransactionByPolling, TransactionOutcomeUnknownError } from "../confirmTransaction";
 
 const SIGNATURE = "signature" as Signature;
 
 /** A kit RPC stub whose methods resolve to the given responses. */
-function rpcReturning(responses: {
-  getSignatureStatuses: unknown;
-  getBlockHeight?: bigint;
-}) {
+function rpcReturning(responses: { getSignatureStatuses: unknown; getBlockHeight?: bigint }) {
   const getSignatureStatuses = jest.fn(() => ({
     send: () => Promise.resolve(responses.getSignatureStatuses),
   }));
@@ -25,9 +20,7 @@ function rpcReturning(responses: {
   return {
     getBlockHeight,
     getSignatureStatuses,
-    rpc: { getBlockHeight, getSignatureStatuses } as unknown as Parameters<
-      typeof confirmTransactionByPolling
-    >[0],
+    rpc: { getBlockHeight, getSignatureStatuses } as unknown as Parameters<typeof confirmTransactionByPolling>[0],
   };
 }
 
@@ -46,20 +39,20 @@ describe("confirmTransactionByPolling", () => {
   it("throws the transaction error from status polling", async () => {
     const { rpc } = rpcReturning({
       getSignatureStatuses: {
-        value: [{
-          confirmationStatus: "confirmed",
-          confirmations: 1n,
-          err: { InstructionError: [0, { Custom: 6000 }] },
-          slot: 123n,
-        }],
+        value: [
+          {
+            confirmationStatus: "confirmed",
+            confirmations: 1n,
+            err: { InstructionError: [0, { Custom: 6000 }] },
+            slot: 123n,
+          },
+        ],
       },
     });
 
     const error = await confirmTransactionByPolling(rpc, SIGNATURE, 123n).catch((e: unknown) => e);
     expect(isSolanaError(error, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM)).toBe(true);
-    expect(
-      isSolanaError(error, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM) && error.context.code,
-    ).toBe(6000);
+    expect(isSolanaError(error, SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM) && error.context.code).toBe(6000);
   });
 
   it("stops polling only after the transaction's blockhash expires", async () => {
@@ -92,9 +85,7 @@ describe("confirmTransactionByPolling", () => {
         .fn()
         .mockReturnValueOnce({ send: () => Promise.reject(new Error("HTTP error (429)")) })
         .mockReturnValue({ send: () => Promise.resolve(confirmed) });
-      const rpc = { getSignatureStatuses } as unknown as Parameters<
-        typeof confirmTransactionByPolling
-      >[0];
+      const rpc = { getSignatureStatuses } as unknown as Parameters<typeof confirmTransactionByPolling>[0];
 
       const confirmation = confirmTransactionByPolling(rpc, SIGNATURE, 123n);
       await jest.advanceTimersByTimeAsync(1_000);
@@ -110,9 +101,7 @@ describe("confirmTransactionByPolling", () => {
         }),
       } as unknown as Parameters<typeof confirmTransactionByPolling>[0];
 
-      const outcome = confirmTransactionByPolling(rpc, SIGNATURE, 123n).catch(
-        (e: unknown) => e,
-      );
+      const outcome = confirmTransactionByPolling(rpc, SIGNATURE, 123n).catch((e: unknown) => e);
       await jest.advanceTimersByTimeAsync(95_000);
 
       const error = await outcome;

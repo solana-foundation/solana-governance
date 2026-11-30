@@ -1,6 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { fetchRawVoteAccounts, type ChainVoteAccountData, type RpcVoteAccountData } from "@/lib/rpcVoteAccounts";
-import { useQuery } from "@tanstack/react-query";
 
 export const useChainVoteAccounts = () => {
   const { endpointUrl: endpoint } = useEndpoint();
@@ -11,17 +12,13 @@ export const useChainVoteAccounts = () => {
     queryFn: async ({ signal }): Promise<ChainVoteAccountData[]> => {
       const voteAccounts = await fetchRawVoteAccounts(endpoint, signal);
 
-      const mappedVoteAccounts = voteAccounts.current.map(
-        mapChainVoteAccountDto
-      );
+      const mappedVoteAccounts = voteAccounts.current.map(mapChainVoteAccountDto);
       return mappedVoteAccounts;
     },
   });
 };
 
-function mapChainVoteAccountDto(
-  voteAccount: RpcVoteAccountData
-): ChainVoteAccountData {
+function mapChainVoteAccountDto(voteAccount: RpcVoteAccountData): ChainVoteAccountData {
   return {
     voteAccount: voteAccount.votePubkey,
     activeStake: voteAccount.activatedStake,

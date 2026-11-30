@@ -1,6 +1,9 @@
 "use client";
 
+import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useDebounceCallback } from "usehooks-ts";
+
 import {
   Table,
   TableBody,
@@ -16,32 +19,28 @@ import {
   Input,
   Button,
 } from "@/components";
-import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import { SortBy, useGetValidatorsTable, ValidatorsTableRow } from "@/hooks";
-import { useDebounceCallback } from "usehooks-ts";
 import { roundDecimals } from "@/lib/helpers";
 
 const downloadCsvData = (rawData: ValidatorsTableRow[]) => {
-  const data = rawData.map(
-    ({ voteDate, voterSplits, name, percentage, activated_stake }) => ({
-      name,
-      activated_stake,
-      yes: voterSplits.yes,
-      no: voterSplits.no,
-      abstain: voterSplits.abstain,
-      undecided: voterSplits.undecided,
-      percentage,
-      voteDate,
-    }),
-  );
+  const data = rawData.map(({ voteDate, voterSplits, name, percentage, activated_stake }) => ({
+    name,
+    activated_stake,
+    yes: voterSplits.yes,
+    no: voterSplits.no,
+    abstain: voterSplits.abstain,
+    undecided: voterSplits.undecided,
+    percentage,
+    voteDate,
+  }));
   if (!data || data.length === 0) return;
 
   const headers = Object.keys(data[0]) as (keyof (typeof data)[0])[];
   const csvRows = [
     headers.join(","), // header row
-    ...data.map((row) =>
+    ...data.map(row =>
       headers
-        .map((field) => {
+        .map(field => {
           const value = row[field];
           if (typeof value === "string") {
             // Escape quotes
@@ -74,9 +73,7 @@ export function TopVoters() {
 
   // first, apply search term
   const searchedData = useMemo(() => {
-    return validatorsData?.filter((data) =>
-      data.name?.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
+    return validatorsData?.filter(data => data.name?.toLowerCase().includes(searchQuery.toLowerCase()));
   }, [validatorsData, searchQuery]);
 
   // second, sort
@@ -132,7 +129,7 @@ export function TopVoters() {
               placeholder="Search..."
               className="w-full pl-10"
               // value={searchQuery}
-              onChange={(e) => debouncedSearch(e.target.value)}
+              onChange={e => debouncedSearch(e.target.value)}
             />
           </div>
 
@@ -170,29 +167,16 @@ export function TopVoters() {
         <Table className="w-full">
           <TableHeader>
             <TableRow className="border-b border-t border-dao-border">
-              <TableHead className="text-dao-text-secondary font-normal">
-                VALIDATOR
-              </TableHead>
-              <TableHead className="text-dao-text-secondary font-normal">
-                STAKED
-              </TableHead>
-              <TableHead className="text-dao-text-secondary font-normal">
-                VOTER SPLIT
-              </TableHead>
-              <TableHead className="text-dao-text-secondary font-normal">
-                PERCENTAGE
-              </TableHead>
-              <TableHead className="text-dao-text-secondary font-normal">
-                VOTE DATE
-              </TableHead>
+              <TableHead className="text-dao-text-secondary font-normal">VALIDATOR</TableHead>
+              <TableHead className="text-dao-text-secondary font-normal">STAKED</TableHead>
+              <TableHead className="text-dao-text-secondary font-normal">VOTER SPLIT</TableHead>
+              <TableHead className="text-dao-text-secondary font-normal">PERCENTAGE</TableHead>
+              <TableHead className="text-dao-text-secondary font-normal">VOTE DATE</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {validators?.map((validator) => (
-              <TableRow
-                key={validator.vote_identity}
-                className="border-b border-dao-border"
-              >
+            {validators?.map(validator => (
+              <TableRow key={validator.vote_identity} className="border-b border-dao-border">
                 <TableCell className="py-4">
                   <div className="flex items-center gap-3">
                     <div className="p-[2px] w-10 h-10 rounded-lg overflow-hidden bg-gradient-to-b from-[#4A4A4A] to-[#232323]">
@@ -207,9 +191,7 @@ export function TopVoters() {
                     </div>
                     <div>
                       <div className="font-medium">{validator.name}</div>
-                      <div className="text-dao-text-secondary text-sm">
-                        {validator.version}
-                      </div>
+                      <div className="text-dao-text-secondary text-sm">{validator.version}</div>
                     </div>
                   </div>
                 </TableCell>
@@ -243,9 +225,7 @@ export function TopVoters() {
                     <div className="flex flex-col">
                       <div className="font-medium">
                         {typeof validator.voterSplits.abstain === "number"
-                          ? roundDecimals(
-                              validator.voterSplits.abstain.toString(),
-                            )
+                          ? roundDecimals(validator.voterSplits.abstain.toString())
                           : validator.voterSplits.abstain}
                         %
                       </div>
@@ -257,17 +237,13 @@ export function TopVoters() {
                     <div className="flex flex-col">
                       <div className="font-medium">
                         {typeof validator.voterSplits.undecided === "number"
-                          ? roundDecimals(
-                              validator.voterSplits.undecided.toString(),
-                            )
+                          ? roundDecimals(validator.voterSplits.undecided.toString())
                           : validator.voterSplits.undecided}
                         %
                       </div>
                       <div className="flex items-center text-sm gap-x-1">
                         <div className="w-2 h-2 rounded-full bg-gray-500"></div>
-                        <span className="text-dao-text-secondary">
-                          Undecided
-                        </span>
+                        <span className="text-dao-text-secondary">Undecided</span>
                       </div>
                     </div>
                   </div>
@@ -293,17 +269,13 @@ export function TopVoters() {
             <ChevronLeft size={16} />
           </Button>
 
-          {paginationRange.map((page) => (
+          {paginationRange.map(page => (
             <Button
               key={page}
               variant={currentPage === page ? "outline" : "default"}
               // className={currentPage === page ? "" : "text-dao-text-secondary"}
               className="w-9 px-3.5"
-              onClick={
-                typeof page === "string"
-                  ? undefined
-                  : () => setCurrentPage(page)
-              }
+              onClick={typeof page === "string" ? undefined : () => setCurrentPage(page)}
               disabled={typeof page === "string"}
             >
               {page}
@@ -313,9 +285,7 @@ export function TopVoters() {
           <Button
             size="icon"
             className="bg-gray-900 border-gray-700 text-white hover:bg-gray-800"
-            onClick={() =>
-              setCurrentPage(Math.min(totalPages, currentPage + 1))
-            }
+            onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
             disabled={currentPage === totalPages}
           >
             <ChevronRight size={16} />
@@ -324,10 +294,7 @@ export function TopVoters() {
 
         <div className="flex items-center gap-2">
           <span className="text-white">Show Per Page:</span>
-          <Select
-            value={itemsPerPage.toString()}
-            onValueChange={(value) => setItemsPerPage(Number.parseInt(value))}
-          >
+          <Select value={itemsPerPage.toString()} onValueChange={value => setItemsPerPage(Number.parseInt(value))}>
             <SelectTrigger className="bg-gray-900 border-gray-700 text-white w-16">
               <SelectValue placeholder="5" />
             </SelectTrigger>

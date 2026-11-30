@@ -1,3 +1,4 @@
+import { isNcnProofNotFound } from "../ncnApi";
 import {
   assertOverrideProofLineage,
   deserializeNetworkMeta,
@@ -5,7 +6,6 @@ import {
   getVoteAccountProof,
   requireProposalSnapshotSlot,
 } from "../ncnProofs";
-import { isNcnProofNotFound } from "../ncnApi";
 
 describe("proposal snapshot proof invariants", () => {
   const originalFetch = global.fetch;
@@ -89,8 +89,7 @@ describe("proof responses", () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
-      text: async () =>
-        '{"meta_merkle_leaf":{"active_stake":12345678901234567},"meta_merkle_proof":[]}',
+      text: async () => '{"meta_merkle_leaf":{"active_stake":12345678901234567},"meta_merkle_proof":[]}',
     } as Response) as unknown as typeof fetch;
 
     const proof = await getVoteAccountProof("validator-vote", "mainnet", 1n);

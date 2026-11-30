@@ -1,5 +1,12 @@
 "use client";
 
+import { captureException } from "@sentry/nextjs";
+import { useConnector } from "@solana/connector/react";
+import type { Address } from "@solana/kit";
+import { FormEvent, useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
 import {
   Dialog,
   DialogContent,
@@ -8,32 +15,15 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { AppButton } from "@/components/ui/AppButton";
+import { useModifyVote, useVoteDistribution, useWalletRole, useHasValidatorVoted, VoteDistribution } from "@/hooks";
+import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
+import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
+import { WalletRole } from "@/types";
+
+import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
 import RequirementItem from "./shared/RequirementItem";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
-import {
-  useModifyVote,
-  useVoteDistribution,
-  useWalletRole,
-  useHasValidatorVoted,
-  VoteDistribution,
-} from "@/hooks";
-import { toast } from "sonner";
-import { useConnector } from "@solana/connector/react";
-import type { Address } from "@solana/kit";
-import { WalletRole } from "@/types";
-import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
-import { FormEvent, useEffect, useState } from "react";
-import { captureException } from "@sentry/nextjs";
-import {
-  isNcnProofNotFound,
-  NCN_PROOF_NOT_FOUND_MESSAGE,
-} from "@/lib/ncnApi";
-import {
-  isWalletSigningCancellation,
-  WALLET_SIGNING_CANCELLED_MESSAGE,
-} from "@/lib/walletSigning";
 
 export interface ModifyVoteModalDataProps {
   proposalId?: string;
@@ -76,8 +66,7 @@ export function ModifyVoteModal({
 
   const { mutate: modifyVote } = useModifyVote();
 
-  const { data: hasVoted = true, isPending: isLoadingHasVoted } =
-    useHasValidatorVoted(selectedProposal.id);
+  const { data: hasVoted = true, isPending: isLoadingHasVoted } = useHasValidatorVoted(selectedProposal.id);
 
   const [isFinalized] = useState(false);
 
@@ -89,10 +78,7 @@ export function ModifyVoteModal({
     }
   }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
 
-  const handleProposalChange = (
-    proposalId: string,
-    consensusResult: Address
-  ) => {
+  const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });
   };
 
@@ -137,10 +123,7 @@ export function ModifyVoteModal({
     if (walletRole === WalletRole.NONE) {
       toast.error("You are not authorized to vote");
       return;
-    } else if (
-      walletRole === WalletRole.VALIDATOR ||
-      walletRole === WalletRole.BOTH
-    ) {
+    } else if (walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
       modifyVote(
         {
           publicKey,
@@ -154,7 +137,7 @@ export function ModifyVoteModal({
         {
           onSuccess: handleSuccess,
           onError: handleError,
-        }
+        },
       );
       return;
     } else if (walletRole === WalletRole.STAKER) {
@@ -189,7 +172,7 @@ export function ModifyVoteModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -198,16 +181,10 @@ export function ModifyVoteModal({
 
             <DialogHeader>
               <DialogTitle className="text-foreground">Modify Vote</DialogTitle>
-              <DialogDescription className="sr-only">
-                Modify your vote on a proposal
-              </DialogDescription>
+              <DialogDescription className="sr-only">Modify your vote on a proposal</DialogDescription>
             </DialogHeader>
 
-            <form
-              id="modify-vote-form"
-              onSubmit={handleSubmit}
-              className="space-y-6"
-            >
+            <form id="modify-vote-form" onSubmit={handleSubmit} className="space-y-6">
               {/* Proposal ID Input */}
               <VotingProposalsDropdown
                 value={selectedProposal.id}
@@ -226,23 +203,15 @@ export function ModifyVoteModal({
 
               {/* Requirements */}
               <div className="space-y-3">
-                <h3 className="text-xs font-medium uppercase tracking-wide text-white/80 sm:text-sm">
-                  Requirements:
-                </h3>
+                <h3 className="text-xs font-medium uppercase tracking-wide text-white/80 sm:text-sm">Requirements:</h3>
                 <div className="space-y-2">
                   <RequirementItem
                     met={hasVoted}
                     text="You must have already voted on this proposal"
                     isLoading={isLoadingHasVoted}
                   />
-                  <RequirementItem
-                    met={!isFinalized}
-                    text="The proposal must not be finalized"
-                  />
-                  <RequirementItem
-                    met={isValidDistribution}
-                    text="New vote percentages must sum to 100%"
-                  />
+                  <RequirementItem met={!isFinalized} text="The proposal must not be finalized" />
+                  <RequirementItem met={isValidDistribution} text="New vote percentages must sum to 100%" />
                 </div>
               </div>
 
@@ -253,23 +222,12 @@ export function ModifyVoteModal({
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Cancel"
-            size="lg"
-            onClick={handleClose}
-            disabled={isLoading}
-          />
+          <AppButton variant="outline" text="Cancel" size="lg" onClick={handleClose} disabled={isLoading} />
           <AppButton
             form="modify-vote-form"
             size="lg"
             disabled={
-              !selectedProposal.id ||
-              !isValidDistribution ||
-              !hasVoted ||
-              isFinalized ||
-              isLoading ||
-              isLoadingHasVoted
+              !selectedProposal.id || !isValidDistribution || !hasVoted || isFinalized || isLoading || isLoadingHasVoted
             }
             onClick={handleSubmit}
             variant="gradient"

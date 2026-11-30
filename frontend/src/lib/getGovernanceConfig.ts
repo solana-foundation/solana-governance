@@ -1,9 +1,5 @@
 import { createSolanaRpc } from "@solana/kit";
-import {
-  fetchGlobalConfig,
-  findGlobalConfigPda,
-  type GlobalConfig,
-} from "@solana/svmgov";
+import { fetchGlobalConfig, findGlobalConfigPda, type GlobalConfig } from "@solana/svmgov";
 
 export interface GovernanceConfigDto {
   admin: string;
@@ -40,9 +36,7 @@ export type GovernanceConfigJson = Omit<
   snapshotSlotOffset: string;
 };
 
-export function governanceConfigToJson(
-  dto: GovernanceConfigDto,
-): GovernanceConfigJson {
+export function governanceConfigToJson(dto: GovernanceConfigDto): GovernanceConfigJson {
   return {
     ...dto,
     maxSupportEpochs: dto.maxSupportEpochs.toString(),
@@ -55,9 +49,7 @@ export function governanceConfigToJson(
   };
 }
 
-export function governanceConfigFromJson(
-  json: GovernanceConfigJson,
-): GovernanceConfigDto {
+export function governanceConfigFromJson(json: GovernanceConfigJson): GovernanceConfigDto {
   return {
     ...json,
     maxSupportEpochs: BigInt(json.maxSupportEpochs),
@@ -71,9 +63,7 @@ export function governanceConfigFromJson(
 }
 
 /** Maps chain account to the public DTO. */
-export function toGovernanceConfigDto(
-  account: GlobalConfig,
-): GovernanceConfigDto {
+export function toGovernanceConfigDto(account: GlobalConfig): GovernanceConfigDto {
   return {
     admin: account.admin,
     // TODO: revisit this, once global config account is initialized
@@ -97,9 +87,7 @@ export function toGovernanceConfigDto(
 /**
  * Fetches governance config from chain (reads the on-chain globalConfig account).
  */
-export async function fetchGovernanceConfigFromChain(
-  rpcUrl: string,
-): Promise<GovernanceConfigDto> {
+export async function fetchGovernanceConfigFromChain(rpcUrl: string): Promise<GovernanceConfigDto> {
   const rpc = createSolanaRpc(rpcUrl);
   const [address] = await findGlobalConfigPda();
   const account = await fetchGlobalConfig(rpc, address);

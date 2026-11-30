@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+
 import { GitHubIcon, TwitterIcon, DiscordIcon } from "./icons/SvgIcons";
 
 type SocialLink = {
@@ -45,30 +46,18 @@ export default function Footer() {
   const renderLegalLinks = () => (
     <p className="legal-text">
       ©{currentYear !== null ? ` ${currentYear} ` : " "}Solana |{" "}
-      <a
-        href="https://solana.com/tos"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="legal-link"
-      >
+      <a href="https://solana.com/tos" target="_blank" rel="noopener noreferrer" className="legal-link">
         Terms
       </a>{" "}
       |{" "}
-      <a
-        href="https://solana.com/privacy-policy"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="legal-link"
-      >
+      <a href="https://solana.com/privacy-policy" target="_blank" rel="noopener noreferrer" className="legal-link">
         Privacy Policy
       </a>
     </p>
   );
   return (
     <footer className="footer-container">
-      <div className="footer-social-container">
-        {socialLinks.map((link) => renderSocialLinks(link))}
-      </div>
+      <div className="footer-social-container">{socialLinks.map(link => renderSocialLinks(link))}</div>
 
       <div className="footer-legal-container">{renderLegalLinks()}</div>
     </footer>

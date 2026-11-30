@@ -1,35 +1,35 @@
 export default {
   index: {
-    title: 'Overview',
+    title: "Overview",
   },
-  'init-index': {
-    title: 'Initialize Index',
+  "init-index": {
+    title: "Initialize Index",
   },
-  'create-proposal': {
-    title: 'Create Proposal',
+  "create-proposal": {
+    title: "Create Proposal",
   },
-  'update-proposal-description': {
-    title: 'Update Proposal Document',
+  "update-proposal-description": {
+    title: "Update Proposal Document",
   },
-  'support-proposal': {
-    title: 'Support Proposal',
+  "support-proposal": {
+    title: "Support Proposal",
   },
-  'cast-vote': {
-    title: 'Cast Vote',
+  "cast-vote": {
+    title: "Cast Vote",
   },
-  'modify-vote': {
-    title: 'Modify Vote',
+  "modify-vote": {
+    title: "Modify Vote",
   },
-  'delegate-vote': {
-    title: 'Delegate Vote',
+  "delegate-vote": {
+    title: "Delegate Vote",
   },
-  'finalize-proposal': {
-    title: 'Finalize Proposal',
+  "finalize-proposal": {
+    title: "Finalize Proposal",
   },
-  'list-proposals': {
-    title: 'List Proposals',
+  "list-proposals": {
+    title: "List Proposals",
   },
   proposal: {
-    title: 'View Proposal',
+    title: "View Proposal",
   },
 };

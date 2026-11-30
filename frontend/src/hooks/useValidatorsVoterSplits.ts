@@ -1,7 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { bigintToSafeNumber } from "@/helpers/bigint";
+
 import { useGetValidators } from "./useGetValidators";
 import { useVotes } from "./useVotes";
-import { useQuery } from "@tanstack/react-query";
-import { bigintToSafeNumber } from "@/helpers/bigint";
 
 type ValidatorVoteIdentity = string;
 
@@ -10,12 +12,10 @@ export type VoteType = "yes" | "no" | "abstain" | "undecided";
 export type VoteSplitAnalytics = Record<VoteType, number>;
 
 export const useValidatorsVoterSplits = () => {
-  const { data: validators, isLoading: isLoadingValidators } =
-    useGetValidators();
+  const { data: validators, isLoading: isLoadingValidators } = useGetValidators();
   const { data: votes, isLoading: isLoadindVotes } = useVotes();
 
-  const validatorsReady =
-    !isLoadingValidators && validators && validators.length > 0;
+  const validatorsReady = !isLoadingValidators && validators && validators.length > 0;
   const votesReady = !isLoadindVotes && votes && votes.length > 0;
   const enabled = validatorsReady && votesReady;
 
@@ -29,10 +29,8 @@ export const useValidatorsVoterSplits = () => {
       if (!validators || !votes) return null;
 
       // we need to compute each validators Voter Split (average yes/no/abstain/undecided of ALL votes)
-      const voteSums: Record<
-        ValidatorVoteIdentity,
-        { for: bigint; against: bigint; abstain: bigint; count: bigint }
-      > = {};
+      const voteSums: Record<ValidatorVoteIdentity, { for: bigint; against: bigint; abstain: bigint; count: bigint }> =
+        {};
       const votesLatestTimestamp: Record<ValidatorVoteIdentity, number> = {};
       const votesCount: Record<ValidatorVoteIdentity, number> = {};
 
@@ -45,10 +43,7 @@ export const useValidatorsVoterSplits = () => {
             // compute latest timestamp for this validator and vote
             const { voteTimestamp } = data;
             const parsedVoteTimestamp = bigintToSafeNumber(voteTimestamp, "vote timestamp") * 1000;
-            if (
-              !votesLatestTimestamp[vote_identity] ||
-              parsedVoteTimestamp > votesLatestTimestamp[vote_identity]
-            ) {
+            if (!votesLatestTimestamp[vote_identity] || parsedVoteTimestamp > votesLatestTimestamp[vote_identity]) {
               votesLatestTimestamp[vote_identity] = parsedVoteTimestamp;
             }
 
@@ -82,14 +77,10 @@ export const useValidatorsVoterSplits = () => {
 
       const result: Record<string, VoteSplitAnalytics> = {};
 
-      for (const [
-        vote_identity,
-        { for: f, against: a, abstain: ab, count },
-      ] of Object.entries(voteSums)) {
+      for (const [vote_identity, { for: f, against: a, abstain: ab, count }] of Object.entries(voteSums)) {
         // Each sum is at most 10,000 bps per vote, so the averages are
         // bounded percentages that a number holds exactly enough to display.
-        const averagePercent = (sumBp: bigint) =>
-          Number(sumBp) / Number(count) / 100;
+        const averagePercent = (sumBp: bigint) => Number(sumBp) / Number(count) / 100;
         const yes = averagePercent(f);
         const no = averagePercent(a);
         const abstain = averagePercent(ab);

@@ -1,40 +1,32 @@
 "use client";
 
-import { WalletRole } from "@/lib/governance/role-detection";
 import { DashboardStats } from "@/components/governance/shared/DashboardStats";
-import { RoleToggle } from "@/components/governance/shared/RoleToggle";
 import { GovernanceActions } from "@/components/governance/shared/GovernanceActions";
-import { ValidatorActionPanel } from "@/components/governance/validator/ValidatorActionPanel";
-import { StakerActionPanel } from "@/components/governance/staker/StakerActionPanel";
-import { VoteAccountsTable } from "@/components/governance/validator/VoteAccountsTable";
+import { RoleToggle } from "@/components/governance/shared/RoleToggle";
 import { StakeAccountsTable } from "@/components/governance/staker/StakeAccountsTable";
+import { StakerActionPanel } from "@/components/governance/staker/StakerActionPanel";
 import { SummaryStats } from "@/components/governance/staker/SummaryStats";
+import { ValidatorActionPanel } from "@/components/governance/validator/ValidatorActionPanel";
+import { VoteAccountsTable } from "@/components/governance/validator/VoteAccountsTable";
 import { useWalletRole } from "@/hooks";
+import { WalletRole } from "@/lib/governance/role-detection";
 
 interface Props {
   userPubKey: string;
 }
 
 export function GovernanceDashboardLayout({ userPubKey }: Props) {
-  const {
-    walletRole,
-    selectedView,
-    setSelectedView,
-    isLoading: isLoadingView,
-  } = useWalletRole(userPubKey);
+  const { walletRole, selectedView, setSelectedView, isLoading: isLoadingView } = useWalletRole(userPubKey);
 
   const hasSelectedView = selectedView !== undefined;
 
-  const showStats =
-    (walletRole !== WalletRole.NONE && hasSelectedView) || isLoadingView;
+  const showStats = (walletRole !== WalletRole.NONE && hasSelectedView) || isLoadingView;
 
   const showValidatorView =
-    walletRole === WalletRole.VALIDATOR ||
-    (walletRole === WalletRole.BOTH && selectedView === "validator");
+    walletRole === WalletRole.VALIDATOR || (walletRole === WalletRole.BOTH && selectedView === "validator");
 
   const showStakerView =
-    walletRole === WalletRole.STAKER ||
-    (walletRole === WalletRole.BOTH && selectedView === "staker");
+    walletRole === WalletRole.STAKER || (walletRole === WalletRole.BOTH && selectedView === "staker");
 
   const canSwitchView = walletRole == WalletRole.BOTH;
 
@@ -46,9 +38,7 @@ export function GovernanceDashboardLayout({ userPubKey }: Props) {
           <div className="glass-card px-8 py-6 mb-6">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="h2 text-foreground mb-2">
-                  Governance Dashboard
-                </h2>
+                <h2 className="h2 text-foreground mb-2">Governance Dashboard</h2>
 
                 <p className="text-(--color-dao-color-gray) text-sm flex items-center">
                   You are viewing as a &nbsp;
@@ -62,30 +52,16 @@ export function GovernanceDashboardLayout({ userPubKey }: Props) {
                 </p>
               </div>
               {walletRole !== WalletRole.NONE && selectedView && (
-                <RoleToggle
-                  currentView={selectedView}
-                  onViewChange={setSelectedView}
-                  canToggle={canSwitchView}
-                />
+                <RoleToggle currentView={selectedView} onViewChange={setSelectedView} canToggle={canSwitchView} />
               )}
             </div>
 
-            {showStats && selectedView && (
-              <DashboardStats
-                currentView={selectedView}
-                isLoading={isLoadingView}
-              />
-            )}
+            {showStats && selectedView && <DashboardStats currentView={selectedView} isLoading={isLoadingView} />}
           </div>
 
           {showValidatorView && <ValidatorActionPanel />}
 
-          {showStakerView && (
-            <StakerActionPanel
-              userPubKey={userPubKey}
-              isLoading={isLoadingView}
-            />
-          )}
+          {showStakerView && <StakerActionPanel userPubKey={userPubKey} isLoading={isLoadingView} />}
         </div>
       </div>
 
@@ -105,18 +81,12 @@ export function GovernanceDashboardLayout({ userPubKey }: Props) {
                 {isLoadingView ? (
                   <div className="h-4 w-60 mt-1 bg-white/10 animate-pulse rounded-lg" />
                 ) : (
-                  <p className="text-sm text-white/60">
-                    Oversee your {selectedView} operations and governance.
-                  </p>
+                  <p className="text-sm text-white/60">Oversee your {selectedView} operations and governance.</p>
                 )}
               </div>
               {walletRole !== WalletRole.NONE && selectedView && (
                 <div className="sm:self-start">
-                  <RoleToggle
-                    currentView={selectedView}
-                    onViewChange={setSelectedView}
-                    canToggle={canSwitchView}
-                  />
+                  <RoleToggle currentView={selectedView} onViewChange={setSelectedView} canToggle={canSwitchView} />
                 </div>
               )}
             </div>
@@ -138,15 +108,10 @@ export function GovernanceDashboardLayout({ userPubKey }: Props) {
               {showStats && (
                 <section className="space-y-4 pt-2 sm:pt-0">
                   <div>
-                    <h3 className="h3 font-semibold text-foreground">
-                      Governance Dashboard
-                    </h3>
+                    <h3 className="h3 font-semibold text-foreground">Governance Dashboard</h3>
                   </div>
                   <div className="glass-card p-5">
-                    <DashboardStats
-                      currentView="validator"
-                      isLoading={isLoadingView}
-                    />
+                    <DashboardStats currentView="validator" isLoading={isLoadingView} />
                   </div>
                 </section>
               )}
@@ -172,10 +137,7 @@ export function GovernanceDashboardLayout({ userPubKey }: Props) {
                     <h3 className="h3 font-semibold">Governance Dashboard</h3>
                   </div>
                   <div className="glass-card p-5">
-                    <DashboardStats
-                      currentView="staker"
-                      isLoading={isLoadingView}
-                    />
+                    <DashboardStats currentView="staker" isLoading={isLoadingView} />
                   </div>
                 </section>
               )}

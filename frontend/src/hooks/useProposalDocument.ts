@@ -1,12 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+
 import { GET_PROPOSAL_DOCUMENT } from "@/helpers";
-import {
-  fetchProposalDocument,
-  GithubApiError,
-  type ProposalDocument,
-  type ProposalRef,
-} from "@/lib/github";
+import { fetchProposalDocument, GithubApiError, type ProposalDocument, type ProposalRef } from "@/lib/github";
 
 const STORAGE_KEY = "proposal_docs_cache_v2";
 const CACHE_TTL = 1000 * 60 * 60 * 24 * 7; // 7 days
@@ -62,8 +58,7 @@ export function useProposalDocument(githubUrl: string) {
       return result.document;
     },
     // A negative goes stale much sooner than a resolved document.
-    staleTime: (query) =>
-      query.state.data === null ? NEGATIVE_CACHE_TTL : CACHE_TTL,
+    staleTime: query => (query.state.data === null ? NEGATIVE_CACHE_TTL : CACHE_TTL),
     gcTime: CACHE_TTL * 2,
     // Transport failures are worth another try; an exhausted quota, a secondary rate limit,
     // or denied access are not — retrying those only spends more of the same budget.
@@ -84,10 +79,7 @@ export function useProposalDocument(githubUrl: string) {
  * `fallback` is the number parsed synchronously from the URL, which is available immediately
  * for a direct file link and lets the common case render without a flash of "-".
  */
-export function useProposalRef(
-  githubUrl: string,
-  fallback?: ProposalRef,
-): ProposalRef | undefined {
+export function useProposalRef(githubUrl: string, fallback?: ProposalRef): ProposalRef | undefined {
   const { data } = useProposalDocument(githubUrl);
   return data?.ref ?? fallback;
 }

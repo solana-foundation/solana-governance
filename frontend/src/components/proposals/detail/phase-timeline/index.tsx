@@ -1,20 +1,19 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
+
+import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
+import { calculateVotingEndsIn } from "@/helpers";
+import { useEpochInfo, useEpochToDate } from "@/hooks";
+import { epochConstantsFromGovernanceConfig, getProposalPhaseEpochs } from "@/lib/proposals";
 import type { ProposalRecord } from "@/types";
-import { PHASES } from "./constants";
-import { PhaseNode } from "./PhaseNode";
+
 import { ConnectorLine } from "./ConnectorLine";
-import { PhaseDetail } from "./PhaseDetail";
+import { PHASES } from "./constants";
 import { DesktopPhaseTimeline } from "./DesktopPhaseTimeline";
 import { MobilePhaseTimeline } from "./MobilePhaseTimeline";
-import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
-import { useEpochInfo, useEpochToDate } from "@/hooks";
-import {
-  epochConstantsFromGovernanceConfig,
-  getProposalPhaseEpochs,
-} from "@/lib/proposals";
-import { calculateVotingEndsIn } from "@/helpers";
+import { PhaseDetail } from "./PhaseDetail";
+import { PhaseNode } from "./PhaseNode";
 
 interface PhaseTimelineProps {
   proposal: ProposalRecord | undefined;
@@ -25,7 +24,7 @@ function getActivePhaseEndEpoch(
   phase: ProposalRecord["status"] | undefined,
   supportEndEpoch: bigint | undefined,
   discussionEndEpoch: bigint | undefined,
-  votingEndEpoch: bigint | undefined
+  votingEndEpoch: bigint | undefined,
 ) {
   switch (phase) {
     case "supporting":
@@ -40,10 +39,7 @@ function getActivePhaseEndEpoch(
   }
 }
 
-export default function PhaseTimeline({
-  proposal,
-  isLoading,
-}: PhaseTimelineProps) {
+export default function PhaseTimeline({ proposal, isLoading }: PhaseTimelineProps) {
   // Start after hydration so the server and first client render both show the same placeholder,
   // then update the visible countdown once per minute without additional RPC requests.
   const [nowMs, setNowMs] = useState<number>();
@@ -60,12 +56,13 @@ export default function PhaseTimeline({
   const epochConstants = governanceConfigQuery.data
     ? epochConstantsFromGovernanceConfig(governanceConfigQuery.data)
     : undefined;
-  const phaseEpochs = epochConstants && proposal
-    ? getProposalPhaseEpochs(proposal.creationEpoch, epochConstants, {
-        voting: proposal.voting,
-        startEpoch: proposal.startEpoch,
-      })
-    : undefined;
+  const phaseEpochs =
+    epochConstants && proposal
+      ? getProposalPhaseEpochs(proposal.creationEpoch, epochConstants, {
+          voting: proposal.voting,
+          startEpoch: proposal.startEpoch,
+        })
+      : undefined;
   // Once voting is scheduled on-chain, the proposal's endEpoch is definitive.
   const votingEndEpoch =
     proposal?.voting && proposal.endEpoch > 0n
@@ -78,14 +75,15 @@ export default function PhaseTimeline({
     currentPhase,
     phaseEpochs?.supportEndEpoch,
     phaseEpochs?.discussionEndEpoch,
-    votingEndEpoch
+    votingEndEpoch,
   );
 
   const { data: activePhaseEndsAt } = useEpochToDate(activePhaseEndEpoch);
   const currentEpoch = epochData?.epochInfo.epoch;
-  const remainingTime = activePhaseEndsAt && nowMs !== undefined
-    ? calculateVotingEndsIn(activePhaseEndsAt.toISOString(), nowMs) ?? "-"
-    : "-";
+  const remainingTime =
+    activePhaseEndsAt && nowMs !== undefined
+      ? (calculateVotingEndsIn(activePhaseEndsAt.toISOString(), nowMs) ?? "-")
+      : "-";
 
   if (isLoading) return <PhaseTimelineSkeleton />;
   if (!proposal || !currentPhase) return <div>No proposal data...</div>;
@@ -126,24 +124,14 @@ const PhaseTimelineSkeleton = () => {
               <Fragment key={phase.key}>
                 <PhaseNode phase={phase} state="upcoming" isLoading={true} />
 
-                {index !== PHASES.length - 1 && (
-                  <ConnectorLine
-                    variant="upcoming"
-                    animate={false}
-                    isLoading={true}
-                  />
-                )}
+                {index !== PHASES.length - 1 && <ConnectorLine variant="upcoming" animate={false} isLoading={true} />}
               </Fragment>
             );
           })}
         </div>
       </div>
 
-      <PhaseDetail
-        currentPhase="supporting"
-        status="supporting"
-        isLoading={true}
-      />
+      <PhaseDetail currentPhase="supporting" status="supporting" isLoading={true} />
     </div>
   );
 };

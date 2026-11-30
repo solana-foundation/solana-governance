@@ -1,6 +1,11 @@
 "use client";
 
+import { captureException } from "@sentry/nextjs";
+import { useConnector } from "@solana/connector/react";
 import * as React from "react";
+import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
 import {
   Dialog,
   DialogContent,
@@ -9,20 +14,14 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-import { AppButton } from "@/components/ui/AppButton";
-import ErrorMessage from "./shared/ErrorMessage";
-import { toast } from "sonner";
+import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
 import { useCreateProposal } from "@/hooks";
-import { useConnector } from "@solana/connector/react";
-import { captureException } from "@sentry/nextjs";
-import {
-  isWalletSigningCancellation,
-  WALLET_SIGNING_CANCELLED_MESSAGE,
-} from "@/lib/walletSigning";
 import { validateProposalUrl } from "@/lib/github";
 import { ProposalDocumentValidationError } from "@/lib/github";
-import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
+import { cn } from "@/lib/utils";
+import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
+
+import ErrorMessage from "./shared/ErrorMessage";
 
 interface CreateProposalModalProps {
   isOpen: boolean;
@@ -34,10 +33,7 @@ interface CreateProposalData {
   description: string;
 }
 
-export function CreateProposalModal({
-  isOpen,
-  onClose,
-}: CreateProposalModalProps) {
+export function CreateProposalModal({ isOpen, onClose }: CreateProposalModalProps) {
   const [formData, setFormData] = React.useState<CreateProposalData>({
     title: "",
     description: "",
@@ -58,8 +54,7 @@ export function CreateProposalModal({
     () => validateProposalUrl(formData.description, config?.maxDescriptionLength),
     [formData.description, config?.maxDescriptionLength],
   );
-  const showDescriptionIssues =
-    descriptionTouched && formData.description.length > 0;
+  const showDescriptionIssues = descriptionTouched && formData.description.length > 0;
 
   React.useEffect(() => {
     if (!isOpen) {
@@ -82,9 +77,7 @@ export function CreateProposalModal({
 
   const handleError = (err: Error) => {
     if (err instanceof ProposalDocumentValidationError) {
-      setError(
-        `${err.message} You may explicitly continue without document verification.`,
-      );
+      setError(`${err.message} You may explicitly continue without document verification.`);
       setCanSkipVerification(true);
       setIsLoading(false);
       return;
@@ -140,7 +133,7 @@ export function CreateProposalModal({
   const isFormValid = Boolean(formData.title) && descriptionValidation.ok;
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -148,34 +141,23 @@ export function CreateProposalModal({
             <div className="app-modal-handle" />
 
             <DialogHeader>
-              <DialogTitle className="text-foreground">
-                Create Proposal
-              </DialogTitle>
+              <DialogTitle className="text-foreground">Create Proposal</DialogTitle>
               <DialogDescription className="sr-only">
                 Create a new proposal by providing the required information
               </DialogDescription>
             </DialogHeader>
 
-            <form
-              id="create-proposal-form"
-              onSubmit={handleSubmit}
-              className="space-y-6"
-            >
+            <form id="create-proposal-form" onSubmit={handleSubmit} className="space-y-6">
               {/* Title Input */}
               <div className="space-y-2">
-                <label
-                  htmlFor="proposal-title"
-                  className="text-sm font-medium text-white/80"
-                >
+                <label htmlFor="proposal-title" className="text-sm font-medium text-white/80">
                   Title
                 </label>
                 <input
                   id="proposal-title"
                   type="text"
                   value={formData.title}
-                  onChange={(e) =>
-                    setFormData({ ...formData, title: e.target.value })
-                  }
+                  onChange={e => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Enter proposal title"
                   className={cn(
                     "input",
@@ -187,50 +169,40 @@ export function CreateProposalModal({
 
               {/* Description/GitHub Link Input */}
               <div className="space-y-2">
-                <label
-                  htmlFor="proposal-description"
-                  className="text-sm font-medium text-white/80"
-                >
+                <label htmlFor="proposal-description" className="text-sm font-medium text-white/80">
                   Description (GitHub Link)
                 </label>
                 <input
                   id="proposal-description"
                   type="url"
                   value={formData.description}
-                  onChange={(e) => {
+                  onChange={e => {
                     setFormData({ ...formData, description: e.target.value });
                     setAllowUnverified(false);
                     setCanSkipVerification(false);
                   }}
                   onBlur={() => setDescriptionTouched(true)}
-                  aria-invalid={
-                    showDescriptionIssues && !descriptionValidation.ok
-                  }
+                  aria-invalid={showDescriptionIssues && !descriptionValidation.ok}
                   aria-describedby="proposal-description-issues"
                   placeholder="https://github.com/org/repo/blob/<sha>/proposals/sgp-0001-title.md"
                   className={cn(
                     "input",
                     "w-full rounded-md border bg-white/5 px-3 py-1.5",
                     "placeholder:text-sm placeholder:text-white/40 mt-1",
-                    showDescriptionIssues && !descriptionValidation.ok
-                      ? "border-red-500/60"
-                      : "border-white/10",
+                    showDescriptionIssues && !descriptionValidation.ok ? "border-red-500/60" : "border-white/10",
                   )}
                 />
 
                 <div id="proposal-description-issues" className="space-y-1">
                   {showDescriptionIssues &&
-                    descriptionValidation.errors.map((issue) => (
-                      <p
-                        key={issue.code}
-                        className="whitespace-pre-line text-xs text-red-400"
-                      >
+                    descriptionValidation.errors.map(issue => (
+                      <p key={issue.code} className="whitespace-pre-line text-xs text-red-400">
                         {issue.message}
                       </p>
                     ))}
                   {showDescriptionIssues &&
                     descriptionValidation.ok &&
-                    descriptionValidation.warnings.map((issue) => (
+                    descriptionValidation.warnings.map(issue => (
                       <p key={issue.code} className="text-xs text-white/50">
                         {issue.message}
                       </p>
@@ -241,9 +213,7 @@ export function CreateProposalModal({
                     <input
                       type="checkbox"
                       checked={allowUnverified}
-                      onChange={(event) =>
-                        setAllowUnverified(event.target.checked)
-                      }
+                      onChange={event => setAllowUnverified(event.target.checked)}
                     />
                     Create without document verification
                   </label>
@@ -257,13 +227,7 @@ export function CreateProposalModal({
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Cancel"
-            size="lg"
-            onClick={handleClose}
-            disabled={isLoading}
-          />
+          <AppButton variant="outline" text="Cancel" size="lg" onClick={handleClose} disabled={isLoading} />
           <AppButton
             form="create-proposal-form"
             size="lg"

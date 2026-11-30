@@ -19,16 +19,11 @@ export async function computeProofCloseTimestamp(
 ): Promise<bigint> {
   const epochInfo = await rpc.getEpochInfo().send();
   const epochStartSlot = epochInfo.absoluteSlot - epochInfo.slotIndex;
-  const targetSlot =
-    epochStartSlot + (endEpoch - epochInfo.epoch) * epochInfo.slotsInEpoch;
+  const targetSlot = epochStartSlot + (endEpoch - epochInfo.epoch) * epochInfo.slotsInEpoch;
 
   let blockTime: bigint | null = null;
   let referenceSlot = epochInfo.absoluteSlot;
-  for (
-    let attempt = 0;
-    attempt < BLOCK_TIME_LOOKBACK_SLOTS && referenceSlot >= 0n;
-    attempt += 1
-  ) {
+  for (let attempt = 0; attempt < BLOCK_TIME_LOOKBACK_SLOTS && referenceSlot >= 0n; attempt += 1) {
     try {
       blockTime = await rpc.getBlockTime(referenceSlot).send();
       if (blockTime !== null) break;
@@ -41,15 +36,11 @@ export async function computeProofCloseTimestamp(
     throw new Error("Failed to fetch a recent block time for the proof expiry");
   }
 
-  const projectedSeconds =
-    ((targetSlot - referenceSlot) * TARGET_SLOT_TIME_MS) / 1_000n;
+  const projectedSeconds = ((targetSlot - referenceSlot) * TARGET_SLOT_TIME_MS) / 1_000n;
   if (projectedSeconds <= 0n) return blockTime + projectedSeconds;
 
   const proportionalBuffer = (projectedSeconds * 20n) / 100n;
-  const bufferSeconds =
-    proportionalBuffer > MIN_EXPIRY_BUFFER_SECONDS
-      ? proportionalBuffer
-      : MIN_EXPIRY_BUFFER_SECONDS;
+  const bufferSeconds = proportionalBuffer > MIN_EXPIRY_BUFFER_SECONDS ? proportionalBuffer : MIN_EXPIRY_BUFFER_SECONDS;
   return blockTime + projectedSeconds + bufferSeconds;
 }
 

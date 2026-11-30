@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { useValidatorsVoterSplits } from "./useValidatorsVoterSplits";
-import { Validator } from "@/types";
+
 import { formatBigintPercentage } from "@/helpers/bigint";
 import { roundDecimals } from "@/lib/helpers";
+import { Validator } from "@/types";
+
 import { useGetValidators } from "./useGetValidators";
+import { useValidatorsVoterSplits } from "./useValidatorsVoterSplits";
 
 export type SortBy = "weight" | "name" | "percentage" | "date";
 
@@ -19,19 +21,14 @@ export interface ValidatorsTableRow extends Validator {
 }
 
 export const useGetValidatorsTable = (sortBy: SortBy) => {
-  const { data: validators, isLoading: isLoadingValidators } =
-    useGetValidators();
+  const { data: validators, isLoading: isLoadingValidators } = useGetValidators();
 
   const { data, isLoading: isLoadingVoterSplits } = useValidatorsVoterSplits();
 
   const voterSplits = data?.voterSplits;
   const votesLatestTimestamp = data?.votesLatestTimestamp;
 
-  const validatorsReady =
-    !isLoadingValidators &&
-    validators &&
-    validators.length > 0 &&
-    !isLoadingVoterSplits;
+  const validatorsReady = !isLoadingValidators && validators && validators.length > 0 && !isLoadingVoterSplits;
   const enabled = validatorsReady;
 
   return useQuery({
@@ -41,8 +38,7 @@ export const useGetValidatorsTable = (sortBy: SortBy) => {
     queryFn: async (): Promise<ValidatorsTableRow[] | null> => {
       if (!validators) return null;
 
-      let sortByProp: keyof (typeof validators)[0] | "voteDate" | "percentage" =
-        "activated_stake";
+      let sortByProp: keyof (typeof validators)[0] | "voteDate" | "percentage" = "activated_stake";
       if (sortBy === "weight") sortByProp = "activated_stake";
       else if (sortBy === "name") sortByProp = "name";
       else if (sortBy === "percentage") sortByProp = "percentage";
@@ -53,24 +49,14 @@ export const useGetValidatorsTable = (sortBy: SortBy) => {
       }, 0n);
 
       return (
-        validators?.map((v) => ({
+        validators?.map(v => ({
           ...v,
-          percentage: roundDecimals(
-            formatBigintPercentage(v.activated_stake, totalStake),
-          ),
+          percentage: roundDecimals(formatBigintPercentage(v.activated_stake, totalStake)),
           voterSplits: {
-            yes: voterSplits?.[v.vote_identity]
-              ? voterSplits[v.vote_identity]?.yes
-              : "-",
-            no: voterSplits?.[v.vote_identity]
-              ? voterSplits[v.vote_identity]?.no
-              : "-",
-            abstain: voterSplits?.[v.vote_identity]
-              ? voterSplits[v.vote_identity]?.abstain
-              : "-",
-            undecided: voterSplits?.[v.vote_identity]
-              ? voterSplits[v.vote_identity]?.undecided
-              : "-",
+            yes: voterSplits?.[v.vote_identity] ? voterSplits[v.vote_identity]?.yes : "-",
+            no: voterSplits?.[v.vote_identity] ? voterSplits[v.vote_identity]?.no : "-",
+            abstain: voterSplits?.[v.vote_identity] ? voterSplits[v.vote_identity]?.abstain : "-",
+            undecided: voterSplits?.[v.vote_identity] ? voterSplits[v.vote_identity]?.undecided : "-",
           },
           voteDate: votesLatestTimestamp?.[v.vote_identity]
             ? new Date(votesLatestTimestamp?.[v.vote_identity]).toLocaleString()

@@ -1,20 +1,10 @@
 "use client";
 
 import { Table } from "@tanstack/react-table";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface TablePaginationProps<TData> {
   table: Table<TData>;
@@ -42,19 +32,15 @@ export function TablePaginationMobile<TData>({
           <span>Show</span>
           <Select
             value={`${table.getState().pagination.pageSize}`}
-            onValueChange={(value) => table.setPageSize(Number(value))}
+            onValueChange={value => table.setPageSize(Number(value))}
             disabled={disabled}
           >
             <SelectTrigger className="h-8 w-[70px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="select-background">
-              {pageSizeOptions.map((pageSize) => (
-                <SelectItem
-                  key={pageSize}
-                  value={`${pageSize}`}
-                  className="text-white"
-                >
+              {pageSizeOptions.map(pageSize => (
+                <SelectItem key={pageSize} value={`${pageSize}`} className="text-white">
                   {pageSize}
                 </SelectItem>
               ))}
@@ -131,19 +117,15 @@ export function TablePaginationDesktop<TData>({
           <span>Rows per page</span>
           <Select
             value={`${table.getState().pagination.pageSize}`}
-            onValueChange={(value) => table.setPageSize(Number(value))}
+            onValueChange={value => table.setPageSize(Number(value))}
             disabled={disabled}
           >
             <SelectTrigger className="h-8 w-[70px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="select-background">
-              {pageSizeOptions.map((pageSize) => (
-                <SelectItem
-                  key={pageSize}
-                  value={`${pageSize}`}
-                  className="text-white"
-                >
+              {pageSizeOptions.map(pageSize => (
+                <SelectItem key={pageSize} value={`${pageSize}`} className="text-white">
                   {pageSize}
                 </SelectItem>
               ))}
@@ -172,13 +154,9 @@ export function TablePaginationDesktop<TData>({
           </Button>
 
           <div className="flex items-center gap-1">
-            <span className="text-sm text-white/60">
-              {table.getState().pagination.pageIndex + 1}
-            </span>
+            <span className="text-sm text-white/60">{table.getState().pagination.pageIndex + 1}</span>
             <span className="text-sm text-white/60">/</span>
-            <span className="text-sm text-white/60">
-              {table.getPageCount()}
-            </span>
+            <span className="text-sm text-white/60">{table.getPageCount()}</span>
           </div>
 
           <Button

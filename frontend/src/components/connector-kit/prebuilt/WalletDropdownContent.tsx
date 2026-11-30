@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { DisconnectElement } from '@solana/connector/react';
-import { Wallet, Copy, Check, LogOut } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { DisconnectElement } from "@solana/connector/react";
+import { motion } from "framer-motion";
+import { Wallet, Copy, Check, LogOut } from "lucide-react";
+import { useState } from "react";
 
-import { formatAddress } from '@/lib/governance/formatters';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { formatAddress } from "@/lib/governance/formatters";
 
 interface WalletDropdownContentProps {
   selectedAccount: string;
@@ -15,11 +15,7 @@ interface WalletDropdownContentProps {
   walletName: string;
 }
 
-export function WalletDropdownContent({
-  selectedAccount,
-  walletIcon,
-  walletName,
-}: WalletDropdownContentProps) {
+export function WalletDropdownContent({ selectedAccount, walletIcon, walletName }: WalletDropdownContentProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -29,7 +25,7 @@ export function WalletDropdownContent({
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       setCopied(false);
-      console.error('Failed to copy to clipboard:', error);
+      console.error("Failed to copy to clipboard:", error);
     }
   }
 
@@ -60,7 +56,7 @@ export function WalletDropdownContent({
           variant="outline"
           size="icon"
           className="rounded-full"
-          title={copied ? 'Copied!' : 'Copy address'}
+          title={copied ? "Copied!" : "Copy address"}
         >
           {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
         </Button>
@@ -75,7 +71,7 @@ export function WalletDropdownContent({
             disabled={disconnecting}
           >
             <LogOut className="mr-2 h-4 w-4" />
-            {disconnecting ? 'Disconnecting...' : 'Disconnect'}
+            {disconnecting ? "Disconnecting..." : "Disconnect"}
           </Button>
         )}
       />

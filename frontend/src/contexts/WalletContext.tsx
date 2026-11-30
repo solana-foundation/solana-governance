@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
-import { useIsMobile } from '@/components/connector-kit/hooks/useIsMobile';
-import { WalletDrawer } from '@/components/connector-kit/prebuilt/WalletDrawer';
-import { WalletModal } from '@/components/connector-kit/prebuilt/WalletModal';
+import { useIsMobile } from "@/components/connector-kit/hooks/useIsMobile";
+import { WalletDrawer } from "@/components/connector-kit/prebuilt/WalletDrawer";
+import { WalletModal } from "@/components/connector-kit/prebuilt/WalletModal";
 
 interface WalletContextValue {
   isModalOpen: boolean;
@@ -44,15 +44,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     <WalletContext.Provider value={value}>
       {children}
       {isMobile ? (
-        <WalletDrawer
-          open={isModalOpen}
-          onOpenChange={handleOpenChange}
-        />
+        <WalletDrawer open={isModalOpen} onOpenChange={handleOpenChange} />
       ) : (
-        <WalletModal
-          open={isModalOpen}
-          onOpenChange={handleOpenChange}
-        />
+        <WalletModal open={isModalOpen} onOpenChange={handleOpenChange} />
       )}
     </WalletContext.Provider>
   );
@@ -61,7 +55,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 export function useWallet() {
   const context = useContext(WalletContext);
   if (!context) {
-    throw new Error('useWallet must be used within a WalletProvider');
+    throw new Error("useWallet must be used within a WalletProvider");
   }
   return context;
 }

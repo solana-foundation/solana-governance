@@ -37,10 +37,7 @@ export function hasNonEmptyFrontmatter(text: string): boolean {
  * an unrecognized repo resolve correctly without needing an entry in the repo config table.
  * `fallbackRef` (derived from the filename) is used only when there is no frontmatter key.
  */
-export function parseProposalMarkdown(
-  text: string,
-  fallbackRef?: ProposalRef,
-): ParsedProposalMarkdown {
+export function parseProposalMarkdown(text: string, fallbackRef?: ProposalRef): ParsedProposalMarkdown {
   const { frontmatter, body } = splitFrontmatter(text);
 
   let ref = fallbackRef;
@@ -78,14 +75,12 @@ export function splitFrontmatter(text: string): {
  */
 function extractSummary(body: string): string {
   const lines = body.split(/\r?\n/);
-  const headingIndex = lines.findIndex((line) => SUMMARY_HEADING.test(line));
+  const headingIndex = lines.findIndex(line => SUMMARY_HEADING.test(line));
 
   if (headingIndex !== -1) {
     const rest = lines.slice(headingIndex + 1);
-    const endIndex = rest.findIndex((line) => ANY_HEADING.test(line));
-    const section = (endIndex === -1 ? rest : rest.slice(0, endIndex))
-      .join("\n")
-      .trim();
+    const endIndex = rest.findIndex(line => ANY_HEADING.test(line));
+    const section = (endIndex === -1 ? rest : rest.slice(0, endIndex)).join("\n").trim();
     if (section) return section;
   }
 
@@ -107,7 +102,5 @@ function firstParagraph(lines: string[]): string {
   }
 
   const text = paragraph.join("\n").trim();
-  return text.length > FALLBACK_SUMMARY_MAX_LENGTH
-    ? `${text.slice(0, FALLBACK_SUMMARY_MAX_LENGTH).trimEnd()}…`
-    : text;
+  return text.length > FALLBACK_SUMMARY_MAX_LENGTH ? `${text.slice(0, FALLBACK_SUMMARY_MAX_LENGTH).trimEnd()}…` : text;
 }

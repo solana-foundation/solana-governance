@@ -1,6 +1,8 @@
-import { VoteOverrideAccountData } from "@/types";
 import { createSolanaRpc, type Address } from "@solana/kit";
+
 import { fetchVoteOverrides } from "@/lib/governance/programAccounts";
+import { VoteOverrideAccountData } from "@/types";
+
 import { mapVoteOverrideAccountDto } from "./getVoteOverrideAccounts";
 
 /**

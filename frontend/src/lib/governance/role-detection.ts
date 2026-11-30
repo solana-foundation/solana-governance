@@ -11,7 +11,7 @@ export enum WalletRole {
 export function determineWalletRole(
   stakeAccounts: unknown[] | undefined,
   _voteAccounts: unknown[] | undefined,
-  chainVoteAccount: ChainVoteAccountData | null | undefined
+  chainVoteAccount: ChainVoteAccountData | null | undefined,
 ): WalletRole {
   const hasStake = !!stakeAccounts?.length;
   const hasValidatorIdentity = hasOnChainValidatorIdentity(chainVoteAccount);
@@ -24,9 +24,7 @@ export function determineWalletRole(
   return WalletRole.STAKER;
 }
 
-export function hasOnChainValidatorIdentity(
-  chainVoteAccount: ChainVoteAccountData | null | undefined
-): boolean {
+export function hasOnChainValidatorIdentity(chainVoteAccount: ChainVoteAccountData | null | undefined): boolean {
   return chainVoteAccount != null;
 }
 
@@ -35,9 +33,7 @@ export type VoteModalNames = {
   modifyModalName: "modify-vote" | "modify-override-vote";
 };
 
-export function getVoteModalNames(
-  chainVoteAccount: ChainVoteAccountData | null | undefined
-): VoteModalNames {
+export function getVoteModalNames(chainVoteAccount: ChainVoteAccountData | null | undefined): VoteModalNames {
   if (hasOnChainValidatorIdentity(chainVoteAccount)) {
     return {
       castModalName: "cast-vote",

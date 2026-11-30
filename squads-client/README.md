@@ -8,22 +8,22 @@ The official `squads-multisig` crate published on crates.io (v2.1.0) transitivel
 
 ## What it does
 
-| Module | Responsibility |
-|---|---|
-| `id` | The mainnet/devnet program ID constant (`SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`) and a helper for non-default deployments (e.g. Eclipse). |
-| `pda` | Synchronous PDA derivation for `Multisig`, `vault`, `transaction`, `proposal`, `program_config`, `ephemeral_signer`, `spending_limit`. |
-| `discriminator` | Computes Anchor-style 8-byte discriminators: `sha256("global:<snake_case>")[..8]` for instructions and `sha256("account:<PascalCase>")[..8]` for accounts. |
-| `small_vec` | `SmallVec<L, T>` — a vector whose Borsh length prefix is `L` (`u8` or `u16`) instead of the default `u32`. Required by the on-chain `TransactionMessage` wire format. |
-| `state` | Account structs (`Multisig`, `Member`, `Permission`, `Permissions`, `Proposal`, `ProposalStatus`, `VaultTransaction`) with manual Borsh ser/de + discriminator validation. |
-| `message` | `TransactionMessage`, `CompiledInstruction`, `MessageAddressTableLookup`, and the `try_compile` helper that compresses a `&[Instruction]` into the wire format `vault_transaction_create` expects. |
-| `instructions` | Builders for `vault_transaction_create`, `proposal_create`, `proposal_approve`. |
-| `client` | Two layers: <br>• `SquadsClient` — synchronous, RPC-agnostic instruction builder. Caller supplies `Multisig::transaction_index` and the bound `multisig` pubkey on every call. <br>• `SquadsMultisigClient` (behind the default `rpc` feature) — async wrapper that owns an `Arc<RpcClient>` plus a multisig pubkey + vault index, hydrating the `Multisig` account on each builder call so callers don't have to. |
+| Module          | Responsibility                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`            | The mainnet/devnet program ID constant (`SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`) and a helper for non-default deployments (e.g. Eclipse).                                                                                                                                                                                                                                                                    |
+| `pda`           | Synchronous PDA derivation for `Multisig`, `vault`, `transaction`, `proposal`, `program_config`, `ephemeral_signer`, `spending_limit`.                                                                                                                                                                                                                                                                             |
+| `discriminator` | Computes Anchor-style 8-byte discriminators: `sha256("global:<snake_case>")[..8]` for instructions and `sha256("account:<PascalCase>")[..8]` for accounts.                                                                                                                                                                                                                                                         |
+| `small_vec`     | `SmallVec<L, T>` — a vector whose Borsh length prefix is `L` (`u8` or `u16`) instead of the default `u32`. Required by the on-chain `TransactionMessage` wire format.                                                                                                                                                                                                                                              |
+| `state`         | Account structs (`Multisig`, `Member`, `Permission`, `Permissions`, `Proposal`, `ProposalStatus`, `VaultTransaction`) with manual Borsh ser/de + discriminator validation.                                                                                                                                                                                                                                         |
+| `message`       | `TransactionMessage`, `CompiledInstruction`, `MessageAddressTableLookup`, and the `try_compile` helper that compresses a `&[Instruction]` into the wire format `vault_transaction_create` expects.                                                                                                                                                                                                                 |
+| `instructions`  | Builders for `vault_transaction_create`, `proposal_create`, `proposal_approve`.                                                                                                                                                                                                                                                                                                                                    |
+| `client`        | Two layers: <br>• `SquadsClient` — synchronous, RPC-agnostic instruction builder. Caller supplies `Multisig::transaction_index` and the bound `multisig` pubkey on every call. <br>• `SquadsMultisigClient` (behind the default `rpc` feature) — async wrapper that owns an `Arc<RpcClient>` plus a multisig pubkey + vault index, hydrating the `Multisig` account on each builder call so callers don't have to. |
 
 ## Feature flags
 
-| Flag | Default | Purpose |
-|---|---|---|
-| `rpc` | on | Pulls in `solana-rpc-client` and exposes `SquadsMultisigClient`. Disable with `default-features = false` if you'd rather use only the low-level `SquadsClient` against a custom RPC stack (e.g. the Jito fork). |
+| Flag  | Default | Purpose                                                                                                                                                                                                         |
+| ----- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rpc` | on      | Pulls in `solana-rpc-client` and exposes `SquadsMultisigClient`. Disable with `default-features = false` if you'd rather use only the low-level `SquadsClient` against a custom RPC stack (e.g. the Jito fork). |
 
 ## Quick examples
 

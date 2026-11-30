@@ -1,5 +1,5 @@
-import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
 import React from "react";
 
 // helpers/contexts pull in env.ts (ESM-only, untransformed by jest), so stub the
@@ -64,9 +64,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
-  return (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  );
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
 beforeEach(() => {
@@ -168,8 +166,6 @@ describe("useValidatorsTotalStakedLamports", () => {
     const { result } = renderHook(() => useValidatorsTotalStakedLamports(), {
       wrapper,
     });
-    await waitFor(() =>
-      expect(result.current.totalStakedLamports).toBe(RPC_STAKE_LAMPORTS),
-    );
+    await waitFor(() => expect(result.current.totalStakedLamports).toBe(RPC_STAKE_LAMPORTS));
   });
 });

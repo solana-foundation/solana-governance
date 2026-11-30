@@ -16,8 +16,10 @@ export default function StatsCard({ label, value, isLoading }: StatsCardProps) {
           <div className="proposal-stats-card-value flex justify-center">
             {isLoading ? (
               <span className="animate-pulse h-8 w-10 bg-white/10 rounded" />
+            ) : value === undefined ? (
+              "-"
             ) : (
-              (value === undefined ? "-" : formatNumber(value))
+              formatNumber(value)
             )}
           </div>
         </div>

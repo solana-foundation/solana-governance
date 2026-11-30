@@ -1,8 +1,10 @@
 "use client";
 
-import * as React from "react";
 import { Search, ListFilter } from "lucide-react";
+import * as React from "react";
+
 import { AppButton } from "@/components/ui/AppButton";
+
 import { FilterState } from "./ProposalFilterModal";
 import { ProposalFilterModal } from "./ProposalFilterModal";
 
@@ -47,7 +49,7 @@ export default function FilterPanel({
               type="text"
               placeholder="Search proposals..."
               value={searchQuery}
-              onChange={(e) => onSearchQueryChange(e.target.value)}
+              onChange={e => onSearchQueryChange(e.target.value)}
               className="w-full pl-10 pr-4 py-3 input"
               disabled={disabled}
             />

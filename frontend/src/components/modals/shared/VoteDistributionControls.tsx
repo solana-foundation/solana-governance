@@ -1,8 +1,8 @@
 "use client";
 
 import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
 import { VoteDistribution, VoteOption, VOTE_OPTIONS } from "@/hooks";
+import { cn } from "@/lib/utils";
 
 const OPTION_CONFIG: Record<
   VoteOption,
@@ -24,8 +24,7 @@ const OPTION_CONFIG: Record<
   against: {
     label: "Against",
     quickLabel: "100% Against",
-    quickSelectedClass:
-      "bg-destructive/20 hover:bg-destructive/30 text-destructive",
+    quickSelectedClass: "bg-destructive/20 hover:bg-destructive/30 text-destructive",
     progressClass: "[&>div]:bg-destructive/60",
     thumbClass: "bg-background border-2 border-destructive/60",
   },
@@ -75,7 +74,7 @@ export function VoteDistributionControls({
       <div className="space-y-3">
         <p className="text-sm font-medium text-white/80">{quickOptionsLabel}</p>
         <div className="grid grid-cols-3 gap-3">
-          {VOTE_OPTIONS.map((option) => {
+          {VOTE_OPTIONS.map(option => {
             const config = OPTION_CONFIG[option];
             const isSelected = distribution[option] === 100;
 
@@ -84,10 +83,7 @@ export function VoteDistributionControls({
                 key={option}
                 type="button"
                 onClick={() => onQuickSelect(option)}
-                className={cn(
-                  QUICK_OPTION_BASE_CLASS,
-                  isSelected && config.quickSelectedClass,
-                )}
+                className={cn(QUICK_OPTION_BASE_CLASS, isSelected && config.quickSelectedClass)}
               >
                 {config.quickLabel}
               </button>
@@ -99,7 +95,7 @@ export function VoteDistributionControls({
       <div className="space-y-3">
         <p className="text-sm font-medium text-white/80">{distributionLabel}</p>
         <div className="space-y-3">
-          {VOTE_OPTIONS.map((option) => {
+          {VOTE_OPTIONS.map(option => {
             const config = OPTION_CONFIG[option];
             const value = distribution[option];
             const inputId = `vote-${option}`;
@@ -108,15 +104,10 @@ export function VoteDistributionControls({
             return (
               <div key={option} className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label
-                    htmlFor={inputId}
-                    className="text-xs sm:text-sm text-white/60"
-                  >
+                  <label htmlFor={inputId} className="text-xs sm:text-sm text-white/60">
                     {config.label}
                   </label>
-                  <span className="text-xs sm:text-sm text-white/80">
-                    {value}%
-                  </span>
+                  <span className="text-xs sm:text-sm text-white/80">{value}%</span>
                 </div>
 
                 <div className="sm:hidden">
@@ -127,28 +118,23 @@ export function VoteDistributionControls({
                     max="100"
                     step="5"
                     value={value}
-                    onFocus={(event) => {
+                    onFocus={event => {
                       if (event.target.value === "0") {
                         event.target.value = "";
                       }
                     }}
-                    onBlur={(event) => {
+                    onBlur={event => {
                       if (event.target.value === "") {
                         onOptionChange(option, "0");
                       }
                     }}
-                    onChange={(event) =>
-                      onOptionChange(option, event.target.value)
-                    }
+                    onChange={event => onOptionChange(option, event.target.value)}
                     className={MOBILE_INPUT_CLASS}
                   />
                 </div>
 
                 <div className="relative hidden sm:block">
-                  <Progress
-                    value={value}
-                    className={cn("h-2 bg-white/10", config.progressClass)}
-                  />
+                  <Progress value={value} className={cn("h-2 bg-white/10", config.progressClass)} />
                   <input
                     id={inputId}
                     type="range"
@@ -156,9 +142,7 @@ export function VoteDistributionControls({
                     max="100"
                     step="5"
                     value={value}
-                    onChange={(event) =>
-                      onOptionChange(option, event.target.value)
-                    }
+                    onChange={event => onOptionChange(option, event.target.value)}
                     className="absolute inset-0 h-2 w-full cursor-pointer opacity-0"
                   />
                   <div
@@ -175,21 +159,14 @@ export function VoteDistributionControls({
 
           <div className="flex items-center justify-between pt-2">
             <span className="text-sm font-medium text-foreground">Total</span>
-            <span
-              className={cn(
-                "text-sm font-medium",
-                isValidDistribution ? "text-foreground" : "text-destructive",
-              )}
-            >
+            <span className={cn("text-sm font-medium", isValidDistribution ? "text-foreground" : "text-destructive")}>
               {totalPercentage}%
             </span>
           </div>
 
-          {invalidTotalMessage &&
-            !isValidDistribution &&
-            totalPercentage > 0 && (
-              <p className="text-xs text-destructive">{invalidTotalMessage}</p>
-            )}
+          {invalidTotalMessage && !isValidDistribution && totalPercentage > 0 && (
+            <p className="text-xs text-destructive">{invalidTotalMessage}</p>
+          )}
         </div>
       </div>
     </div>

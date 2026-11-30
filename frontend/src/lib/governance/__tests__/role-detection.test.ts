@@ -1,10 +1,6 @@
 import type { ChainVoteAccountData } from "@/lib/rpcVoteAccounts";
-import {
-  determineWalletRole,
-  getVoteModalNames,
-  hasOnChainValidatorIdentity,
-  WalletRole,
-} from "../role-detection";
+
+import { determineWalletRole, getVoteModalNames, hasOnChainValidatorIdentity, WalletRole } from "../role-detection";
 
 const chainVoteAccount: ChainVoteAccountData = {
   activeStake: 1_000n,
@@ -14,11 +10,7 @@ const chainVoteAccount: ChainVoteAccountData = {
 
 describe("determineWalletRole", () => {
   it("keeps on-chain validator identity authoritative when verifier vote accounts are suppressed", () => {
-    const role = determineWalletRole(
-      [{ stakeAccount: "stake-account" }],
-      [],
-      chainVoteAccount
-    );
+    const role = determineWalletRole([{ stakeAccount: "stake-account" }], [], chainVoteAccount);
 
     expect(role).toBe(WalletRole.BOTH);
   });
@@ -33,7 +25,7 @@ describe("determineWalletRole", () => {
     const role = determineWalletRole(
       [{ stakeAccount: "stake-account" }],
       [{ voteAccount: "verifier-vote-account" }],
-      null
+      null,
     );
 
     expect(role).toBe(WalletRole.STAKER);

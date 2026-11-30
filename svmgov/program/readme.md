@@ -1,34 +1,35 @@
 # Solana Governance Program
+
 A decentralized governance system built on the Solana blockchain.
 
 ## Overview
+
 This repository contains a Solana program that enables a decentralized governance system. The program allows validators to create proposals, vote on them, and tally the results.
 
 ## Features
 
-* **Proposal creation**: Validators can create new proposals with a title, description, and voting period, with merkle proof verification for stake validation.
-* **Proposal support**: Validators can show support for a proposal, which helps to activate voting with enhanced stake verification.
-* **Voting**: Validators can cast votes on a proposal, with their vote weight determined by their stake.
-* **Vote delegation**: A validator's node identity or authorized withdrawer can delegate the validator's governance authority (creating, supporting, voting, modifying) to another key, and a staker's voting wallet can delegate its override vote, so hot identity keys and cold stake authorities never sign governance transactions. A delegation takes effect once the delegate accepts and can be removed by the delegate or the subject's root authority (the withdrawer, or the wallet).
-* **Delegator voting**: Delegators can vote independently on proposals using their stake accounts, either before their validator votes (cached) or as an override after the validator has voted.
-* **Vote override**: When a validator has already voted, delegators can override their validator's vote using stake account verification and merkle proofs.
-* **Vote caching**: When delegators vote before their validator, their votes are cached and will be applied when the validator eventually votes.
-* **Merkle proof verification**: Comprehensive integration with external snapshot programs for stake verification.
-* **PDA utilities**: Robust program-derived address derivation for all program accounts.
-* **Enhanced validation**: Improved error handling and input validation throughout the program.
+- **Proposal creation**: Validators can create new proposals with a title, description, and voting period, with merkle proof verification for stake validation.
+- **Proposal support**: Validators can show support for a proposal, which helps to activate voting with enhanced stake verification.
+- **Voting**: Validators can cast votes on a proposal, with their vote weight determined by their stake.
+- **Vote delegation**: A validator's node identity or authorized withdrawer can delegate the validator's governance authority (creating, supporting, voting, modifying) to another key, and a staker's voting wallet can delegate its override vote, so hot identity keys and cold stake authorities never sign governance transactions. A delegation takes effect once the delegate accepts and can be removed by the delegate or the subject's root authority (the withdrawer, or the wallet).
+- **Delegator voting**: Delegators can vote independently on proposals using their stake accounts, either before their validator votes (cached) or as an override after the validator has voted.
+- **Vote override**: When a validator has already voted, delegators can override their validator's vote using stake account verification and merkle proofs.
+- **Vote caching**: When delegators vote before their validator, their votes are cached and will be applied when the validator eventually votes.
+- **Merkle proof verification**: Comprehensive integration with external snapshot programs for stake verification.
+- **PDA utilities**: Robust program-derived address derivation for all program accounts.
+- **Enhanced validation**: Improved error handling and input validation throughout the program.
 
 ## Contract Structure
 
 The program is organized into several modules:
 
-* `error.rs`: Defines custom error codes used throughout the program with enhanced validation messages.
-* `lib.rs`: Contains the main program logic, including functions for creating proposals, casting votes, and finalizing results.
-* `merkle_helpers.rs`: Provides utilities for merkle proof verification and cross-program invocation.
-* `utils.rs`: Provides utility functions, such as calculating stake weights in basis points and PDA derivation.
-* `vote_authority.rs`: Resolves who may act for a vote account: its node identity, or the accepted delegate recorded in a `VoteDelegation`.
-* `state`: Defines the data structures used to store proposal, vote, vote delegation, vote override, and vote override cache information.
-* `instructions`: Contains the implementation of each instruction, including create proposal, cast vote, cast vote override, modify vote, support proposal, finalize proposal, vote delegation, and add merkle root.
-
+- `error.rs`: Defines custom error codes used throughout the program with enhanced validation messages.
+- `lib.rs`: Contains the main program logic, including functions for creating proposals, casting votes, and finalizing results.
+- `merkle_helpers.rs`: Provides utilities for merkle proof verification and cross-program invocation.
+- `utils.rs`: Provides utility functions, such as calculating stake weights in basis points and PDA derivation.
+- `vote_authority.rs`: Resolves who may act for a vote account: its node identity, or the accepted delegate recorded in a `VoteDelegation`.
+- `state`: Defines the data structures used to store proposal, vote, vote delegation, vote override, and vote override cache information.
+- `instructions`: Contains the implementation of each instruction, including create proposal, cast vote, cast vote override, modify vote, support proposal, finalize proposal, vote delegation, and add merkle root.
 
 ## CLI Interface
 
@@ -42,16 +43,16 @@ To use this program, you'll need to:
 2. **Initialize the global config**: Use the `initialize_config` instruction to create the `GlobalConfig` singleton and set governance parameters. This must be signed by the program's **upgrade authority**, who becomes the stored `admin`. Run it before relinquishing upgrade authority.
 3. **Initialize index**: Use the `initialize_index` instruction to set up the proposal index PDA.
 4. **Create a proposal**: Use the `create_proposal` instruction to create a new proposal with merkle proof verification for stake validation.
-4. **Support a proposal**: Use the `support_proposal` instruction to show support for a proposal with stake verification.
-5. **Cast a vote**: Use the `cast_vote` instruction to cast a validator vote on a proposal.
-6. **Cast delegator vote**: Use the `cast_vote_override` instruction for delegators to vote on a proposal. This works in two scenarios:
+5. **Support a proposal**: Use the `support_proposal` instruction to show support for a proposal with stake verification.
+6. **Cast a vote**: Use the `cast_vote` instruction to cast a validator vote on a proposal.
+7. **Cast delegator vote**: Use the `cast_vote_override` instruction for delegators to vote on a proposal. This works in two scenarios:
    - **Independent voting**: If the validator hasn't voted yet, the delegator's vote counts immediately and their stake is recorded in a cache, so it is excluded from the validator's weight if the validator votes later
    - **Override voting**: If the validator has already voted, the delegator's vote overrides the validator's vote for their stake portion
-7. **Modify vote**: Use the `modify_vote` instruction to update an existing vote.
-7. **Delegate the vote (optional)**: `delegate_vote` names a delegate key for a subject: an SPL vote account (signed by its node identity or authorized withdrawer) or a staker's voting wallet (signed by the wallet). The delegate calls `accept_vote_delegation`. From then on the delegate alone signs `create_proposal`, `support_proposal`, `cast_vote`, `modify_vote` and `update_proposal_description` for a vote account, or `cast_vote_override` and `modify_vote_override` for a wallet's stake (each takes the `VoteDelegation` PDA, seeds `["vote_delegation", subject]`), and the subject's own key is locked out. `remove_vote_delegation` closes it: the delegate may always remove, the withdrawer or wallet may always remove, the node identity only while it is still pending. All records (`Proposal.author`, `Support.validator`, `Vote.validator`, `VoteOverride.delegator`) keep naming the voter.
-8. **Add merkle root**: Use the `add_merkle_root` instruction to set the merkle root hash for a proposal.
-9. **Finalize proposal**: Use the `finalize_proposal` instruction to determine the outcome after voting ends.
-10. **Migrate vote records (once, after upgrading to vote delegation)**: `Vote` and `VoteOverride` gained `delegate_signer: Option<Pubkey>`, the accepted delegate that signed the record's current state (`None` when the voter signed itself). Records written before the field existed are 33 bytes short and fail to deserialize until grown. `migrate_vote_records` is permissionless: pass the records as remaining accounts, the signer pays the added rent, and records already at the current size are skipped. Run it right after deploying; `svmgov migrate-vote-records` finds and batches them.
+8. **Modify vote**: Use the `modify_vote` instruction to update an existing vote.
+9. **Delegate the vote (optional)**: `delegate_vote` names a delegate key for a subject: an SPL vote account (signed by its node identity or authorized withdrawer) or a staker's voting wallet (signed by the wallet). The delegate calls `accept_vote_delegation`. From then on the delegate alone signs `create_proposal`, `support_proposal`, `cast_vote`, `modify_vote` and `update_proposal_description` for a vote account, or `cast_vote_override` and `modify_vote_override` for a wallet's stake (each takes the `VoteDelegation` PDA, seeds `["vote_delegation", subject]`), and the subject's own key is locked out. `remove_vote_delegation` closes it: the delegate may always remove, the withdrawer or wallet may always remove, the node identity only while it is still pending. All records (`Proposal.author`, `Support.validator`, `Vote.validator`, `VoteOverride.delegator`) keep naming the voter.
+10. **Add merkle root**: Use the `add_merkle_root` instruction to set the merkle root hash for a proposal.
+11. **Finalize proposal**: Use the `finalize_proposal` instruction to determine the outcome after voting ends.
+12. **Migrate vote records (once, after upgrading to vote delegation)**: `Vote` and `VoteOverride` gained `delegate_signer: Option<Pubkey>`, the accepted delegate that signed the record's current state (`None` when the voter signed itself). Records written before the field existed are 33 bytes short and fail to deserialize until grown. `migrate_vote_records` is permissionless: pass the records as remaining accounts, the signer pays the added rent, and records already at the current size are skipped. Run it right after deploying; `svmgov migrate-vote-records` finds and batches them.
 
 ### Administration
 
@@ -63,6 +64,7 @@ To use this program, you'll need to:
 The program emits comprehensive events for all major governance actions. Frontend applications and external services can listen to these events to track governance activity in real-time. All events are automatically included in the generated IDL.
 
 ### ProposalCreated
+
 Emitted when a new proposal is created.
 
 <details>
@@ -81,6 +83,7 @@ Emitted when a new proposal is created.
 </details>
 
 ### ProposalSupported
+
 Emitted when a validator supports a proposal.
 
 <details>
@@ -95,6 +98,7 @@ Emitted when a validator supports a proposal.
 </details>
 
 ### VoteCast
+
 Emitted when a validator casts their vote.
 
 <details>
@@ -115,6 +119,7 @@ Emitted when a validator casts their vote.
 </details>
 
 ### VoteOverrideCast
+
 Emitted when a delegator votes on a proposal, either as an independent vote (cached if validator hasn't voted) or as an override of their validator's existing vote.
 
 <details>
@@ -137,6 +142,7 @@ Emitted when a delegator votes on a proposal, either as an independent vote (cac
 </details>
 
 ### VoteModified
+
 Emitted when a validator modifies their existing vote.
 
 <details>
@@ -160,6 +166,7 @@ Emitted when a validator modifies their existing vote.
 </details>
 
 ### VoteDelegationCreated
+
 Emitted when a vote delegate is named for a subject (pending acceptance).
 
 <details>
@@ -173,6 +180,7 @@ Emitted when a vote delegate is named for a subject (pending acceptance).
 </details>
 
 ### VoteDelegationAccepted
+
 Emitted when the delegate accepts; from this point the delegate alone votes for the subject.
 
 <details>
@@ -184,6 +192,7 @@ Emitted when the delegate accepts; from this point the delegate alone votes for 
 </details>
 
 ### VoteDelegationRemoved
+
 Emitted when a vote delegation is closed.
 
 <details>
@@ -197,6 +206,7 @@ Emitted when a vote delegation is closed.
 </details>
 
 ### MerkleRootAdded
+
 Emitted when a merkle root hash is added to a proposal.
 
 <details>
@@ -209,6 +219,7 @@ Emitted when a merkle root hash is added to a proposal.
 </details>
 
 ### ProposalFinalized
+
 Emitted when a proposal is finalized after voting ends.
 
 <details>
@@ -225,6 +236,7 @@ Emitted when a proposal is finalized after voting ends.
 </details>
 
 ### AdminNominated
+
 Emitted when the current admin nominates a new admin (step 1 of the two-step transfer).
 
 <details>
@@ -236,6 +248,7 @@ Emitted when the current admin nominates a new admin (step 1 of the two-step tra
 </details>
 
 ### AdminTransferred
+
 Emitted when a nominated admin accepts the role (step 2 of the two-step transfer).
 
 <details>
@@ -251,26 +264,26 @@ Emitted when a nominated admin accepts the role (step 2 of the two-step transfer
 Frontend applications can listen to these events using Anchor's event system:
 
 ```javascript
-import * as anchor from '@coral-xyz/anchor';
+import * as anchor from "@coral-xyz/anchor";
 
 // Initialize program
 const program = new anchor.Program(IDL, PROGRAM_ID, provider);
 
 // Listen for proposal creation
-const proposalListener = program.addEventListener('ProposalCreated', (event, slot) => {
-  console.log('New proposal:', event.title);
+const proposalListener = program.addEventListener("ProposalCreated", (event, slot) => {
+  console.log("New proposal:", event.title);
   // Update proposals list in UI
 });
 
 // Listen for votes
-const voteListener = program.addEventListener('VoteCast', (event, slot) => {
-  console.log('Vote cast:', event.forVotesBp, 'basis points');
+const voteListener = program.addEventListener("VoteCast", (event, slot) => {
+  console.log("Vote cast:", event.forVotesBp, "basis points");
   // Update voting results in real-time
 });
 
 // Listen for delegator votes (both independent and override)
-const overrideListener = program.addEventListener('VoteOverrideCast', (event, slot) => {
-  console.log('Delegator vote cast:', event.forVotesBp, 'basis points');
+const overrideListener = program.addEventListener("VoteOverrideCast", (event, slot) => {
+  console.log("Delegator vote cast:", event.forVotesBp, "basis points");
   // Update delegator voting status (could be cached or override)
 });
 
@@ -279,7 +292,6 @@ const overrideListener = program.addEventListener('VoteOverrideCast', (event, sl
 ```
 
 Events are strongly typed and included in the generated TypeScript types from the IDL.
-
 
 ## Development
 

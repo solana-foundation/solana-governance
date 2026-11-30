@@ -1,18 +1,17 @@
 export default {
   index: {
-    title: 'Overview',
+    title: "Overview",
   },
   requirements: {
-    title: 'Requirements',
+    title: "Requirements",
   },
-  'install-start': {
-    title: 'Install & Start',
+  "install-start": {
+    title: "Install & Start",
   },
   upgrade: {
-    title: 'Upgrade / Re-deploy',
+    title: "Upgrade / Re-deploy",
   },
-  'local-development': {
-    title: 'Local Development (Cargo)',
+  "local-development": {
+    title: "Local Development (Cargo)",
   },
 };
-

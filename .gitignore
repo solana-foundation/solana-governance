@@ -1,6 +1,10 @@
 
-.vscode
 .DS_Store
+
+# Share editor format-on-save settings; keep the rest of .vscode local.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 
 # Rust
 target/

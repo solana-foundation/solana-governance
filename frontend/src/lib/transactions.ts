@@ -1,9 +1,4 @@
-import {
-  address,
-  getAddressEncoder,
-  type Address,
-  type TransactionModifyingSigner,
-} from "@solana/kit";
+import { address, getAddressEncoder, type Address, type TransactionModifyingSigner } from "@solana/kit";
 import {
   findBallotBoxPda,
   findMetaMerkleProofPda,
@@ -21,6 +16,7 @@ import {
   getSupportProposalInstructionAsync,
   getUpdateProposalDescriptionInstructionAsync,
 } from "@solana/svmgov";
+
 import type { VoteAccountProof } from "./ncnProofs";
 
 export type VoteDistribution = { forVotesBp: number; againstVotesBp: number; abstainVotesBp: number };
@@ -33,17 +29,26 @@ const basisPoints = (distribution: VoteDistribution) => ({
 });
 
 export async function buildCreateProposalInstruction(input: {
-  description: string; signer: TransactionModifyingSigner; splVoteAccount: Address; title: string;
+  description: string;
+  signer: TransactionModifyingSigner;
+  splVoteAccount: Address;
+  title: string;
 }) {
   return getCreateProposalInstructionAsync({ ...input, seed: crypto.getRandomValues(new BigUint64Array(1))[0] });
 }
 
 export async function buildUpdateProposalDescriptionInstruction(input: {
-  description: string; proposal: Address; signer: TransactionModifyingSigner; voteAccount: Address;
+  description: string;
+  proposal: Address;
+  signer: TransactionModifyingSigner;
+  voteAccount: Address;
 }) {
   const [voteDelegation] = await findVoteDelegationPda({ splVoteAccount: input.voteAccount });
   return getUpdateProposalDescriptionInstructionAsync({
-    description: input.description, proposal: input.proposal, signer: input.signer, voteDelegation,
+    description: input.description,
+    proposal: input.proposal,
+    signer: input.signer,
+    voteDelegation,
   });
 }
 
@@ -67,21 +72,20 @@ export async function buildInitializeMetaMerkleProofInstruction(input: {
     merkleProof,
     metaMerkleLeaf: {
       activeStake: BigInt(input.proof.meta_merkle_leaf.active_stake),
-      stakeMerkleRoot: getAddressEncoder().encode(
-        address(input.proof.meta_merkle_leaf.stake_merkle_root),
-      ),
+      stakeMerkleRoot: getAddressEncoder().encode(address(input.proof.meta_merkle_leaf.stake_merkle_root)),
       voteAccount: address(input.proof.meta_merkle_leaf.vote_account),
       votingWallet: address(input.proof.meta_merkle_leaf.voting_wallet),
     },
-    metaMerkleProof: input.proof.meta_merkle_proof.map((node) =>
-      getAddressEncoder().encode(address(node)),
-    ),
+    metaMerkleProof: input.proof.meta_merkle_proof.map(node => getAddressEncoder().encode(address(node))),
     payer: input.signer,
   });
 }
 
 export async function buildSupportProposalInstruction(input: {
-  proposal: Address; signer: TransactionModifyingSigner; snapshotSlot: bigint; splVoteAccount: Address;
+  proposal: Address;
+  signer: TransactionModifyingSigner;
+  snapshotSlot: bigint;
+  splVoteAccount: Address;
 }) {
   const [ballotBox] = await findBallotBoxPda({ snapshotSlot: input.snapshotSlot });
   return getSupportProposalInstructionAsync({
@@ -94,25 +98,47 @@ export async function buildSupportProposalInstruction(input: {
 }
 
 export async function buildCastVoteInstruction(input: {
-  consensusResult: Address; distribution: VoteDistribution; proposal: Address; signer: TransactionModifyingSigner;
-  splVoteAccount: Address; voteAccount: Address;
+  consensusResult: Address;
+  distribution: VoteDistribution;
+  proposal: Address;
+  signer: TransactionModifyingSigner;
+  splVoteAccount: Address;
+  voteAccount: Address;
 }) {
-  const [metaMerkleProof] = await findMetaMerkleProofPda({ consensusResult: input.consensusResult, voteAccount: input.voteAccount });
+  const [metaMerkleProof] = await findMetaMerkleProofPda({
+    consensusResult: input.consensusResult,
+    voteAccount: input.voteAccount,
+  });
   return getCastVoteInstructionAsync({
-    ...basisPoints(input.distribution), consensusResult: input.consensusResult, metaMerkleProof,
-    proposal: input.proposal, signer: input.signer, snapshotProgram: NCN_SNAPSHOT_PROGRAM_ADDRESS,
+    ...basisPoints(input.distribution),
+    consensusResult: input.consensusResult,
+    metaMerkleProof,
+    proposal: input.proposal,
+    signer: input.signer,
+    snapshotProgram: NCN_SNAPSHOT_PROGRAM_ADDRESS,
     splVoteAccount: input.splVoteAccount,
   });
 }
 
 export async function buildModifyVoteInstruction(input: {
-  consensusResult: Address; distribution: VoteDistribution; proposal: Address; signer: TransactionModifyingSigner;
-  splVoteAccount: Address; voteAccount: Address;
+  consensusResult: Address;
+  distribution: VoteDistribution;
+  proposal: Address;
+  signer: TransactionModifyingSigner;
+  splVoteAccount: Address;
+  voteAccount: Address;
 }) {
-  const [metaMerkleProof] = await findMetaMerkleProofPda({ consensusResult: input.consensusResult, voteAccount: input.voteAccount });
+  const [metaMerkleProof] = await findMetaMerkleProofPda({
+    consensusResult: input.consensusResult,
+    voteAccount: input.voteAccount,
+  });
   return getModifyVoteInstructionAsync({
-    ...basisPoints(input.distribution), consensusResult: input.consensusResult, metaMerkleProof,
-    proposal: input.proposal, signer: input.signer, snapshotProgram: NCN_SNAPSHOT_PROGRAM_ADDRESS,
+    ...basisPoints(input.distribution),
+    consensusResult: input.consensusResult,
+    metaMerkleProof,
+    proposal: input.proposal,
+    signer: input.signer,
+    snapshotProgram: NCN_SNAPSHOT_PROGRAM_ADDRESS,
     splVoteAccount: input.splVoteAccount,
   });
 }
@@ -120,8 +146,14 @@ export async function buildModifyVoteInstruction(input: {
 async function buildOverride(
   modify: boolean,
   input: {
-    consensusResult: Address; distribution: VoteDistribution; proposal: Address; signer: TransactionModifyingSigner;
-    stakeAccount: Address; stakeMerkleLeaf: StakeMerkleLeaf; stakeMerkleProof: readonly Address[]; voteAccount: Address;
+    consensusResult: Address;
+    distribution: VoteDistribution;
+    proposal: Address;
+    signer: TransactionModifyingSigner;
+    stakeAccount: Address;
+    stakeMerkleLeaf: StakeMerkleLeaf;
+    stakeMerkleProof: readonly Address[];
+    voteAccount: Address;
   },
 ) {
   const [[metaMerkleProof], [voteDelegation]] = await Promise.all([
@@ -130,15 +162,24 @@ async function buildOverride(
     findVoteDelegationPda({ splVoteAccount: input.stakeMerkleLeaf.votingWallet }),
   ]);
   const args = {
-    ...basisPoints(input.distribution), consensusResult: input.consensusResult, metaMerkleProof,
-    proposal: input.proposal, signer: input.signer, snapshotProgram: NCN_SNAPSHOT_PROGRAM_ADDRESS,
-    splStakeAccount: input.stakeAccount, splVoteAccount: input.voteAccount,
+    ...basisPoints(input.distribution),
+    consensusResult: input.consensusResult,
+    metaMerkleProof,
+    proposal: input.proposal,
+    signer: input.signer,
+    snapshotProgram: NCN_SNAPSHOT_PROGRAM_ADDRESS,
+    splStakeAccount: input.stakeAccount,
+    splVoteAccount: input.voteAccount,
     stakeMerkleLeaf: input.stakeMerkleLeaf,
-    stakeMerkleProof: input.stakeMerkleProof.map((node) => getAddressEncoder().encode(node)),
+    stakeMerkleProof: input.stakeMerkleProof.map(node => getAddressEncoder().encode(node)),
     voteDelegation,
   };
   return modify ? getModifyVoteOverrideInstructionAsync(args) : getCastVoteOverrideInstructionAsync(args);
 }
 
-export function buildCastVoteOverrideInstruction(input: Parameters<typeof buildOverride>[1]) { return buildOverride(false, input); }
-export function buildModifyVoteOverrideInstruction(input: Parameters<typeof buildOverride>[1]) { return buildOverride(true, input); }
+export function buildCastVoteOverrideInstruction(input: Parameters<typeof buildOverride>[1]) {
+  return buildOverride(false, input);
+}
+export function buildModifyVoteOverrideInstruction(input: Parameters<typeof buildOverride>[1]) {
+  return buildOverride(true, input);
+}

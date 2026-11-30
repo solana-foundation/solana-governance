@@ -3,16 +3,8 @@
 # (solana-verify mounts and builds a single workspace directory) and SBF
 # builds resolve features/locks without interference from the host-side
 # workspaces (ncn, svmgov/cli, ...), which remain separate.
-members = [
-    "ncn/merkle-tree",
-    "ncn/programs/ncn-snapshot",
-    "svmgov/program/programs/svmgov_program",
-]
-exclude = [
-    "ncn-router",
-    "squads-client",
-    "svmgov/cli",
-]
+members = ["ncn/merkle-tree", "ncn/programs/ncn-snapshot", "svmgov/program/programs/svmgov_program"]
+exclude = ["ncn-router", "squads-client", "svmgov/cli"]
 resolver = "2"
 
 [profile.release]

@@ -5,6 +5,7 @@ use anchor_lang::system_program;
 use anyhow::{Result, anyhow};
 use ncn_snapshot::ID as SNAPSHOT_PROGRAM_ID;
 
+use crate::utils::utils::derive_vote_delegation_pda;
 use crate::{
     constants::*,
     svmgov_program::{
@@ -16,14 +17,13 @@ use crate::{
             self, convert_merkle_proof_strings, convert_stake_merkle_leaf_data_to_idl_type,
             get_stake_account_proof,
         },
-        squads::{effective_signer, SquadsCliOpts},
+        squads::{SquadsCliOpts, effective_signer},
         utils::{
             create_spinner, derive_vote_override_cache_pda, derive_vote_override_pda,
             derive_vote_pda, setup_all_with_staker,
         },
     },
 };
-use crate::utils::utils::derive_vote_delegation_pda;
 
 #[allow(clippy::too_many_arguments)]
 pub async fn modify_vote_override(

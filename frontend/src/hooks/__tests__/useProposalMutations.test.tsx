@@ -1,13 +1,11 @@
 import type { Address } from "@solana/kit";
-import {
-  fetchGlobalConfig,
-  fetchMaybeVoteDelegation,
-  fetchProposal,
-} from "@solana/svmgov";
+import { fetchGlobalConfig, fetchMaybeVoteDelegation, fetchProposal } from "@solana/svmgov";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
+
 import { assertValidProposalDocument } from "@/lib/github";
+
 import { useCreateProposal } from "../useCreateProposal";
 import { useSupportProposal } from "../useSupportProposal";
 import { useUpdateProposalDescription } from "../useUpdateProposalDescription";
@@ -79,17 +77,19 @@ const mutation = <T,>(hook: () => T) => renderHook(hook, { wrapper }).result.cur
 
 /** Sets whether the proposal's vote account has an accepted vote delegate. */
 function voteDelegation(delegation: { accepted: boolean } | null) {
-  jest.mocked(fetchMaybeVoteDelegation).mockResolvedValue(
-    (delegation
-      ? { data: { delegate: DELEGATE, delegationAccepted: delegation.accepted }, exists: true }
-      : { exists: false }) as never,
-  );
+  jest
+    .mocked(fetchMaybeVoteDelegation)
+    .mockResolvedValue(
+      (delegation
+        ? { data: { delegate: DELEGATE, delegationAccepted: delegation.accepted }, exists: true }
+        : { exists: false }) as never,
+    );
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
   sent = [];
-  mockSignAndSend.mockImplementation(async (build) => {
+  mockSignAndSend.mockImplementation(async build => {
     sent = await build({ signer: { address: AUTHOR } });
     return "signature";
   });
@@ -107,13 +107,11 @@ describe("useCreateProposal", () => {
   const input = { description: DOCUMENT, publicKey: AUTHOR, title: "SIMD-0001" };
 
   it("does not ask for a signature when the proposal document fails verification", async () => {
-    jest.mocked(assertValidProposalDocument).mockRejectedValue(
-      new Error("The proposal document could not be fetched."),
-    );
+    jest
+      .mocked(assertValidProposalDocument)
+      .mockRejectedValue(new Error("The proposal document could not be fetched."));
 
-    await expect(mutation(useCreateProposal).mutateAsync(input)).rejects.toThrow(
-      "could not be fetched",
-    );
+    await expect(mutation(useCreateProposal).mutateAsync(input)).rejects.toThrow("could not be fetched");
     expect(mockSignAndSend).not.toHaveBeenCalled();
   });
 

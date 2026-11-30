@@ -17,10 +17,7 @@ export function titleNamesProposal(title: string, ref: ProposalRef): boolean {
   const match = title.trimStart().match(TITLE_PREFIX);
   if (!match) return false;
   // Compare numerically so "SGP-3" matches a ref of "0003".
-  return (
-    match[1].toLowerCase() === ref.kind &&
-    Number(match[2]) === Number(ref.number)
-  );
+  return match[1].toLowerCase() === ref.kind && Number(match[2]) === Number(ref.number);
 }
 
 /**
@@ -29,10 +26,7 @@ export function titleNamesProposal(title: string, ref: ProposalRef): boolean {
  * The proposer's own wording is left untouched when they already included the number — this
  * only decides whether to add the prefix, never rewrites what they chose to write.
  */
-export function formatProposalHeading(
-  ref: ProposalRef | undefined,
-  title: string,
-): string {
+export function formatProposalHeading(ref: ProposalRef | undefined, title: string): string {
   if (!ref) return title;
   return titleNamesProposal(title, ref) ? title : `${ref.label}: ${title}`;
 }

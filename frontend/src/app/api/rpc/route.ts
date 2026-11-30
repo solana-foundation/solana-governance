@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
+
 import { getRpcUrlForNetwork, type RpcEnvSource } from "@/lib/getRpcUrls";
 import {
   getRpcCachePolicy,
@@ -44,15 +45,10 @@ class RpcUpstreamError extends Error {
 // Per {ip:bucket} rate limits, where bucket is read/write request
 const rateLimits = new Map<string, RateLimitEntry>();
 
-function takeRateLimitToken(
-  request: NextRequest,
-  method: AllowedRpcMethod,
-): boolean {
+function takeRateLimitToken(request: NextRequest, method: AllowedRpcMethod): boolean {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0];
   const ip = forwarded?.trim() || request.headers.get("x-real-ip") || "unknown";
-  const [bucket, limit] = isWriteRpcMethod(method)
-    ? [WRITE_BUCKET_KEY, WRITE_LIMIT]
-    : [READ_BUCKET_KEY, READ_LIMIT];
+  const [bucket, limit] = isWriteRpcMethod(method) ? [WRITE_BUCKET_KEY, WRITE_LIMIT] : [READ_BUCKET_KEY, READ_LIMIT];
   const key = `${ip}:${bucket}`;
   const now = Date.now();
   const existing = rateLimits.get(key);
@@ -73,17 +69,10 @@ function takeRateLimitToken(
 }
 
 function jsonRpcError(id: JsonRpcId, error: UpstreamError, status = 200) {
-  return NextResponse.json(
-    { jsonrpc: "2.0", id, error },
-    { status, headers: { "Cache-Control": "no-store" } },
-  );
+  return NextResponse.json({ jsonrpc: "2.0", id, error }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-async function callUpstream(
-  cluster: RpcNetwork,
-  method: AllowedRpcMethod,
-  params: JsonValue[],
-): Promise<JsonValue> {
+async function callUpstream(cluster: RpcNetwork, method: AllowedRpcMethod, params: JsonValue[]): Promise<JsonValue> {
   const rpcUrl = getRpcUrlForNetwork(cluster, process.env as RpcEnvSource);
   const response = await fetch(rpcUrl, {
     method: "POST",
@@ -129,11 +118,7 @@ export async function POST(request: NextRequest) {
 
   try {
     if (!requestOriginIsAllowed(request)) {
-      throw new RpcRequestError(
-        "Cross-origin requests are not allowed",
-        -32600,
-        403,
-      );
+      throw new RpcRequestError("Cross-origin requests are not allowed", -32600, 403);
     }
 
     const contentLength = Number(request.headers.get("content-length") ?? 0);
@@ -162,46 +147,28 @@ export async function POST(request: NextRequest) {
     id = rpcRequest.id;
 
     if (!takeRateLimitToken(request, rpcRequest.method)) {
-      return jsonRpcError(
-        id,
-        { code: -32005, message: "Rate limit exceeded" },
-        429,
-      );
+      return jsonRpcError(id, { code: -32005, message: "Rate limit exceeded" }, 429);
     }
 
     const policy = getRpcCachePolicy(rpcRequest.method);
     const result = policy
-      ? await callCachedUpstream(
-          clusterParam,
-          rpcRequest.method,
-          rpcRequest.params,
-          policy,
-        )
+      ? await callCachedUpstream(clusterParam, rpcRequest.method, rpcRequest.params, policy)
       : await callUpstream(clusterParam, rpcRequest.method, rpcRequest.params);
 
     if (rpcRequest.method === "sendTransaction") {
       revalidateTag(`rpc:${clusterParam}`, "max");
     }
 
-    return NextResponse.json(
-      { jsonrpc: "2.0", id, result },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return NextResponse.json({ jsonrpc: "2.0", id, result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof RpcRequestError) {
-      return jsonRpcError(
-        id,
-        { code: error.code, message: error.message },
-        error.status,
-      );
+      return jsonRpcError(id, { code: error.code, message: error.message }, error.status);
     }
     if (error instanceof RpcUpstreamError) {
       return jsonRpcError(id, error.rpcError);
     }
     const message =
-      error instanceof Error && error.name === "TimeoutError"
-        ? "RPC upstream timed out"
-        : "RPC upstream unavailable";
+      error instanceof Error && error.name === "TimeoutError" ? "RPC upstream timed out" : "RPC upstream unavailable";
     return jsonRpcError(id, { code: -32000, message }, 502);
   }
 }

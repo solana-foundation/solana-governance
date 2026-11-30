@@ -1,8 +1,4 @@
-import {
-  headShaFromContentsUrl,
-  pickProposalFile,
-  type PullRequestFile,
-} from "../pickProposalFile";
+import { headShaFromContentsUrl, pickProposalFile, type PullRequestFile } from "../pickProposalFile";
 import { resolveRepoConfig, SGP_REPO, SIMD_REPO } from "../proposalUrl";
 
 const HEAD_SHA = "27bca51e5c0fc34ddbea6904faf86f5098225316";
@@ -17,12 +13,7 @@ const simdConfig = resolveRepoConfig({
 });
 const unknownConfig = resolveRepoConfig({ owner: "someone", repo: "fork" });
 
-function file(
-  filename: string,
-  status = "added",
-  repo = SGP_REPO,
-  sha = HEAD_SHA,
-): PullRequestFile {
+function file(filename: string, status = "added", repo = SGP_REPO, sha = HEAD_SHA): PullRequestFile {
   return {
     filename,
     status,
@@ -59,10 +50,7 @@ describe("pickProposalFile", () => {
 
   it("prefers an added file over a modified one", () => {
     const picked = pickProposalFile(
-      [
-        file("proposals/sgp-0002-existing.md", "modified"),
-        file("proposals/sgp-0003-new.md", "added"),
-      ],
+      [file("proposals/sgp-0002-existing.md", "modified"), file("proposals/sgp-0003-new.md", "added")],
       sgpConfig,
     );
     expect(picked).toMatchObject({
@@ -75,10 +63,7 @@ describe("pickProposalFile", () => {
   // proposal's vote, so the ambiguity is reported instead.
   it("reports ambiguity when two added files have equal claim", () => {
     const picked = pickProposalFile(
-      [
-        file("proposals/sgp-0009-b.md", "added"),
-        file("proposals/sgp-0004-a.md", "added"),
-      ],
+      [file("proposals/sgp-0009-b.md", "added"), file("proposals/sgp-0004-a.md", "added")],
       sgpConfig,
     );
     expect(picked).toEqual({
@@ -89,10 +74,7 @@ describe("pickProposalFile", () => {
 
   it("reports ambiguity when two modified files have equal claim", () => {
     const picked = pickProposalFile(
-      [
-        file("proposals/sgp-0009-b.md", "modified"),
-        file("proposals/sgp-0004-a.md", "modified"),
-      ],
+      [file("proposals/sgp-0009-b.md", "modified"), file("proposals/sgp-0004-a.md", "modified")],
       sgpConfig,
     );
     expect(picked).toMatchObject({ status: "ambiguous" });
@@ -112,10 +94,7 @@ describe("pickProposalFile", () => {
 
   it("handles a SIMD-repo pull request", () => {
     const picked = pickProposalFile(
-      [
-        file("README.md", "modified", SIMD_REPO),
-        file("proposals/0099-new-thing.md", "added", SIMD_REPO),
-      ],
+      [file("README.md", "modified", SIMD_REPO), file("proposals/0099-new-thing.md", "added", SIMD_REPO)],
       simdConfig,
     );
     expect(picked).toEqual({
@@ -129,10 +108,7 @@ describe("pickProposalFile", () => {
   });
 
   it("allows any directory for an unknown repo", () => {
-    const picked = pickProposalFile(
-      [file("docs/0007-idea.md", "added", "someone/fork")],
-      unknownConfig,
-    );
+    const picked = pickProposalFile([file("docs/0007-idea.md", "added", "someone/fork")], unknownConfig);
     expect(picked).toMatchObject({
       status: "ok",
       file: { path: "docs/0007-idea.md" },
@@ -140,7 +116,8 @@ describe("pickProposalFile", () => {
   });
 
   it("skips a file whose contents_url carries no ref", () => {
-    expect(pickProposalFile(
+    expect(
+      pickProposalFile(
         [
           {
             filename: "proposals/sgp-0001-x.md",
@@ -149,7 +126,8 @@ describe("pickProposalFile", () => {
           },
         ],
         sgpConfig,
-      )).toEqual({ status: "none" });
+      ),
+    ).toEqual({ status: "none" });
   });
 });
 

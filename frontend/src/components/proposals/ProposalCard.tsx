@@ -1,22 +1,23 @@
 "use client";
 
-import { WalletRole, type ProposalRecord } from "@/types";
+import { useConnector } from "@solana/connector/react";
+import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { Fragment, MouseEvent, type MouseEventHandler } from "react";
-import { AppButton } from "@/components/ui/AppButton";
+import { toast } from "sonner";
 
+import { AppButton } from "@/components/ui/AppButton";
 import LifecycleIndicator from "@/components/ui/LifecycleIndicator";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { useRouter } from "next/navigation";
 import { useModal } from "@/contexts/ModalContext";
-import { motion } from "framer-motion";
-import { useConnector } from "@solana/connector/react";
-import { useChainVoteAccount, useWalletRole } from "@/hooks";
-import { toast } from "sonner";
 import { getProposalDetailPagePath } from "@/helpers/proposalPage";
+import { useChainVoteAccount, useWalletRole } from "@/hooks";
 import { getVoteModalNames } from "@/lib/governance/role-detection";
+import type { NetworkMetaResponse } from "@/lib/ncnProofs";
+import { WalletRole, type ProposalRecord } from "@/types";
+
 import { ProposalRefLabel } from "./ProposalRefLabel";
 import { getProposalVoteStats, ProposalVoteShare } from "./ProposalVoteStats";
-import type { NetworkMetaResponse } from "@/lib/ncnProofs";
 
 type ProposalStatus = ProposalRecord["status"];
 interface VotingDetailItem {
@@ -43,10 +44,7 @@ interface ProposalCardProps {
   isLoadingSnapshotMeta: boolean;
 }
 
-const getVotingStatusValue = (
-  status: ProposalStatus,
-  votingAvailableThroughText: string | null,
-) => {
+const getVotingStatusValue = (status: ProposalStatus, votingAvailableThroughText: string | null) => {
   if (status === "finalized" || status === "failed") {
     return "Ended";
   }
@@ -71,9 +69,7 @@ interface ProposalActionConfig {
   label: string;
 }
 
-const getProposalAction = (
-  status: ProposalStatus,
-): ProposalActionConfig | null => {
+const getProposalAction = (status: ProposalStatus): ProposalActionConfig | null => {
   if (status === "voting") {
     return { action: "cast-vote", label: "Cast Vote" };
   }
@@ -90,18 +86,13 @@ const getProposalAction = (
 };
 
 /** Do not gate navigation actions on the wallet status */
-const actionRequiresWallet = (action: ProposalAction) =>
-  action !== "view-details";
+const actionRequiresWallet = (action: ProposalAction) => action !== "view-details";
 
 const shouldShowModifyButton = (status: ProposalStatus) => status === "voting";
 
-const hasVotingStarted = (status: ProposalStatus) =>
-  status === "voting" || status === "finalized";
+const hasVotingStarted = (status: ProposalStatus) => status === "voting" || status === "finalized";
 
-const getParticipationValue = (
-  stats: ReturnType<typeof getProposalVoteStats>,
-  isLoading: boolean,
-) => {
+const getParticipationValue = (stats: ReturnType<typeof getProposalVoteStats>, isLoading: boolean) => {
   if (isLoading) {
     return "…";
   }
@@ -120,14 +111,9 @@ const VotingDetails = ({ items, layout }: VotingDetailsProps) => {
   if (layout === "mobile") {
     return (
       <div className="grid grid-cols-2 gap-4 text-xs">
-        {items.map((item) => (
-          <div
-            key={`${item.label}-${item.value}`}
-            className="flex flex-col gap-1"
-          >
-            <span className="text-white/40 text-[10px] uppercase tracking-wide">
-              {item.label}
-            </span>
+        {items.map(item => (
+          <div key={`${item.label}-${item.value}`} className="flex flex-col gap-1">
+            <span className="text-white/40 text-[10px] uppercase tracking-wide">{item.label}</span>
             <span className="text-white/60 font-semibold">{item.value}</span>
           </div>
         ))}
@@ -180,7 +166,7 @@ const ActionButtons = ({
 
   const makeClickHandler =
     (action: ProposalAction): MouseEventHandler<HTMLButtonElement> =>
-    (event) => {
+    event => {
       event.stopPropagation();
       onAction(action);
     };
@@ -200,9 +186,7 @@ const ActionButtons = ({
       {actionConfig && (
         <AppButton
           text={actionConfig.label}
-          variant={
-            actionConfig.action === "view-details" ? "outline" : "gradient"
-          }
+          variant={actionConfig.action === "view-details" ? "outline" : "gradient"}
           size="default"
           className={buttonClassName}
           onClick={makeClickHandler(actionConfig.action)}
@@ -213,44 +197,26 @@ const ActionButtons = ({
   );
 };
 
-export default function ProposalCard({
-  proposal,
-  snapshotMeta,
-  isLoadingSnapshotMeta,
-}: ProposalCardProps) {
+export default function ProposalCard({ proposal, snapshotMeta, isLoadingSnapshotMeta }: ProposalCardProps) {
   const router = useRouter();
   const { openModal } = useModal();
 
   const { account, isConnected: connected } = useConnector();
   const walletPubKey = account ?? undefined;
   const { walletRole, isLoading: isLoadingWalletRole } = useWalletRole(walletPubKey);
-  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } =
-    useChainVoteAccount(walletPubKey);
+  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(walletPubKey);
 
-  const {
-    status,
-    title,
-    proposalRef,
-    description,
-    publicKey,
-    endEpoch,
-    consensusResult,
-  } = proposal;
+  const { status, title, proposalRef, description, publicKey, endEpoch, consensusResult } = proposal;
 
   const votingThroughEpoch = endEpoch > 0n ? endEpoch - 1n : null;
-  const votingStatusValue = getVotingStatusValue(
-    status,
-    votingThroughEpoch?.toString() ?? null,
-  );
+  const votingStatusValue = getVotingStatusValue(status, votingThroughEpoch?.toString() ?? null);
   const actionConfig = getProposalAction(status);
   const showModifyButton = shouldShowModifyButton(status);
 
   const voteStats = getProposalVoteStats(proposal, snapshotMeta);
   const showVoteStats = hasVotingStarted(status);
 
-  const detailItems: VotingDetailItem[] = [
-    { label: "Voting Through", value: votingStatusValue },
-  ];
+  const detailItems: VotingDetailItem[] = [{ label: "Voting Through", value: votingStatusValue }];
   if (showVoteStats) {
     detailItems.push({
       label: "Participation",
@@ -263,10 +229,8 @@ export default function ProposalCard({
       <ProposalVoteShare proposal={proposal} snapshotMeta={snapshotMeta} />
     ) : null;
 
-  const isLoadingVoteIdentity =
-    isLoadingWalletRole || isLoadingChainVoteAccount;
-  const { castModalName, modifyModalName } =
-    getVoteModalNames(chainVoteAccount);
+  const isLoadingVoteIdentity = isLoadingWalletRole || isLoadingChainVoteAccount;
+  const { castModalName, modifyModalName } = getVoteModalNames(chainVoteAccount);
 
   const handleCardClick = () => {
     router.push(getProposalDetailPagePath(publicKey));
@@ -281,9 +245,7 @@ export default function ProposalCard({
     }
 
     if (!connected) {
-      toast.error(
-        "Wallet not connected, please connect your wallet to be able to perform these actions",
-      );
+      toast.error("Wallet not connected, please connect your wallet to be able to perform these actions");
       return;
     }
     if (isLoadingVoteIdentity) {
@@ -313,27 +275,19 @@ export default function ProposalCard({
 
   // Wallet gates only apply to buttons that end in a transaction; a card
   // whose only action is "View Details" is never disabled.
-  const hasWalletGatedButton =
-    showModifyButton ||
-    (actionConfig !== null && actionRequiresWallet(actionConfig.action));
+  const hasWalletGatedButton = showModifyButton || (actionConfig !== null && actionRequiresWallet(actionConfig.action));
 
   const disabledActionButtons =
     hasWalletGatedButton &&
-    (!connected ||
-      isLoadingVoteIdentity ||
-      (walletRole === WalletRole.STAKER && proposal.status === "supporting"));
+    (!connected || isLoadingVoteIdentity || (walletRole === WalletRole.STAKER && proposal.status === "supporting"));
 
   let disabledErrorMessage = "";
   if (disabledActionButtons) {
     if (!connected) {
-      disabledErrorMessage =
-        "Wallet not connected, please connect your wallet to be able to perform these actions";
+      disabledErrorMessage = "Wallet not connected, please connect your wallet to be able to perform these actions";
     } else if (isLoadingVoteIdentity) {
       disabledErrorMessage = "Loading wallet voting identity";
-    } else if (
-      walletRole === WalletRole.STAKER &&
-      proposal.status === "supporting"
-    ) {
+    } else if (walletRole === WalletRole.STAKER && proposal.status === "supporting") {
       disabledErrorMessage = "Only validators are allowed to support";
     }
   }
@@ -365,9 +319,7 @@ export default function ProposalCard({
               className="bg-transparent justify-end! px-0! py-0! min-w-fit!"
             />
           </div>
-          <h4 className="h4 font-medium text-foreground leading-tight line-clamp-3 text-balance">
-            {title}
-          </h4>
+          <h4 className="h4 font-medium text-foreground leading-tight line-clamp-3 text-balance">{title}</h4>
         </div>
 
         <VotingDetails items={detailItems} layout="mobile" />
@@ -395,19 +347,13 @@ export default function ProposalCard({
             />
             <LifecycleIndicator status={status} />
           </div>
-          <h4 className="h4 font-medium text-foreground leading-tight line-clamp-2 text-balance">
-            {title}
-          </h4>
+          <h4 className="h4 font-medium text-foreground leading-tight line-clamp-2 text-balance">{title}</h4>
           <VotingDetails items={detailItems} layout="tablet" />
           {voteShare && <div className="max-w-sm pt-1">{voteShare}</div>}
         </div>
 
         <div className="flex flex-col items-end justify-between gap-3 min-w-[140px]">
-          <StatusBadge
-            status={status}
-            showDot={false}
-            className="bg-transparent justify-end! px-0 py-0 min-w-fit!"
-          />
+          <StatusBadge status={status} showDot={false} className="bg-transparent justify-end! px-0 py-0 min-w-fit!" />
           <ActionButtons
             layout="tablet"
             showModifyButton={showModifyButton}

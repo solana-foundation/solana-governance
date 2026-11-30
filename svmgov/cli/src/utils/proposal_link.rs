@@ -7,7 +7,7 @@
 
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 
 /// The exact prefix `is_valid_github_link` requires. A `www.` host or a
 /// `raw.githubusercontent.com` link would be rejected on chain, so they are rejected here.
@@ -544,9 +544,11 @@ mod tests {
     async fn configured_limit_applies_when_document_verification_is_skipped() {
         let link = SGP_FILE.replace("solana-constitution", &"a".repeat(200));
         assert!(validate_description(&link, 500, true).await.is_ok());
-        assert!(validate_description(&link, link.len() as u16, true)
-            .await
-            .is_ok());
+        assert!(
+            validate_description(&link, link.len() as u16, true)
+                .await
+                .is_ok()
+        );
         let error = validate_description(&link, 200, true)
             .await
             .unwrap_err()
@@ -669,10 +671,12 @@ mod tests {
 
     #[test]
     fn only_the_governance_proposals_repository_is_accepted() {
-        assert!(validate_description_structure(
-            "https://github.com/someone/fork/blob/main/proposals/sgp-0002-x.md"
-        )
-        .is_err());
+        assert!(
+            validate_description_structure(
+                "https://github.com/someone/fork/blob/main/proposals/sgp-0002-x.md"
+            )
+            .is_err()
+        );
         assert!(!is_allowed_proposal_repo("someone", "fork"));
         assert!(is_allowed_proposal_repo(
             "solana-foundation",

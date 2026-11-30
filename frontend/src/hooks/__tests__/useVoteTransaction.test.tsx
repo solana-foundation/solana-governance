@@ -1,16 +1,14 @@
-import {
-  SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR,
-  SolanaError,
-  type Address,
-} from "@solana/kit";
+import { SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR, SolanaError, type Address } from "@solana/kit";
 import { fetchMaybeMetaMerkleProof } from "@solana/ncn-snapshot";
 import { fetchProposal } from "@solana/svmgov";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import { track } from "@vercel/analytics";
 import type { ReactNode } from "react";
-import { getStakeAccountProof, getVoteAccountProof } from "@/lib/ncnProofs";
+
 import { NcnApiHttpError, isNcnProofNotFound } from "@/lib/ncnApi";
+import { getStakeAccountProof, getVoteAccountProof } from "@/lib/ncnProofs";
+
 import {
   useCastVoteOverrideTransaction,
   useCastVoteTransaction,
@@ -86,16 +84,16 @@ beforeEach(() => {
   jest.clearAllMocks();
   sentTransactions = [];
   proofExists = false;
-  mockSignAndSend.mockImplementation(async (build) => {
+  mockSignAndSend.mockImplementation(async build => {
     sentTransactions.push(await build({ signer: { address: WALLET } }));
     return `signature-${sentTransactions.length}`;
   });
   jest.mocked(fetchProposal).mockResolvedValue({
     data: { endEpoch: 905n, snapshotSlot: 1_000n },
   } as unknown as Awaited<ReturnType<typeof fetchProposal>>);
-  jest.mocked(fetchMaybeMetaMerkleProof).mockImplementation(
-    () => Promise.resolve({ exists: proofExists }) as ReturnType<typeof fetchMaybeMetaMerkleProof>,
-  );
+  jest
+    .mocked(fetchMaybeMetaMerkleProof)
+    .mockImplementation(() => Promise.resolve({ exists: proofExists }) as ReturnType<typeof fetchMaybeMetaMerkleProof>);
   const metaProof = { meta_merkle_leaf: { vote_account: VOTE_ACCOUNT } };
   jest.mocked(getVoteAccountProof).mockResolvedValue(metaProof as never);
   jest.mocked(getStakeAccountProof).mockResolvedValue({
@@ -155,7 +153,9 @@ describe("validator votes", () => {
     });
     jest.mocked(getVoteAccountProof).mockRejectedValue(missing);
 
-    const error = await mutation(useCastVoteTransaction).mutateAsync(VOTE).catch((e: unknown) => e);
+    const error = await mutation(useCastVoteTransaction)
+      .mutateAsync(VOTE)
+      .catch((e: unknown) => e);
 
     expect(error).toBe(missing);
     expect(isNcnProofNotFound(error)).toBe(true);
@@ -168,7 +168,7 @@ describe("stake override votes", () => {
   it("creates the shared proof account in its own transaction before voting", async () => {
     // The meta proof and the stake proof together exceed the transaction size
     // limit, so they cannot share one.
-    mockSignAndSend.mockImplementation(async (build) => {
+    mockSignAndSend.mockImplementation(async build => {
       sentTransactions.push(await build({ signer: { address: WALLET } }));
       proofExists = true;
       return "signature";
@@ -195,14 +195,15 @@ describe("stake override votes", () => {
         proofExists = true;
         return Promise.reject(new Error("Transaction failed: account already in use"));
       })
-      .mockImplementationOnce(async (build) => {
+      .mockImplementationOnce(async build => {
         sentTransactions.push(await build({ signer: { address: WALLET } }));
         return "vote-signature";
       });
 
-    await expect(
-      mutation(useCastVoteOverrideTransaction).mutateAsync(OVERRIDE),
-    ).resolves.toEqual({ signature: "vote-signature", success: true });
+    await expect(mutation(useCastVoteOverrideTransaction).mutateAsync(OVERRIDE)).resolves.toEqual({
+      signature: "vote-signature",
+      success: true,
+    });
     expect(sentTransactions).toEqual([["castVoteOverride"]]);
   });
 
@@ -210,9 +211,7 @@ describe("stake override votes", () => {
     const rejection = new Error("User rejected the request.");
     mockSignAndSend.mockRejectedValue(rejection);
 
-    await expect(
-      mutation(useCastVoteOverrideTransaction).mutateAsync(OVERRIDE),
-    ).rejects.toBe(rejection);
+    await expect(mutation(useCastVoteOverrideTransaction).mutateAsync(OVERRIDE)).rejects.toBe(rejection);
     expect(mockSignAndSend).toHaveBeenCalledTimes(1);
   });
 });

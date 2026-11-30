@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
 type PaginationProps = {
@@ -11,10 +12,7 @@ type PaginationProps = {
 
 const DOTS = "...";
 
-const getPaginationRange = (
-  totalPages: number,
-  page: number,
-): (string | number)[] => {
+const getPaginationRange = (totalPages: number, page: number): (string | number)[] => {
   if (totalPages <= 5) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
@@ -28,7 +26,7 @@ const getPaginationRange = (
 
   const sortedPages = Array.from(pageNumbers)
     .sort((a, b) => a - b)
-    .filter((p) => p >= 1 && p <= totalPages);
+    .filter(p => p >= 1 && p <= totalPages);
 
   const resultWithDots: (string | number)[] = [];
   let lastPage = 0;
@@ -43,11 +41,7 @@ const getPaginationRange = (
   return resultWithDots;
 };
 
-export const Pagination = ({
-  page,
-  totalPages,
-  onPageChange,
-}: PaginationProps) => {
+export const Pagination = ({ page, totalPages, onPageChange }: PaginationProps) => {
   const paginationRange = getPaginationRange(totalPages, page);
 
   return (
@@ -62,10 +56,7 @@ export const Pagination = ({
       {paginationRange.map((pageNumber, i) => {
         if (pageNumber === DOTS) {
           return (
-            <span
-              key={i}
-              className="flex size-7 items-center justify-center px-1.5"
-            >
+            <span key={i} className="flex size-7 items-center justify-center px-1.5">
               <MoreHorizontal className="size-4" />
             </span>
           );
@@ -76,9 +67,7 @@ export const Pagination = ({
             onClick={() => onPageChange(pageNumber as number)}
             className={cn(
               "px-1.5 py-1 text-xs transition",
-              pageNumber === page
-                ? "font-extrabold text-primary"
-                : "font-medium text-white/70 hover:text-white",
+              pageNumber === page ? "font-extrabold text-primary" : "font-medium text-white/70 hover:text-white",
             )}
           >
             {pageNumber}

@@ -1,3 +1,1 @@
-export const getProposalDetailPagePath = (
-  proposalId: string,
-) => `/proposal/${proposalId}`;
+export const getProposalDetailPagePath = (proposalId: string) => `/proposal/${proposalId}`;

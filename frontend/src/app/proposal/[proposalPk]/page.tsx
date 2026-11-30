@@ -1,7 +1,9 @@
-import { Suspense } from "react";
-import { notFound } from "next/navigation";
 import { captureException } from "@sentry/nextjs";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
 import ProposalDetailView from "@/components/proposals/detail/ProposalDetailView";
+
 import { ProposalDetailClientPage } from "../ProposalDetailClientPage";
 
 type ProposalPageProps = {

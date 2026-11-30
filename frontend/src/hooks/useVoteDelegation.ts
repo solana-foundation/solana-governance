@@ -1,6 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getVoteDelegation } from "@/data";
-import { useQuery } from "@tanstack/react-query";
 
 /**
  * The vote delegation of `subject` (an SPL vote account or a staker wallet),

@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -10,25 +9,16 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { Search } from "lucide-react";
+import * as React from "react";
 
-import { useProposalSupporters } from "@/hooks/useProposalSupporters";
-import { topSupporterColumns } from "./TopSupportersColumns";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TablePaginationDesktop, TablePaginationMobile } from "@/components/governance/shared/TablePagination";
 import { AppButton } from "@/components/ui/AppButton";
-
-import {
-  TablePaginationDesktop,
-  TablePaginationMobile,
-} from "@/components/governance/shared/TablePagination";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useProposalSupporters } from "@/hooks/useProposalSupporters";
 import { cn } from "@/lib/utils";
 import type { ProposalRecord } from "@/types";
+
+import { topSupporterColumns } from "./TopSupportersColumns";
 
 const DEFAULT_SORTING: SortingState = [{ id: "stakedLamports", desc: true }];
 
@@ -38,16 +28,11 @@ interface TopSupportersTableProps {
   proposal: ProposalRecord | undefined;
 }
 
-export default function TopSupportersTable({
-  proposal,
-}: TopSupportersTableProps) {
+export default function TopSupportersTable({ proposal }: TopSupportersTableProps) {
   const [searchValue, setSearchValue] = React.useState("");
-  const [sorting, setSorting] = React.useState<SortingState>(() => [
-    ...DEFAULT_SORTING,
-  ]);
+  const [sorting, setSorting] = React.useState<SortingState>(() => [...DEFAULT_SORTING]);
 
-  const { data: supporters, isLoading: isLoadingSupporters } =
-    useProposalSupporters(proposal?.publicKey);
+  const { data: supporters, isLoading: isLoadingSupporters } = useProposalSupporters(proposal?.publicKey);
 
   const filteredData = React.useMemo(() => {
     const searchTerm = searchValue.trim().toLowerCase();
@@ -55,7 +40,7 @@ export default function TopSupportersTable({
       return supporters;
     }
 
-    return supporters.filter((supporter) => {
+    return supporters.filter(supporter => {
       const name = supporter.validatorName.toLowerCase();
       const identity = supporter.validatorIdentity.toLowerCase();
 
@@ -73,7 +58,7 @@ export default function TopSupportersTable({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    getRowId: (row) => row.id,
+    getRowId: row => row.id,
     initialState: {
       pagination: {
         pageSize: 10,
@@ -99,7 +84,7 @@ export default function TopSupportersTable({
             <input
               placeholder="Search supporters..."
               value={searchValue}
-              onChange={(e) => {
+              onChange={e => {
                 setSearchValue(e.target.value);
                 table.setPageIndex(0);
               }}
@@ -107,11 +92,7 @@ export default function TopSupportersTable({
             />
           </div>
           <div className="flex gap-3 w-full sm:w-auto">
-            <AppButton
-              variant="outline"
-              onClick={handleReset}
-              className="bg-transparent text-white"
-            >
+            <AppButton variant="outline" onClick={handleReset} className="bg-transparent text-white">
               Reset
             </AppButton>
           </div>
@@ -121,12 +102,9 @@ export default function TopSupportersTable({
       <div className="overflow-x-auto">
         <Table className="w-full md:min-w-[720px]">
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow
-                key={headerGroup.id}
-                className="border-b border-white/10 hover:bg-transparent"
-              >
-                {headerGroup.headers.map((header) => {
+            {table.getHeaderGroups().map(headerGroup => (
+              <TableRow key={headerGroup.id} className="border-b border-white/10 hover:bg-transparent">
+                {headerGroup.headers.map(header => {
                   const columnId = header.column.id;
                   return (
                     <TableHead
@@ -134,17 +112,10 @@ export default function TopSupportersTable({
                       className={cn(
                         "px-3 py-4 text-xs font-semibold uppercase tracking-wider text-white/50 md:px-6",
                         columnId === "stakedLamports" && "hidden md:table-cell",
-                        columnId === "validatorName"
-                          ? "text-left"
-                          : "text-center",
+                        columnId === "validatorName" ? "text-left" : "text-center",
                       )}
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   );
                 })}
@@ -154,48 +125,31 @@ export default function TopSupportersTable({
           <TableBody>
             {isLoadingSupporters ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={TABLE_COLUMNS.length}
-                  className="h-28 text-center text-sm text-white/60"
-                >
+                <TableCell colSpan={TABLE_COLUMNS.length} className="h-28 text-center text-sm text-white/60">
                   Loading supporters...
                 </TableCell>
               </TableRow>
             ) : table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="border-b border-white/5 bg-transparent hover:bg-transparent"
-                >
-                  {row.getVisibleCells().map((cell) => (
+              table.getRowModel().rows.map(row => (
+                <TableRow key={row.id} className="border-b border-white/5 bg-transparent hover:bg-transparent">
+                  {row.getVisibleCells().map(cell => (
                     <TableCell
                       key={cell.id}
                       className={cn(
                         "px-3 py-5 text-sm whitespace-normal md:px-6 md:whitespace-nowrap",
-                        cell.column.id === "stakedLamports" &&
-                          "hidden md:table-cell",
-                        cell.column.id === "validatorName"
-                          ? "text-left"
-                          : "text-center",
+                        cell.column.id === "stakedLamports" && "hidden md:table-cell",
+                        cell.column.id === "validatorName" ? "text-left" : "text-center",
                       )}
                     >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={TABLE_COLUMNS.length}
-                  className="h-28 text-center text-sm text-white/60"
-                >
-                  {searchValue.trim()
-                    ? "No supporters match your search."
-                    : "No supporters found for this proposal."}
+                <TableCell colSpan={TABLE_COLUMNS.length} className="h-28 text-center text-sm text-white/60">
+                  {searchValue.trim() ? "No supporters match your search." : "No supporters found for this proposal."}
                 </TableCell>
               </TableRow>
             )}

@@ -61,9 +61,7 @@ describe("parseProposalUrl - blob URLs", () => {
   });
 
   it("accepts the /raw/ path form on github.com", () => {
-    const parsed = parseProposalUrl(
-      `https://github.com/${SIMD_REPO}/raw/main/proposals/0022-multi-stake.md`,
-    );
+    const parsed = parseProposalUrl(`https://github.com/${SIMD_REPO}/raw/main/proposals/0022-multi-stake.md`);
     expect(parsed).toMatchObject({ kind: "blob", ref: { label: "SIMD-0022" } });
   });
 
@@ -88,9 +86,7 @@ describe("parseProposalUrl - blob URLs", () => {
   });
 
   it("normalizes a www. prefix and uppercase host", () => {
-    const parsed = parseProposalUrl(
-      `https://WWW.GitHub.com/${SIMD_REPO}/blob/main/proposals/0022-multi-stake.md`,
-    );
+    const parsed = parseProposalUrl(`https://WWW.GitHub.com/${SIMD_REPO}/blob/main/proposals/0022-multi-stake.md`);
     expect(parsed).toMatchObject({ kind: "blob", ref: { label: "SIMD-0022" } });
   });
 });
@@ -102,7 +98,7 @@ describe("parseProposalUrl - pull request URLs", () => {
     [`https://github.com/${SGP_REPO}/pull/3/files#diff-abc123`],
     [`https://github.com/${SGP_REPO}/pull/3/commits/${SGP_SHA}`],
     [`https://github.com/${SGP_REPO}/pull/3/`],
-  ])("classifies %s as a pull request", (url) => {
+  ])("classifies %s as a pull request", url => {
     expect(parseProposalUrl(url)).toEqual({
       kind: "pull",
       repo: {
@@ -114,9 +110,10 @@ describe("parseProposalUrl - pull request URLs", () => {
   });
 
   it("rejects a pull URL with no number", () => {
-    expect(parseProposalUrl(`https://github.com/${SGP_REPO}/pull`)).toMatchObject(
-      { kind: "unsupported", code: "unrecognized" },
-    );
+    expect(parseProposalUrl(`https://github.com/${SGP_REPO}/pull`)).toMatchObject({
+      kind: "unsupported",
+      code: "unrecognized",
+    });
   });
 });
 
@@ -143,56 +140,38 @@ describe("parseProposalUrl - unsupported URLs", () => {
 // the only written record of the pre-existing sync-parsing contract.
 describe("getProposalRefFromUrl (ported useProposalSimd contract)", () => {
   it("extracts the SIMD code from a standard proposal URL", () => {
-    expect(
-      getProposalRefFromUrl(
-        `https://github.com/${SIMD_REPO}/blob/main/proposals/0075-token22.md`,
-      )?.number,
-    ).toBe("0075");
+    expect(getProposalRefFromUrl(`https://github.com/${SIMD_REPO}/blob/main/proposals/0075-token22.md`)?.number).toBe(
+      "0075",
+    );
   });
 
   it("extracts a 5 digit SIMD code", () => {
-    expect(
-      getProposalRefFromUrl(
-        `https://github.com/${SIMD_REPO}/blob/main/proposals/00754-token22.md`,
-      )?.number,
-    ).toBe("00754");
+    expect(getProposalRefFromUrl(`https://github.com/${SIMD_REPO}/blob/main/proposals/00754-token22.md`)?.number).toBe(
+      "00754",
+    );
   });
 
   it("works regardless of directory structure", () => {
     expect(
-      getProposalRefFromUrl(
-        "https://github.com/org/repo/blob/dev/specs/subdir/0123-some-feature.md",
-      )?.number,
+      getProposalRefFromUrl("https://github.com/org/repo/blob/dev/specs/subdir/0123-some-feature.md")?.number,
     ).toBe("0123");
   });
 
   it("returns undefined for a tree URL", () => {
-    expect(
-      getProposalRefFromUrl(
-        "https://github.com/org/repo/tree/main/0123-something.md",
-      ),
-    ).toBeUndefined();
+    expect(getProposalRefFromUrl("https://github.com/org/repo/tree/main/0123-something.md")).toBeUndefined();
   });
 
   it("returns undefined if the filename does not start with a number", () => {
-    expect(
-      getProposalRefFromUrl(
-        "https://github.com/org/repo/blob/main/specs/something.md",
-      ),
-    ).toBeUndefined();
+    expect(getProposalRefFromUrl("https://github.com/org/repo/blob/main/specs/something.md")).toBeUndefined();
   });
 
   it("returns undefined for a pull request URL", () => {
-    expect(
-      getProposalRefFromUrl(`https://github.com/${SGP_REPO}/pull/3`),
-    ).toBeUndefined();
+    expect(getProposalRefFromUrl(`https://github.com/${SGP_REPO}/pull/3`)).toBeUndefined();
   });
 
   it("labels SGP files from an unknown repo using the sgp- prefix", () => {
     expect(
-      getProposalRefFromUrl(
-        "https://github.com/someone/fork/blob/main/proposals/sgp-0002-double-disinflation.md",
-      ),
+      getProposalRefFromUrl("https://github.com/someone/fork/blob/main/proposals/sgp-0002-double-disinflation.md"),
     ).toEqual({ number: "0002", kind: "sgp", label: "SGP-0002" });
   });
 });
@@ -208,9 +187,7 @@ describe("proposalRefFromFileName", () => {
   });
 
   it("rejects the SGP template file", () => {
-    expect(
-      proposalRefFromFileName("XXXX-sgp-template.md", sgpConfig),
-    ).toBeUndefined();
+    expect(proposalRefFromFileName("XXXX-sgp-template.md", sgpConfig)).toBeUndefined();
   });
 
   it("rejects README.md", () => {
@@ -222,9 +199,7 @@ describe("proposalRefFromFileName", () => {
   });
 
   it("does not accept SGP-style names in the SIMD repo", () => {
-    expect(
-      proposalRefFromFileName("sgp-0001-thing.md", simdConfig),
-    ).toBeUndefined();
+    expect(proposalRefFromFileName("sgp-0001-thing.md", simdConfig)).toBeUndefined();
   });
 
   it("accepts a bare numbered filename", () => {
@@ -254,8 +229,8 @@ describe("rawContentUrl", () => {
   });
 
   it("encodes path segments without encoding the separators", () => {
-    expect(
-      rawContentUrl({ owner: "o", repo: "r" }, "main", "a dir/b file.md"),
-    ).toBe("https://raw.githubusercontent.com/o/r/main/a%20dir/b%20file.md");
+    expect(rawContentUrl({ owner: "o", repo: "r" }, "main", "a dir/b file.md")).toBe(
+      "https://raw.githubusercontent.com/o/r/main/a%20dir/b%20file.md",
+    );
   });
 });

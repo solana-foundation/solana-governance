@@ -1,7 +1,7 @@
 "use client";
 
-import ProposalsTable from "./proposals-table/ProposalsTable";
 import ProposalList from "./ProposalList";
+import ProposalsTable from "./proposals-table/ProposalsTable";
 
 interface ProposalsViewProps {
   title: string;

@@ -1,14 +1,11 @@
+import { createSolanaRpc, type Address, unwrapOption } from "@solana/kit";
+
+import type { GovernanceConfigDto } from "@/lib/getGovernanceConfig";
 import { getProposalRefFromUrl } from "@/lib/github";
 import { fetchProposals, type Proposal } from "@/lib/governance/programAccounts";
-import type { GovernanceConfigDto } from "@/lib/getGovernanceConfig";
-import {
-  epochConstantsFromGovernanceConfig,
-  getProposalStatus,
-  type EpochConstants,
-} from "@/lib/proposals";
+import { epochConstantsFromGovernanceConfig, getProposalStatus, type EpochConstants } from "@/lib/proposals";
 import type { RawVoteAccountsData } from "@/lib/rpcVoteAccounts";
 import type { ProposalRecord } from "@/types";
-import { createSolanaRpc, type Address, unwrapOption } from "@solana/kit";
 
 interface EpochInfoData {
   absoluteSlot: bigint;
@@ -19,9 +16,9 @@ export const getProposals = async (
   endpoint: string,
   filters:
     | {
-      voting?: boolean;
-      finalized?: boolean;
-    }
+        voting?: boolean;
+        finalized?: boolean;
+      }
     | undefined,
   epochInfo: EpochInfoData,
   voteAccountsData: RawVoteAccountsData,
@@ -35,10 +32,7 @@ export const getProposals = async (
     ...voteAccountsData.current,
     // ...voteAccountsData.delinquent,
   ];
-  const totalStakedLamports = allVotes.reduce(
-    (sum, vote) => sum + vote.activatedStake,
-    0n,
-  );
+  const totalStakedLamports = allVotes.reduce((sum, vote) => sum + vote.activatedStake, 0n);
 
   const currentEpoch = epochInfo.epoch;
 
@@ -56,21 +50,15 @@ export const getProposals = async (
 
   if (filters) {
     if (filters.voting !== undefined) {
-      data = data.filter((proposal) => proposal.voting === filters.voting);
+      data = data.filter(proposal => proposal.voting === filters.voting);
     }
     if (filters.finalized !== undefined) {
-      data = data.filter(
-        (proposal) => proposal.finalized === filters.finalized,
-      );
+      data = data.filter(proposal => proposal.finalized === filters.finalized);
     }
   }
 
   data = data.sort((a, b) =>
-    a.creationTimestamp === b.creationTimestamp
-      ? 0
-      : a.creationTimestamp > b.creationTimestamp
-        ? -1
-        : 1,
+    a.creationTimestamp === b.creationTimestamp ? 0 : a.creationTimestamp > b.creationTimestamp ? -1 : 1,
   );
 
   return data;

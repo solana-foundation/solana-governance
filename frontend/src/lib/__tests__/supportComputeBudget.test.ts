@@ -18,24 +18,16 @@ describe("supportComputeUnitLimit", () => {
     // An empty list can still be the call that activates voting and creates the
     // ballot box via CPI, which is the expensive path at that size. Either
     // measurement may also pay the whole search allowance.
-    expect(supportComputeUnitLimit(0)).toBeGreaterThan(
-      MEASURED_ACTIVATION_FLOOR + SUPPORT_CU_BUMP_SEARCH,
-    );
-    expect(supportComputeUnitLimit(2_000)).toBeGreaterThan(
-      MEASURED_AT_CAP + SUPPORT_CU_BUMP_SEARCH,
-    );
+    expect(supportComputeUnitLimit(0)).toBeGreaterThan(MEASURED_ACTIVATION_FLOOR + SUPPORT_CU_BUMP_SEARCH);
+    expect(supportComputeUnitLimit(2_000)).toBeGreaterThan(MEASURED_AT_CAP + SUPPORT_CU_BUMP_SEARCH);
   });
 
   it("scales with the supporter count", () => {
     // The point of modelling: a small list must request far less than the flat
     // 600k it used to.
     expect(supportComputeUnitLimit(0)).toBeLessThan(100_000);
-    expect(supportComputeUnitLimit(50)).toBeLessThan(
-      supportComputeUnitLimit(500),
-    );
-    expect(supportComputeUnitLimit(500)).toBeLessThan(
-      supportComputeUnitLimit(2_000),
-    );
+    expect(supportComputeUnitLimit(50)).toBeLessThan(supportComputeUnitLimit(500));
+    expect(supportComputeUnitLimit(500)).toBeLessThan(supportComputeUnitLimit(2_000));
   });
 
   it("the fallback supporter count covers the worst case", () => {
@@ -64,9 +56,7 @@ describe("buildSetComputeUnitLimitInstruction", () => {
   it("encodes the limit the way the Compute Budget program reads it", () => {
     const instruction = buildSetComputeUnitLimitInstruction(392_725);
 
-    expect(instruction.programAddress).toBe(
-      "ComputeBudget111111111111111111111111111111",
-    );
+    expect(instruction.programAddress).toBe("ComputeBudget111111111111111111111111111111");
     // Discriminator 2 (SetComputeUnitLimit), then the limit as a u32 LE.
     expect(Array.from(instruction.data ?? [])).toEqual([2, 0x15, 0xfe, 0x05, 0x00]);
   });

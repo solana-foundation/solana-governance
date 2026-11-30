@@ -1,4 +1,4 @@
-import { Cards, Callout } from 'nextra/components'
+import { Cards, Callout } from "nextra/components";
 
 # For Validators
 
@@ -57,11 +57,11 @@ svmgov config set operator-api-url https://your-operator-api.example.com
 
 All validator commands support:
 
-| Option | Short | Env var | Description |
-|---|---|---|---|
-| `--keypair <PATH>` | `-k` | `SVMGOV_KEY` | Path to validator identity keypair JSON |
-| `--rpc-url <URL>` | `-r` | `SVMGOV_RPC` | Solana RPC endpoint |
-| `--network <NETWORK>` | `-n` | — | Network for verifier/proof fetching |
+| Option                | Short | Env var      | Description                             |
+| --------------------- | ----- | ------------ | --------------------------------------- |
+| `--keypair <PATH>`    | `-k`  | `SVMGOV_KEY` | Path to validator identity keypair JSON |
+| `--rpc-url <URL>`     | `-r`  | `SVMGOV_RPC` | Solana RPC endpoint                     |
+| `--network <NETWORK>` | `-n`  | —            | Network for verifier/proof fetching     |
 
 Resolution order: **explicit flags → environment variables → config file → built-in defaults**
 

@@ -4,11 +4,8 @@ import {
   SOLANA_ERROR__BLOCK_HEIGHT_EXCEEDED,
   SolanaError,
 } from "@solana/kit";
-import {
-  describeTransactionError,
-  rethrowAsTransactionFailure,
-  TransactionFailedError,
-} from "../transactionErrors";
+
+import { describeTransactionError, rethrowAsTransactionFailure, TransactionFailedError } from "../transactionErrors";
 
 /** The error Kit throws when `sendTransaction` fails preflight simulation. */
 function preflightFailure(logs: string[], err: unknown) {
@@ -34,9 +31,7 @@ describe("describeTransactionError", () => {
       { InstructionError: [0, { Custom: 6007 }] },
     );
 
-    expect(describeTransactionError(error)).toBe(
-      "Transaction failed: Voting on proposal not yet started",
-    );
+    expect(describeTransactionError(error)).toBe("Transaction failed: Voting on proposal not yet started");
   });
 
   it("reports the runtime's reason when no program logged an error", () => {
@@ -48,9 +43,7 @@ describe("describeTransactionError", () => {
       { InstructionError: [0, "ComputationalBudgetExceeded"] },
     );
 
-    expect(describeTransactionError(error)).toBe(
-      "Transaction failed: exceeded CUs meter at BPF instruction",
-    );
+    expect(describeTransactionError(error)).toBe("Transaction failed: exceeded CUs meter at BPF instruction");
   });
 
   it("names the program error code when a confirmed transaction failed without logs", () => {
@@ -58,9 +51,7 @@ describe("describeTransactionError", () => {
       InstructionError: [0, { Custom: 6007 }],
     });
 
-    expect(describeTransactionError(error)).toBe(
-      "Transaction failed with program error 6007 (0x1777)",
-    );
+    expect(describeTransactionError(error)).toBe("Transaction failed with program error 6007 (0x1777)");
   });
 
   it("explains an unfunded fee payer", () => {

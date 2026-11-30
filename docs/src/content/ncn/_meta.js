@@ -1,26 +1,26 @@
 export default {
   index: {
-    title: 'Overview',
+    title: "Overview",
   },
   terminology: {
-    title: 'Terminology',
+    title: "Terminology",
   },
   cli: {
-    title: 'NCN CLI',
+    title: "NCN CLI",
   },
   router: {
-    title: 'NCN Router',
+    title: "NCN Router",
   },
   snapshot: {
-    title: 'Snapshots',
+    title: "Snapshots",
   },
-  'merkle-tree': {
-    title: 'Merkle Trees',
+  "merkle-tree": {
+    title: "Merkle Trees",
   },
   program: {
-    title: 'ncn-snapshot Program',
+    title: "ncn-snapshot Program",
   },
-  'verifier-service': {
-    title: 'Verifier Service',
+  "verifier-service": {
+    title: "Verifier Service",
   },
 };

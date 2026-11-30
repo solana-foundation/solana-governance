@@ -17,9 +17,7 @@ export interface RpcEnvSource {
 /**
  * Returns server-side RPC URLs for mainnet, testnet, and devnet.
  */
-export function getRpcUrls(
-  envSource: RpcEnvSource = {},
-): Record<RpcNetwork, string> {
+export function getRpcUrls(envSource: RpcEnvSource = {}): Record<RpcNetwork, string> {
   return {
     mainnet: envSource.SOLANA_RPC_URL_MAINNET ?? DEFAULT_RPC_URLS.mainnet,
     testnet: envSource.SOLANA_RPC_URL_TESTNET ?? DEFAULT_RPC_URLS.testnet,
@@ -30,13 +28,7 @@ export function getRpcUrls(
 /**
  * Resolves the server-side upstream RPC URL for a supported cluster.
  */
-export function getRpcUrlForNetwork(
-  network: RpcNetwork,
-  envSource?: RpcEnvSource,
-): string {
-  const urls = getRpcUrls(
-    envSource ??
-      (typeof process !== "undefined" ? (process.env as RpcEnvSource) : {}),
-  );
+export function getRpcUrlForNetwork(network: RpcNetwork, envSource?: RpcEnvSource): string {
+  const urls = getRpcUrls(envSource ?? (typeof process !== "undefined" ? (process.env as RpcEnvSource) : {}));
   return urls[network];
 }

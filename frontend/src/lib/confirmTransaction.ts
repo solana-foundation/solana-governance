@@ -56,9 +56,7 @@ export async function confirmTransactionByPolling(
         value: [status],
       } = await rpc.getSignatureStatuses([signature]).send());
       if (!status) {
-        currentBlockHeight = await rpc
-          .getBlockHeight({ commitment: "confirmed" })
-          .send();
+        currentBlockHeight = await rpc.getBlockHeight({ commitment: "confirmed" }).send();
       }
       lastAnsweredAt = Date.now();
     } catch (error) {
@@ -71,24 +69,16 @@ export async function confirmTransactionByPolling(
 
     if (status) {
       if (status.err) throw getSolanaErrorFromTransactionError(status.err);
-      if (
-        status.confirmationStatus === "confirmed" ||
-        status.confirmationStatus === "finalized"
-      ) {
+      if (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized") {
         return;
       }
-    } else if (
-      currentBlockHeight !== undefined &&
-      currentBlockHeight > lastValidBlockHeight
-    ) {
+    } else if (currentBlockHeight !== undefined && currentBlockHeight > lastValidBlockHeight) {
       throw new SolanaError(SOLANA_ERROR__BLOCK_HEIGHT_EXCEEDED, {
         currentBlockHeight,
         lastValidBlockHeight,
       });
     }
 
-    await new Promise((resolve) =>
-      setTimeout(resolve, CONFIRMATION_POLL_INTERVAL_MS),
-    );
+    await new Promise(resolve => setTimeout(resolve, CONFIRMATION_POLL_INTERVAL_MS));
   }
 }

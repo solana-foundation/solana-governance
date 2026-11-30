@@ -1,12 +1,11 @@
 import { Clock, VoteIcon } from "lucide-react";
+
 import { Cell, Pill, RealmsLink } from "./ui";
 
 export const LiveProposalLoadingSkeleton = () => {
   return (
     <div>
-      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">
-        LIVE PROPOSAL
-      </div>
+      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">LIVE PROPOSAL</div>
 
       <h1 className="text-2xl font-bold text-dao-text-primary mb-3 leading-tight">
         <div className="h-6 w-30 bg-gray animate-pulse rounded-full" />

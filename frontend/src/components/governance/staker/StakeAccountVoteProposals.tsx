@@ -1,25 +1,20 @@
+import Link from "next/link";
 import React from "react";
-import { useStakerVotedProposals } from "@/hooks";
-import { StakeAccountData } from "@/types/stakeAccounts";
-import { Card } from "@/components/ui/Card";
+
 import { CopyableAddress } from "@/components/governance/shared/CopyableAddress";
 import { ProposalHeading } from "@/components/proposals/ProposalHeading";
-import { formatLamportsDisplay } from "@/lib/governance/formatters";
-import Link from "next/link";
+import { Card } from "@/components/ui/Card";
 import { getProposalDetailPagePath } from "@/helpers/proposalPage";
+import { useStakerVotedProposals } from "@/hooks";
+import { formatLamportsDisplay } from "@/lib/governance/formatters";
+import { StakeAccountData } from "@/types/stakeAccounts";
 
 interface StakeAccountVoteProposalsProps {
   stakeAccount: StakeAccountData;
 }
 
-export function StakeAccountVoteProposals({
-  stakeAccount,
-}: StakeAccountVoteProposalsProps) {
-  const {
-    data: voteProposals,
-    isLoading,
-    error,
-  } = useStakerVotedProposals(stakeAccount);
+export function StakeAccountVoteProposals({ stakeAccount }: StakeAccountVoteProposalsProps) {
+  const { data: voteProposals, isLoading, error } = useStakerVotedProposals(stakeAccount);
 
   if (isLoading) {
     return (
@@ -36,11 +31,7 @@ export function StakeAccountVoteProposals({
   }
 
   if (error) {
-    return (
-      <div className="p-4 text-red-400 text-sm">
-        Error loading vote proposals: {error.message}
-      </div>
-    );
+    return <div className="p-4 text-red-400 text-sm">Error loading vote proposals: {error.message}</div>;
   }
 
   if (!voteProposals || voteProposals.length === 0) {
@@ -56,9 +47,7 @@ export function StakeAccountVoteProposals({
   return (
     <div className="p-4 space-y-4">
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold text-white/80">
-          Proposals Participated In ({voteProposals.length})
-        </h4>
+        <h4 className="text-sm font-semibold text-white/80">Proposals Participated In ({voteProposals.length})</h4>
         <div className="text-xs text-white/60">
           Votes cast by validator{" "}
           {stakeAccount.voteAccount ? (
@@ -75,20 +64,12 @@ export function StakeAccountVoteProposals({
       </div>
 
       <div className="space-y-3">
-        {voteProposals.map((voteProposal) => (
-          <Card
-            key={voteProposal.votePublicKey}
-            className="p-3 bg-white/5 border-white/10"
-          >
+        {voteProposals.map(voteProposal => (
+          <Card key={voteProposal.votePublicKey} className="p-3 bg-white/5 border-white/10">
             <div className="space-y-2">
               {/* Proposal Title */}
               <div className="flex items-start justify-between">
-                <Link
-                  href={getProposalDetailPagePath(
-                    voteProposal.proposal.publicKey
-                  )}
-                  className="space-y-3 block"
-                >
+                <Link href={getProposalDetailPagePath(voteProposal.proposal.publicKey)} className="space-y-3 block">
                   <h3 className="h3 whitespace-pre-wrap text-lg font-semibold tracking-tight text-white sm:text-xl hover-gradient-text transition-all duration-200">
                     <ProposalHeading
                       url={voteProposal.proposal.description}
@@ -102,8 +83,8 @@ export function StakeAccountVoteProposals({
                     voteProposal.proposal.status === "voting"
                       ? "bg-blue-500/20 text-blue-400"
                       : voteProposal.proposal.status === "finalized"
-                      ? "bg-green-500/20 text-green-400"
-                      : "bg-yellow-500/20 text-yellow-400"
+                        ? "bg-green-500/20 text-green-400"
+                        : "bg-yellow-500/20 text-yellow-400"
                   }`}
                 >
                   {voteProposal.proposal.status}
@@ -120,35 +101,25 @@ export function StakeAccountVoteProposals({
                 <div className="flex items-center space-x-4 text-xs">
                   <div className="flex items-center space-x-1">
                     <span className="text-green-400">●</span>
-                    <span className="text-white/70">
-                      {Number(voteProposal.voteAccount.forVotesBp) / 100}%
-                      For
-                    </span>
+                    <span className="text-white/70">{Number(voteProposal.voteAccount.forVotesBp) / 100}% For</span>
                   </div>
                   <div className="flex items-center space-x-1">
                     <span className="text-red-400">●</span>
                     <span className="text-white/70">
-                      {Number(voteProposal.voteAccount.againstVotesBp) / 100}
-                      % Against
+                      {Number(voteProposal.voteAccount.againstVotesBp) / 100}% Against
                     </span>
                   </div>
                   <div className="flex items-center space-x-1">
                     <span className="text-gray-400">●</span>
                     <span className="text-white/70">
-                      {Number(voteProposal.voteAccount.abstainVotesBp) / 100}
-                      % Abstain
+                      {Number(voteProposal.voteAccount.abstainVotesBp) / 100}% Abstain
                     </span>
                   </div>
                 </div>
 
                 {/* Vote Amount */}
                 <div className="text-xs text-white/60">
-                  Total:{" "}
-                  {
-                    formatLamportsDisplay(
-                      voteProposal.voteAccount.stakeAmount ?? 0n
-                    ).value
-                  }
+                  Total: {formatLamportsDisplay(voteProposal.voteAccount.stakeAmount ?? 0n).value}
                 </div>
               </div>
 
@@ -164,9 +135,7 @@ export function StakeAccountVoteProposals({
                   shortenedLength={8}
                   copyLabel="Copy proposal address"
                 />
-                <div className="text-xs text-white/50">
-                  Vote ID: {voteProposal.votePublicKey.slice(0, 8)}...
-                </div>
+                <div className="text-xs text-white/50">Vote ID: {voteProposal.votePublicKey.slice(0, 8)}...</div>
               </div>
             </div>
           </Card>

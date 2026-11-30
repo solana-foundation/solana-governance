@@ -1,4 +1,5 @@
 import { SearchIcon, VoteIcon, PlusIcon } from "lucide-react";
+
 import { AppButton } from "../ui/AppButton";
 
 export default function examples() {
@@ -16,13 +17,7 @@ export default function examples() {
         <form className="mt-6 flex mx-auto gap-2">
           <input type="text" placeholder="Search" className="input" />
           <div className="flex gap-2">
-            <AppButton
-              type="submit"
-              variant="outline"
-              size="default"
-              className="w-1/2 "
-              text="Search"
-            />
+            <AppButton type="submit" variant="outline" size="default" className="w-1/2 " text="Search" />
             <AppButton
               type="submit"
               variant="gradient"

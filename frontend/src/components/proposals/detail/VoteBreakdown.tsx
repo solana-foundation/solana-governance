@@ -1,22 +1,21 @@
 "use client";
 
-import { useMemo } from "react";
-import type { ProposalRecord } from "@/types";
 import { CircleCheck, CircleX } from "lucide-react";
-import VoteItem, { VoteItemSkeleton } from "./VoteItem";
-import QuorumDonut, { QuorumDonutSkeleton } from "./QuorumDonut";
-import {
-  formatLamportsDisplay,
-  formatPercentage,
-} from "@/lib/governance/formatters";
-import { useHasUserVoted } from "@/hooks";
-import { useSnapshotMeta } from "@/hooks/useSnapshotMeta";
+import { useMemo } from "react";
+
 import {
   computeProposalVoteStats,
   QUORUM_DENOMINATOR,
   QUORUM_NUMERATOR,
   resolveQuorumDenominator,
 } from "@/chain/quorum";
+import { useHasUserVoted } from "@/hooks";
+import { useSnapshotMeta } from "@/hooks/useSnapshotMeta";
+import { formatLamportsDisplay, formatPercentage } from "@/lib/governance/formatters";
+import type { ProposalRecord } from "@/types";
+
+import QuorumDonut, { QuorumDonutSkeleton } from "./QuorumDonut";
+import VoteItem, { VoteItemSkeleton } from "./VoteItem";
 
 /** Shown in place of a percentage when the snapshot total is not known. */
 const UNKNOWN_PERCENTAGE = "—";
@@ -30,31 +29,19 @@ interface VoteBreakdownProps {
   isLoading: boolean;
 }
 
-export default function VoteBreakdownWrapper({
-  proposal,
-  isLoading,
-}: VoteBreakdownWrapperProps) {
+export default function VoteBreakdownWrapper({ proposal, isLoading }: VoteBreakdownWrapperProps) {
   if (!proposal && !isLoading) return <div>No proposal data...</div>;
 
   return <VoteBreakdown proposal={proposal} isLoading={isLoading} />;
 }
 
-const VoteBreakdown = ({
-  proposal,
-  isLoading: isLoadingParent,
-}: VoteBreakdownProps) => {
-  const { data: hasUserVoted = false, isLoading: isLoadingHasUserVoted } =
-    useHasUserVoted(proposal?.publicKey);
+const VoteBreakdown = ({ proposal, isLoading: isLoadingParent }: VoteBreakdownProps) => {
+  const { data: hasUserVoted = false, isLoading: isLoadingHasUserVoted } = useHasUserVoted(proposal?.publicKey);
 
   // The proposal's own snapshot total, not a live cluster sum: Art. IV.2 fixes
   // the distribution for the voting period, so a live total drifts.
-  const { data: meta, isLoading: isLoadingMeta } = useSnapshotMeta(
-    proposal?.snapshotSlot,
-  );
-  const totalActiveStake = resolveQuorumDenominator(
-    meta,
-    proposal?.snapshotSlot,
-  );
+  const { data: meta, isLoading: isLoadingMeta } = useSnapshotMeta(proposal?.snapshotSlot);
+  const totalActiveStake = resolveQuorumDenominator(meta, proposal?.snapshotSlot);
 
   const voteStats = useMemo(
     () =>
@@ -85,9 +72,7 @@ const VoteBreakdown = ({
               forLamports={proposal.forVotesLamports}
               againstLamports={proposal.againstVotesLamports}
               abstainLamports={proposal.abstainVotesLamports}
-              totalLamports={
-                voteStats?.quorum.known ? totalActiveStake : undefined
-              }
+              totalLamports={voteStats?.quorum.known ? totalActiveStake : undefined}
             />
           )}
         </div>
@@ -95,38 +80,25 @@ const VoteBreakdown = ({
         {/* Vote Breakdown Section */}
         <div className="flex flex-1 flex-col">
           <div className="mb-4 space-y-2">
-            <h4 className="h4 text-center font-semibold lg:text-left">
-              Vote Breakdown
-            </h4>
+            <h4 className="h4 text-center font-semibold lg:text-left">Vote Breakdown</h4>
             <p className="text-center text-sm text-white/60 lg:text-left">
-              Share of votes cast. Hover or focus a percentage to compare it
-              with total stake.
+              Share of votes cast. Hover or focus a percentage to compare it with total stake.
             </p>
             {isLoading || !voteStats ? (
               <div className="mx-auto h-4 w-52 animate-pulse rounded bg-white/10 lg:mx-0" />
             ) : (
               <p className="text-center text-sm lg:text-left">
                 <span className="text-white/60">
-                  Participation ({QUORUM_NUMERATOR}/{QUORUM_DENOMINATOR}{" "}
-                  needed):{" "}
+                  Participation ({QUORUM_NUMERATOR}/{QUORUM_DENOMINATOR} needed):{" "}
                 </span>
                 {voteStats.quorum.known ? (
-                  <span
-                    className={
-                      voteStats.quorum.isMet
-                        ? "text-emerald-400"
-                        : "text-foreground"
-                    }
-                  >
-                    {voteStats.quorum.participationPercent.toFixed(2)}%
-                    {voteStats.quorum.isMet ? " — quorum met" : ""}
+                  <span className={voteStats.quorum.isMet ? "text-emerald-400" : "text-foreground"}>
+                    {voteStats.quorum.participationPercent.toFixed(2)}%{voteStats.quorum.isMet ? " — quorum met" : ""}
                   </span>
                 ) : (
                   // Not "not recorded": the total may exist, just for another
                   // snapshot, which `/meta` cannot be asked for.
-                  <span className="text-white/60">
-                    {UNKNOWN_PERCENTAGE} (snapshot total unavailable)
-                  </span>
+                  <span className="text-white/60">{UNKNOWN_PERCENTAGE} (snapshot total unavailable)</span>
                 )}
               </p>
             )}
@@ -142,52 +114,40 @@ const VoteBreakdown = ({
               <>
                 <VoteItem
                   label="For"
-                  amount={
-                    formatLamportsDisplay(proposal.forVotesLamports).value
-                  }
+                  amount={formatLamportsDisplay(proposal.forVotesLamports).value}
                   percentage={
                     voteStats?.voteShare.known
                       ? formatPercentage(voteStats.voteShare.forPercent, 2)
                       : UNKNOWN_PERCENTAGE
                   }
                   stakePercentage={
-                    voteStats?.stakeShare.known
-                      ? `${voteStats.stakeShare.forPercent.toFixed(2)}%`
-                      : undefined
+                    voteStats?.stakeShare.known ? `${voteStats.stakeShare.forPercent.toFixed(2)}%` : undefined
                   }
                   color="bg-primary"
                 />
                 <VoteItem
                   label="Against"
-                  amount={
-                    formatLamportsDisplay(proposal.againstVotesLamports).value
-                  }
+                  amount={formatLamportsDisplay(proposal.againstVotesLamports).value}
                   percentage={
                     voteStats?.voteShare.known
                       ? formatPercentage(voteStats.voteShare.againstPercent, 2)
                       : UNKNOWN_PERCENTAGE
                   }
                   stakePercentage={
-                    voteStats?.stakeShare.known
-                      ? `${voteStats.stakeShare.againstPercent.toFixed(2)}%`
-                      : undefined
+                    voteStats?.stakeShare.known ? `${voteStats.stakeShare.againstPercent.toFixed(2)}%` : undefined
                   }
                   color="bg-destructive"
                 />
                 <VoteItem
                   label="Abstain"
-                  amount={
-                    formatLamportsDisplay(proposal.abstainVotesLamports).value
-                  }
+                  amount={formatLamportsDisplay(proposal.abstainVotesLamports).value}
                   percentage={
                     voteStats?.voteShare.known
                       ? formatPercentage(voteStats.voteShare.abstainPercent, 2)
                       : UNKNOWN_PERCENTAGE
                   }
                   stakePercentage={
-                    voteStats?.stakeShare.known
-                      ? `${voteStats.stakeShare.abstainPercent.toFixed(2)}%`
-                      : undefined
+                    voteStats?.stakeShare.known ? `${voteStats.stakeShare.abstainPercent.toFixed(2)}%` : undefined
                   }
                   color="bg-white/30"
                 />

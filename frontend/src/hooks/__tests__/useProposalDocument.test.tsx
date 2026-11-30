@@ -1,8 +1,10 @@
-import React from "react";
-import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useProposalDocument } from "../useProposalDocument";
+import { renderHook, waitFor } from "@testing-library/react";
+import React from "react";
+
 import { SGP_REPO, SIMD_REPO } from "@/lib/github";
+
+import { useProposalDocument } from "../useProposalDocument";
 
 const HEAD_SHA = "27bca51e5c0fc34ddbea6904faf86f5098225316";
 const STORAGE_KEY = "proposal_docs_cache_v2";
@@ -132,9 +134,7 @@ describe("useProposalDocument", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(mockFetch.mock.calls[0][0]).toBe(
-      `https://api.github.com/repos/${SGP_REPO}/pulls/3/files?per_page=100`,
-    );
+    expect(mockFetch.mock.calls[0][0]).toBe(`https://api.github.com/repos/${SGP_REPO}/pulls/3/files?per_page=100`);
     expect(mockFetch.mock.calls[1][0]).toBe(
       `https://raw.githubusercontent.com/${SGP_REPO}/${HEAD_SHA}/proposals/sgp-0001-solana-constitution.md`,
     );
@@ -175,10 +175,7 @@ describe("useProposalDocument", () => {
     [
       "a pull request URL",
       PR_URL,
-      [
-        () => jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]),
-        () => textResponse(SGP_DOC),
-      ],
+      [() => jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]), () => textResponse(SGP_DOC)],
     ],
   ])("round-trips the cache for %s", async (_label, url, responses) => {
     for (const response of responses as Array<() => unknown>) {
@@ -202,10 +199,9 @@ describe("useProposalDocument", () => {
   });
 
   it("returns null without erroring for an unparseable URL", async () => {
-    const { result } = renderHook(
-      () => useProposalDocument("https://github.com/org/repo/tree/main/proposals"),
-      { wrapper: createWrapper() },
-    );
+    const { result } = renderHook(() => useProposalDocument("https://github.com/org/repo/tree/main/proposals"), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -249,9 +245,7 @@ describe("useProposalDocument", () => {
   it("caches a negative result so a dud link stops costing an API call per load", async () => {
     // A PR that changes no proposal document — the shape that previously re-hit the API on
     // every single page load because only successes were cached.
-    mockFetch.mockResolvedValueOnce(
-      jsonResponse([prFile("README.md", "modified")]),
-    );
+    mockFetch.mockResolvedValueOnce(jsonResponse([prFile("README.md", "modified")]));
 
     const first = renderHook(() => useProposalDocument(PR_URL), {
       wrapper: createWrapper(),
@@ -284,9 +278,7 @@ describe("useProposalDocument", () => {
       }),
     );
     mockFetch
-      .mockResolvedValueOnce(
-        jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]),
-      )
+      .mockResolvedValueOnce(jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]))
       .mockResolvedValueOnce(textResponse(SGP_DOC));
 
     const { result } = renderHook(() => useProposalDocument(PR_URL), {
@@ -314,9 +306,7 @@ describe("useProposalDocument", () => {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() =>
-      expect(result.current.data?.summary).toBe("Multi delegation, summarized."),
-    );
+    await waitFor(() => expect(result.current.data?.summary).toBe("Multi delegation, summarized."));
   });
 
   it("ignores a cache entry that has outlived its TTL", async () => {
@@ -342,9 +332,7 @@ describe("useProposalDocument", () => {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() =>
-      expect(result.current.data?.summary).toBe("Multi delegation, summarized."),
-    );
+    await waitFor(() => expect(result.current.data?.summary).toBe("Multi delegation, summarized."));
     expect(fetch).toHaveBeenCalled();
   });
 });

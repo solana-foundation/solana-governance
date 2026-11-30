@@ -19,8 +19,7 @@ function formatHundredths(value: bigint, unit: bigint, group: boolean): string {
   return `${group ? whole.toLocaleString("en-US") : whole}.${fraction}`;
 }
 
-const formatGroupedSOL = (lamports: bigint) =>
-  formatHundredths(lamports, LAMPORTS_PER_SOL_BIGINT, true);
+const formatGroupedSOL = (lamports: bigint) => formatHundredths(lamports, LAMPORTS_PER_SOL_BIGINT, true);
 
 /**
  * Formats lamports as SOL with two decimals. Amounts of 10M SOL or more use
@@ -52,22 +51,16 @@ export function formatCommission(commission: number | undefined): string {
   return `${commission}%`;
 }
 
-export function formatOptionalSlot(
-  slot: bigint | null | undefined,
-): string {
+export function formatOptionalSlot(slot: bigint | null | undefined): string {
   return slot === null || slot === undefined ? "-" : slot.toString();
 }
 
-export function formatOptionalCount(
-  count: number | bigint | null | undefined,
-): string | number {
+export function formatOptionalCount(count: number | bigint | null | undefined): string | number {
   if (typeof count === "bigint") return count.toString();
   return isValidNumber(count) ? count : "-";
 }
 
-export function formatLamportsDisplay(
-  lamports: bigint | null | undefined,
-): LamportsDisplay {
+export function formatLamportsDisplay(lamports: bigint | null | undefined): LamportsDisplay {
   if (lamports === null || lamports === undefined) {
     return {
       value: "-",

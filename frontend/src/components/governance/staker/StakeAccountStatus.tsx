@@ -6,10 +6,7 @@ interface StakeAccountStatusProps {
   className?: string;
 }
 
-const stateStyles: Record<
-  StakeAccountState,
-  { bg: string; text: string; label: string }
-> = {
+const stateStyles: Record<StakeAccountState, { bg: string; text: string; label: string }> = {
   delegated: {
     bg: "bg-green-500/20",
     text: "text-green-400",
@@ -37,10 +34,7 @@ const stateStyles: Record<
   },
 };
 
-export function StakeAccountStatus({
-  state,
-  className,
-}: StakeAccountStatusProps) {
+export function StakeAccountStatus({ state, className }: StakeAccountStatusProps) {
   const style = stateStyles[state];
 
   return (
@@ -49,7 +43,7 @@ export function StakeAccountStatus({
         "inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-medium",
         style.bg,
         style.text,
-        className
+        className,
       )}
     >
       {style.label}

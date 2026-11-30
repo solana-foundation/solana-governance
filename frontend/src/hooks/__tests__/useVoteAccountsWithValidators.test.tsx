@@ -1,7 +1,7 @@
-import * as React from "react";
-import { renderHook, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getAddressDecoder, type Address } from "@solana/kit";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import * as React from "react";
 
 const mockUseGetValidators = jest.fn();
 const mockUseVoteAccounts = jest.fn();
@@ -15,8 +15,7 @@ jest.mock("../useVoteAccounts", () => ({
 
 import { useVoteAccountsWithValidators } from "../useVoteAccountsWithValidators";
 
-const key = (byte: number): Address =>
-  getAddressDecoder().decode(new Uint8Array(32).fill(byte));
+const key = (byte: number): Address => getAddressDecoder().decode(new Uint8Array(32).fill(byte));
 
 /** A validator signs governance votes with its identity, not its vote account. */
 const IDENTITY = key(1);
@@ -101,16 +100,11 @@ describe("useVoteAccountsWithValidators", () => {
   it("also matches on the vote account address", async () => {
     // Sibling hooks index both keys; a record carrying the vote account instead
     // of the identity has to resolve the same validator.
-    const { result } = renderWith(
-      [validator],
-      [{ ...voteRecord, identity: VOTE_ACCOUNT }],
-    );
+    const { result } = renderWith([validator], [{ ...voteRecord, identity: VOTE_ACCOUNT }]);
 
     await waitFor(() => expect(result.current.data).toBeDefined());
 
-    expect(
-      result.current.data!.voteMap[VOTE_PDA].validator?.name,
-    ).toBe("Real Validator");
+    expect(result.current.data!.voteMap[VOTE_PDA].validator?.name).toBe("Real Validator");
   });
 
   it("leaves metadata unset when no validator matches", async () => {

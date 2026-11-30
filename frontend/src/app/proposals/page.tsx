@@ -1,5 +1,6 @@
 "use client";
 import { Suspense } from "react";
+
 import ProposalsHeader from "@/components/proposals/ProposalsHeader";
 import ProposalsView from "@/components/proposals/ProposalsView";
 

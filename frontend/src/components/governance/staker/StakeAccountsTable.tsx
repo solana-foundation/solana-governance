@@ -11,32 +11,20 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { columns } from "@/components/governance/staker/StakerColumns";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { TableFilters } from "@/components/governance/shared/TableFilters";
-import {
-  TablePaginationMobile,
-  TablePaginationDesktop,
-} from "@/components/governance/shared/TablePagination";
-import {
-  MobileRowDrawer,
-  DetailRow,
-} from "@/components/governance/shared/MobileRowDrawer";
+import { AnimatePresence, motion } from "framer-motion";
+import { Fragment, useCallback, useMemo, useState } from "react";
+
 import { CopyableAddress } from "@/components/governance/shared/CopyableAddress";
-import { formatLamportsDisplay } from "@/lib/governance/formatters";
+import { MobileRowDrawer, DetailRow } from "@/components/governance/shared/MobileRowDrawer";
+import { TableFilters } from "@/components/governance/shared/TableFilters";
+import { TablePaginationMobile, TablePaginationDesktop } from "@/components/governance/shared/TablePagination";
 import { StakeAccountStatus } from "@/components/governance/staker/StakeAccountStatus";
 import { StakeAccountVoteProposals } from "@/components/governance/staker/StakeAccountVoteProposals";
-import { StakeAccountData } from "@/types/stakeAccounts";
+import { columns } from "@/components/governance/staker/StakerColumns";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useWalletStakeAccounts } from "@/hooks";
-import { Fragment, useCallback, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { formatLamportsDisplay } from "@/lib/governance/formatters";
+import { StakeAccountData } from "@/types/stakeAccounts";
 
 const stakeAmountOptions = [
   { value: "All", label: "Stake Amount" },
@@ -64,20 +52,15 @@ interface Props {
 
 type ExpandedState = Record<string, boolean>;
 
-const getIsExpanded = (state: ExpandedState, rowId: string) =>
-  Boolean((state as Record<string, boolean>)[rowId]);
+const getIsExpanded = (state: ExpandedState, rowId: string) => Boolean((state as Record<string, boolean>)[rowId]);
 
-export function StakeAccountsTable({
-  userPubKey,
-  isLoading: isParentLoading,
-}: Props) {
+export function StakeAccountsTable({ userPubKey, isLoading: isParentLoading }: Props) {
   // State Management
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [searchValue, setSearchValue] = useState("");
   const [stakeSizeFilter, setStakeSizeFilter] = useState("All");
-  const [stakeStatusFilter, setStakeStatusFilter] =
-    useState<StakeStatusType>("All");
+  const [stakeStatusFilter, setStakeStatusFilter] = useState<StakeStatusType>("All");
 
   // Mobile drawer state
   const [selectedRow, setSelectedRow] = useState<StakeAccountData | null>(null);
@@ -86,10 +69,7 @@ export function StakeAccountsTable({
   // Expanded rows state
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const enabled = !isParentLoading;
-  const { data: stakeAccountsData, isLoading } = useWalletStakeAccounts(
-    userPubKey,
-    enabled
-  );
+  const { data: stakeAccountsData, isLoading } = useWalletStakeAccounts(userPubKey, enabled);
 
   const data = useMemo(() => stakeAccountsData || [], [stakeAccountsData]);
 
@@ -99,59 +79,46 @@ export function StakeAccountsTable({
 
     if (searchValue) {
       filtered = filtered.filter(
-        (row) =>
+        row =>
           row.stakeAccount.toLowerCase().includes(searchValue.toLowerCase()) ||
-          row.voteAccount?.toLowerCase().includes(searchValue.toLowerCase())
+          row.voteAccount?.toLowerCase().includes(searchValue.toLowerCase()),
       );
     }
 
     if (stakeSizeFilter !== "All") {
       const threshold = parseFloat(stakeSizeFilter) * 1e9;
-      filtered = filtered.filter((row) => row.activeStake >= threshold);
+      filtered = filtered.filter(row => row.activeStake >= threshold);
     }
 
     if (stakeStatusFilter !== "All") {
-      filtered = filtered.filter(
-        (row) => (row.state ?? "active") === stakeStatusFilter
-      );
+      filtered = filtered.filter(row => (row.state ?? "active") === stakeStatusFilter);
     }
 
     return filtered;
   }, [data, searchValue, stakeSizeFilter, stakeStatusFilter]);
 
-  const handleExpandedChange = useCallback<OnChangeFn<ExpandedState | true>>(
-    (updater) => {
-      setExpanded((previous) => {
-        const nextState =
-          typeof updater === "function" ? updater(previous) : updater ?? {};
+  const handleExpandedChange = useCallback<OnChangeFn<ExpandedState | true>>(updater => {
+    setExpanded(previous => {
+      const nextState = typeof updater === "function" ? updater(previous) : (updater ?? {});
 
-        const openEntries = Object.entries(nextState).filter(([, isOpen]) =>
-          Boolean(isOpen)
-        );
+      const openEntries = Object.entries(nextState).filter(([, isOpen]) => Boolean(isOpen));
 
-        if (openEntries.length === 0) return {};
+      if (openEntries.length === 0) return {};
 
-        const newlyOpened = openEntries.find(
-          ([rowId]) => !getIsExpanded(previous, rowId)
-        );
-        const [rowId] = newlyOpened ?? openEntries[0];
+      const newlyOpened = openEntries.find(([rowId]) => !getIsExpanded(previous, rowId));
+      const [rowId] = newlyOpened ?? openEntries[0];
 
-        return { [rowId]: true } satisfies ExpandedState;
-      });
-    },
-    []
-  );
+      return { [rowId]: true } satisfies ExpandedState;
+    });
+  }, []);
 
-  const handleRowToggle = useCallback(
-    (rowData: StakeAccountData, rowId: string) => {
-      setExpanded((previous) => {
-        const newValue = previous[rowId] ? !previous[rowId] : true;
-        return { ...previous, [rowId]: newValue };
-      });
-      setSelectedRow(rowData);
-    },
-    []
-  );
+  const handleRowToggle = useCallback((rowData: StakeAccountData, rowId: string) => {
+    setExpanded(previous => {
+      const newValue = previous[rowId] ? !previous[rowId] : true;
+      return { ...previous, [rowId]: newValue };
+    });
+    setSelectedRow(rowData);
+  }, []);
 
   // Table Setup
   const table = useReactTable({
@@ -165,7 +132,7 @@ export function StakeAccountsTable({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     onExpandedChange: handleExpandedChange,
-    getRowId: (row) => row.id,
+    getRowId: row => row.id,
     initialState: {
       pagination: { pageSize: 10 },
     },
@@ -200,7 +167,7 @@ export function StakeAccountsTable({
           {
             label: "Status",
             value: stakeStatusFilter,
-            onChange: (value) => setStakeStatusFilter(value as StakeStatusType),
+            onChange: value => setStakeStatusFilter(value as StakeStatusType),
             options: stakeStatusOptions,
             placeholder: "Status",
             className: "w-[120px] text-white/60",
@@ -215,19 +182,14 @@ export function StakeAccountsTable({
         <div className="sm:overflow-x-auto">
           <Table className="w-full table-auto sm:table-fixed">
             <TableHeader>
-              {table.getHeaderGroups().map((headerGroup) => (
+              {table.getHeaderGroups().map(headerGroup => (
                 <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                  {headerGroup.headers.map((header) => (
+                  {headerGroup.headers.map(header => (
                     <TableHead
                       key={header.id}
                       className="text-xs font-semibold uppercase tracking-wide text-white/50 text-center"
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -239,15 +201,9 @@ export function StakeAccountsTable({
                   return (
                     <>
                       {[...Array(4)].map((_, i) => (
-                        <TableRow
-                          key={`skeleton-${i}`}
-                          className="animate-pulse hover:bg-transparent"
-                        >
-                          {table.getAllColumns().map((col) => (
-                            <TableCell
-                              key={col.id}
-                              className="py-5 px-6 text-center"
-                            >
+                        <TableRow key={`skeleton-${i}`} className="animate-pulse hover:bg-transparent">
+                          {table.getAllColumns().map(col => (
+                            <TableCell key={col.id} className="py-5 px-6 text-center">
                               <div className="mx-auto h-4 w-3/4 rounded bg-white/10" />
                             </TableCell>
                           ))}
@@ -260,17 +216,14 @@ export function StakeAccountsTable({
                 if (table.getRowModel().rows.length === 0) {
                   return (
                     <TableRow className="hover:bg-transparent">
-                      <TableCell
-                        colSpan={table.getAllColumns().length}
-                        className="h-24 text-center text-white/60"
-                      >
+                      <TableCell colSpan={table.getAllColumns().length} className="h-24 text-center text-white/60">
                         No stake accounts found
                       </TableCell>
                     </TableRow>
                   );
                 }
 
-                return table.getRowModel().rows.map((row) => {
+                return table.getRowModel().rows.map(row => {
                   return (
                     <Fragment key={row.id}>
                       {/* Main Row */}
@@ -278,7 +231,7 @@ export function StakeAccountsTable({
                         data-state={row.getIsExpanded() ? "open" : undefined}
                         className="cursor-pointer select-none transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                         onClick={() => handleRowToggle(row.original, row.id)}
-                        onKeyDown={(event) => {
+                        onKeyDown={event => {
                           if (event.key === "Enter" || event.key === " ") {
                             event.preventDefault();
                             handleRowToggle(row.original, row.id);
@@ -286,12 +239,9 @@ export function StakeAccountsTable({
                         }}
                         tabIndex={0}
                       >
-                        {row.getVisibleCells().map((cell) => {
+                        {row.getVisibleCells().map(cell => {
                           const columnId = cell.column.id;
-                          const isMobileHidden = [
-                            "active_stake",
-                            "vote_account",
-                          ].includes(columnId);
+                          const isMobileHidden = ["active_stake", "vote_account"].includes(columnId);
 
                           return (
                             <TableCell
@@ -300,10 +250,7 @@ export function StakeAccountsTable({
                                 ${isMobileHidden ? "hidden sm:table-cell" : ""}
                               `}
                             >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                              )}
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
                             </TableCell>
                           );
                         })}
@@ -312,14 +259,8 @@ export function StakeAccountsTable({
                       <AnimatePresence initial={false} mode="wait">
                         {/* Expanded Content Row */}
                         {row.getIsExpanded() && (
-                          <TableRow
-                            key={`expanded-${row.id}`}
-                            className="hover:bg-transparent"
-                          >
-                            <TableCell
-                              colSpan={row.getVisibleCells().length}
-                              className="p-0 bg-black/5"
-                            >
+                          <TableRow key={`expanded-${row.id}`} className="hover:bg-transparent">
+                            <TableCell colSpan={row.getVisibleCells().length} className="p-0 bg-black/5">
                               <motion.div
                                 initial={{ height: 0, opacity: 0 }}
                                 animate={{
@@ -346,9 +287,7 @@ export function StakeAccountsTable({
                                 }}
                                 style={{ overflow: "hidden" }}
                               >
-                                <StakeAccountVoteProposals
-                                  stakeAccount={row.original}
-                                />
+                                <StakeAccountVoteProposals stakeAccount={row.original} />
                               </motion.div>
                             </TableCell>
                           </TableRow>
@@ -364,12 +303,7 @@ export function StakeAccountsTable({
       </div>
 
       {/* Pagination */}
-      <TablePaginationMobile
-        table={table}
-        totalLabel="Total"
-        totalCount={filteredData.length}
-        disabled={isLoading}
-      />
+      <TablePaginationMobile table={table} totalLabel="Total" totalCount={filteredData.length} disabled={isLoading} />
       <TablePaginationDesktop
         table={table}
         totalLabel="Total Accounts"
@@ -378,21 +312,13 @@ export function StakeAccountsTable({
       />
 
       {/* Mobile Row Details Drawer */}
-      <MobileRowDrawer
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        title="Stake Account Details"
-      >
+      <MobileRowDrawer open={drawerOpen} onOpenChange={setDrawerOpen} title="Stake Account Details">
         {selectedRow && (
           <>
             <DetailRow
               label="Stake Account"
               value={
-                <CopyableAddress
-                  address={selectedRow.stakeAccount}
-                  shortenedLength={8}
-                  copyLabel="Copy full address"
-                />
+                <CopyableAddress address={selectedRow.stakeAccount} shortenedLength={8} copyLabel="Copy full address" />
               }
               fullWidth
             />
@@ -407,18 +333,8 @@ export function StakeAccountsTable({
               }
               fullWidth
             />
-            <DetailRow
-              label="Amount"
-              value={formatLamportsDisplay(selectedRow.activeStake).value}
-            />
-            <DetailRow
-              label="State"
-              value={
-                <StakeAccountStatus
-                  state={selectedRow.state || "initialized"}
-                />
-              }
-            />
+            <DetailRow label="Amount" value={formatLamportsDisplay(selectedRow.activeStake).value} />
+            <DetailRow label="State" value={<StakeAccountStatus state={selectedRow.state || "initialized"} />} />
           </>
         )}
       </MobileRowDrawer>

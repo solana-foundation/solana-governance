@@ -1,26 +1,15 @@
 "use client";
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import type { ProposalStatus } from "@/types";
 import { Circle, Loader, X } from "lucide-react";
-import { FAILED_PHASE_DETAIL } from "../proposals/detail/phase-timeline/constants";
-import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
-import {
-  supportPhaseRequirementCopy,
-  supportThresholdPercentFromConfig,
-} from "@/lib/proposals";
 
-const STAGE_ORDER: ProposalStatus[] = [
-  "supporting",
-  "discussion",
-  "voting",
-  "finalized",
-];
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
+import { supportPhaseRequirementCopy, supportThresholdPercentFromConfig } from "@/lib/proposals";
+import type { ProposalStatus } from "@/types";
+
+import { FAILED_PHASE_DETAIL } from "../proposals/detail/phase-timeline/constants";
+
+const STAGE_ORDER: ProposalStatus[] = ["supporting", "discussion", "voting", "finalized"];
 
 const STAGE_LABEL: Record<ProposalStatus, string> = {
   supporting: "Supporting",
@@ -51,18 +40,14 @@ type LifecycleIndicatorProps = {
   status: ProposalStatus;
 };
 
-export default function LifecycleIndicator({
-  status,
-}: LifecycleIndicatorProps) {
+export default function LifecycleIndicator({ status }: LifecycleIndicatorProps) {
   const isFailed = status === "failed";
   const isComplete = status === "finalized" || isFailed;
 
   const activeIndex = isFailed ? 0 : Math.max(STAGE_ORDER.indexOf(status), 0);
 
   const governanceConfigQuery = useGovernanceConfigContext();
-  const thresholdPercent = supportThresholdPercentFromConfig(
-    governanceConfigQuery.data,
-  );
+  const thresholdPercent = supportThresholdPercentFromConfig(governanceConfigQuery.data);
 
   const label = isFailed ? FAILED_LABEL : STAGE_LABEL[status];
   const description = isFailed
@@ -76,9 +61,7 @@ export default function LifecycleIndicator({
       {STAGE_ORDER.map((value, index) => (
         <span
           key={value}
-          className={`h-2 w-2 rounded-full transition ${
-            index <= activeIndex ? "bg-foreground/80" : "bg-white/10"
-          }`}
+          className={`h-2 w-2 rounded-full transition ${index <= activeIndex ? "bg-foreground/80" : "bg-white/10"}`}
         />
       ))}
     </div>
@@ -106,13 +89,9 @@ export default function LifecycleIndicator({
                   ) : (
                     <Loader className="size-4 animate-spin text-white" />
                   )}
-                  <p className="mb-1 text-sm font-semibold text-white">
-                    {label}
-                  </p>
+                  <p className="mb-1 text-sm font-semibold text-white">{label}</p>
                 </div>
-                <p className="text-xs leading-[1.5] text-white whitespace-pre-wrap ">
-                  {description}
-                </p>
+                <p className="text-xs leading-[1.5] text-white whitespace-pre-wrap ">{description}</p>
               </div>
             </TooltipContent>
           </Tooltip>

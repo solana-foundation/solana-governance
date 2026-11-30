@@ -1,4 +1,5 @@
 import { ProposalStatus } from "@/types";
+
 import { PHASE_DETAILS, FAILED_PHASE_DETAIL } from "./constants";
 import type { PhaseKey } from "./types";
 
@@ -29,13 +30,7 @@ export function PhaseDetail({
       {isLoading ? (
         <div className="h-4 w-20 bg-white/10 animate-pulse rounded" />
       ) : (
-        <p
-          className={
-            isFailed
-              ? "text-sm font-semibold text-destructive"
-              : "text-sm font-semibold text-primary/90"
-          }
-        >
+        <p className={isFailed ? "text-sm font-semibold text-destructive" : "text-sm font-semibold text-primary/90"}>
           {detail.title}
         </p>
       )}
@@ -51,9 +46,14 @@ export function PhaseDetail({
 
       {!isLoading && !isFailed && (
         <div className="mt-2 flex items-center gap-14 text-xs text-white/60">
-          <p>Next phase in: <span className="text-white font-bold">{remainingTime}</span></p>
           <p>
-            Epoch: <span className="text-white font-bold">{currentEpoch ?? "-"} / {activePhaseEndEpoch ?? "-"}</span>
+            Next phase in: <span className="text-white font-bold">{remainingTime}</span>
+          </p>
+          <p>
+            Epoch:{" "}
+            <span className="text-white font-bold">
+              {currentEpoch ?? "-"} / {activePhaseEndEpoch ?? "-"}
+            </span>
           </p>
         </div>
       )}

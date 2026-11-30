@@ -1,4 +1,4 @@
-import { Callout, Tabs } from 'nextra/components'
+import { Callout, Tabs } from "nextra/components";
 
 # ncn-snapshot Program
 
@@ -16,15 +16,15 @@ The `ncn-snapshot` Solana program is the on-chain component of NCN. It manages t
 
 The global singleton configuration. Initialized once by the governance authority.
 
-| Field | Type | Description |
-|---|---|---|
-| `authority` | `Pubkey` | Admin who can update this config and manage whitelist |
-| `proposed_authority` | `Option<Pubkey>` | Pending new authority (two-step transfer) |
-| `whitelisted_operators` | `Vec<Pubkey>` (max 64) | Operators eligible to cast votes |
-| `min_consensus_threshold_bps` | `u16` | Min fraction of operators required for consensus (basis points, 1–10,000) |
-| `tie_breaker_admin` | `Pubkey` | Can resolve deadlocks after vote expiry |
-| `reserved` | `[u8; 8]` | Reserved legacy storage; not configurable |
-| `svmgov_program_pubkey` | `Pubkey` | svmgov program whose Proposal PDAs are authorized to open ballot boxes |
+| Field                         | Type                   | Description                                                               |
+| ----------------------------- | ---------------------- | ------------------------------------------------------------------------- |
+| `authority`                   | `Pubkey`               | Admin who can update this config and manage whitelist                     |
+| `proposed_authority`          | `Option<Pubkey>`       | Pending new authority (two-step transfer)                                 |
+| `whitelisted_operators`       | `Vec<Pubkey>` (max 64) | Operators eligible to cast votes                                          |
+| `min_consensus_threshold_bps` | `u16`                  | Min fraction of operators required for consensus (basis points, 1–10,000) |
+| `tie_breaker_admin`           | `Pubkey`               | Can resolve deadlocks after vote expiry                                   |
+| `reserved`                    | `[u8; 8]`              | Reserved legacy storage; not configurable                                 |
+| `svmgov_program_pubkey`       | `Pubkey`               | svmgov program whose Proposal PDAs are authorized to open ballot boxes    |
 
 **Constant:** `MAX_OPERATOR_WHITELIST = 64`
 
@@ -36,20 +36,20 @@ The global singleton configuration. Initialized once by the governance authority
 
 One per governance proposal cycle. Tracks all operator votes for a given `snapshot_slot`.
 
-| Field | Type | Description |
-|---|---|---|
-| `bump` | `u8` | PDA bump |
-| `epoch` | `u64` | Epoch at creation |
-| `slot_created` | `u64` | Slot at creation |
-| `slot_consensus_reached` | `u64` | Slot when consensus was first reached (0 = not yet) |
-| `min_consensus_threshold_bps` | `u16` | Threshold snapshot at creation time |
-| `winning_ballot` | `Ballot` | The ballot that reached consensus |
-| `operator_votes` | `Vec<OperatorVote>` (max 64) | One entry per operator vote cast |
-| `ballot_tallies` | `Vec<BallotTally>` (max 64) | Running count per unique ballot |
-| `vote_expiry_slot` | `u64` | Slot when NCN voting closes |
-| `snapshot_slot` | `u64` | The target slot for this snapshot cycle |
-| `voter_list` | `Vec<Pubkey>` (max 64) | Snapshot of whitelist at creation |
-| `tie_breaker_consensus` | `bool` | `true` if resolved by tie-breaker admin |
+| Field                         | Type                         | Description                                         |
+| ----------------------------- | ---------------------------- | --------------------------------------------------- |
+| `bump`                        | `u8`                         | PDA bump                                            |
+| `epoch`                       | `u64`                        | Epoch at creation                                   |
+| `slot_created`                | `u64`                        | Slot at creation                                    |
+| `slot_consensus_reached`      | `u64`                        | Slot when consensus was first reached (0 = not yet) |
+| `min_consensus_threshold_bps` | `u16`                        | Threshold snapshot at creation time                 |
+| `winning_ballot`              | `Ballot`                     | The ballot that reached consensus                   |
+| `operator_votes`              | `Vec<OperatorVote>` (max 64) | One entry per operator vote cast                    |
+| `ballot_tallies`              | `Vec<BallotTally>` (max 64)  | Running count per unique ballot                     |
+| `vote_expiry_slot`            | `u64`                        | Slot when NCN voting closes                         |
+| `snapshot_slot`               | `u64`                        | The target slot for this snapshot cycle             |
+| `voter_list`                  | `Vec<Pubkey>` (max 64)       | Snapshot of whitelist at creation                   |
+| `tie_breaker_consensus`       | `bool`                       | `true` if resolved by tie-breaker admin             |
 
 **Inner types:**
 
@@ -80,11 +80,11 @@ pub struct BallotTally {
 
 The final, immutable output. Created by `finalize_ballot` after consensus is reached.
 
-| Field | Type | Description |
-|---|---|---|
-| `snapshot_slot` | `u64` | The slot this result is for |
-| `ballot` | `Ballot` | The winning ballot (root + hash) |
-| `tie_breaker_consensus` | `bool` | Whether resolved by tie-breaker |
+| Field                   | Type     | Description                      |
+| ----------------------- | -------- | -------------------------------- |
+| `snapshot_slot`         | `u64`    | The slot this result is for      |
+| `ballot`                | `Ballot` | The winning ballot (root + hash) |
+| `tie_breaker_consensus` | `bool`   | Whether resolved by tie-breaker  |
 
 ---
 
@@ -94,13 +94,13 @@ The final, immutable output. Created by `finalize_ballot` after consensus is rea
 
 Temporary storage for a validator's proof data. Variable-size account.
 
-| Field | Type | Description |
-|---|---|---|
-| `payer` | `Pubkey` | Creator who can close at any time |
-| `consensus_result` | `Pubkey` | The `ConsensusResult` this proof belongs to |
-| `meta_merkle_leaf` | `MetaMerkleLeaf` | Leaf data (voting_wallet, vote_account, stake_root, active_stake) |
-| `meta_merkle_proof` | `Vec<[u8; 32]>` | Sibling hashes from leaf to root |
-| `close_timestamp` | `i64` | After this time, anyone can close the account |
+| Field               | Type             | Description                                                       |
+| ------------------- | ---------------- | ----------------------------------------------------------------- |
+| `payer`             | `Pubkey`         | Creator who can close at any time                                 |
+| `consensus_result`  | `Pubkey`         | The `ConsensusResult` this proof belongs to                       |
+| `meta_merkle_leaf`  | `MetaMerkleLeaf` | Leaf data (voting_wallet, vote_account, stake_root, active_stake) |
+| `meta_merkle_proof` | `Vec<[u8; 32]>`  | Sibling hashes from leaf to root                                  |
+| `close_timestamp`   | `i64`            | After this time, anyone can close the account                     |
 
 ---
 
@@ -116,8 +116,8 @@ Initializes the `ProgramConfig` singleton. Called once at program deployment.
 Accounts: program_config (init, PDA)
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
+| Parameter               | Type     | Description                                    |
+| ----------------------- | -------- | ---------------------------------------------- |
 | `svmgov_program_pubkey` | `Pubkey` | svmgov program authorized to open ballot boxes |
 
 ---
@@ -128,12 +128,12 @@ Updates any subset of config fields. All parameters are optional.
 
 **Signer:** `authority`
 
-| Parameter | Type | Validation |
-|---|---|---|
-| `proposed_authority` | `Option<Pubkey>` | — |
-| `min_consensus_threshold_bps` | `Option<u16>` | Must be `> 0` and `≤ 10,000` |
-| `tie_breaker_admin` | `Option<Pubkey>` | — |
-| `svmgov_program_pubkey` | `Option<Pubkey>` | Retargets which svmgov program can open ballot boxes |
+| Parameter                     | Type             | Validation                                           |
+| ----------------------------- | ---------------- | ---------------------------------------------------- |
+| `proposed_authority`          | `Option<Pubkey>` | —                                                    |
+| `min_consensus_threshold_bps` | `Option<u16>`    | Must be `> 0` and `≤ 10,000`                         |
+| `tie_breaker_admin`           | `Option<Pubkey>` | —                                                    |
+| `svmgov_program_pubkey`       | `Option<Pubkey>` | Retargets which svmgov program can open ballot boxes |
 
 ---
 
@@ -153,13 +153,14 @@ Add or remove operators atomically.
 
 **Signer:** `authority`
 
-| Parameter | Validation |
-|---|---|
-| `operators_to_add: Option<Vec<Pubkey>>` | Deduplicates; enforces max 64 total |
-| `operators_to_remove: Option<Vec<Pubkey>>` | |
+| Parameter                                  | Validation                          |
+| ------------------------------------------ | ----------------------------------- |
+| `operators_to_add: Option<Vec<Pubkey>>`    | Deduplicates; enforces max 64 total |
+| `operators_to_remove: Option<Vec<Pubkey>>` |                                     |
 
 <Callout type="warning">
-  Add and remove lists must not overlap. If the same pubkey appears in both, the instruction fails with `OverlappingWhitelistEntries`.
+  Add and remove lists must not overlap. If the same pubkey appears in both, the instruction fails with
+  `OverlappingWhitelistEntries`.
 </Callout>
 
 ---
@@ -170,17 +171,19 @@ Creates a new `BallotBox` for a given `snapshot_slot`. Called by the `svmgov` pr
 
 **Signers:** `payer`, `proposal` (governance proposal PDA, acts as CPI signer)
 
-| Parameter | Validation |
-|---|---|
-| `snapshot_slot: u64` | Must be `> current_slot` |
-| `proposal_seed: u64` | Seed used to verify the CPI signer is a valid governance proposal PDA |
-| `spl_vote_account: Pubkey` | Proposer's vote account |
-| `vote_expiry_slot: u64` | Must be at least 18,000 slots after `snapshot_slot` |
+| Parameter                  | Validation                                                            |
+| -------------------------- | --------------------------------------------------------------------- |
+| `snapshot_slot: u64`       | Must be `> current_slot`                                              |
+| `proposal_seed: u64`       | Seed used to verify the CPI signer is a valid governance proposal PDA |
+| `spl_vote_account: Pubkey` | Proposer's vote account                                               |
+| `vote_expiry_slot: u64`    | Must be at least 18,000 slots after `snapshot_slot`                   |
 
 Snapshots `whitelisted_operators` into `voter_list` at creation time.
 
 <Callout>
-  The `proposal` account must be a PDA from the `svmgov` program stored in `ProgramConfig.svmgov_program_pubkey` (`govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU` in the current release manifest). Compile with `skip-pda-check` feature to disable this check for testing.
+  The `proposal` account must be a PDA from the `svmgov` program stored in `ProgramConfig.svmgov_program_pubkey`
+  (`govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU` in the current release manifest). Compile with `skip-pda-check` feature
+  to disable this check for testing.
 </Callout>
 
 ---
@@ -191,8 +194,8 @@ Operator casts a vote on a `BallotBox`.
 
 **Signer:** `operator` (must be in `voter_list`)
 
-| Parameter | Validation |
-|---|---|
+| Parameter        | Validation                               |
+| ---------------- | ---------------------------------------- |
 | `ballot: Ballot` | `meta_merkle_root` must not be all zeros |
 
 **Checks:** operator in voter list, voting not expired, operator hasn't already voted, `ballot_tallies` not full. Automatically sets `winning_ballot` when the threshold is crossed for the first time.
@@ -215,8 +218,8 @@ Allows the `tie_breaker_admin` to force a winner after voting expires without co
 
 **Signer:** `tie_breaker_admin` (from `ProgramConfig`)
 
-| Parameter | Validation |
-|---|---|
+| Parameter        | Validation                                    |
+| ---------------- | --------------------------------------------- |
 | `ballot: Ballot` | Any ballot value (can be any valid root+hash) |
 
 **Allowed only when:** voting has expired AND consensus has not been reached. Sets `tie_breaker_consensus = true`.
@@ -247,11 +250,11 @@ Stores a validator's proof data in a temporary PDA. Immediately verifies the pro
 
 **Signer:** `payer` (pays rent, can close at any time)
 
-| Parameter | Description |
-|---|---|
-| `meta_merkle_leaf: MetaMerkleLeaf` | Leaf data |
-| `meta_merkle_proof: Vec<[u8;32]>` | Proof path |
-| `close_timestamp: i64` | When others can close this PDA |
+| Parameter                          | Description                    |
+| ---------------------------------- | ------------------------------ |
+| `meta_merkle_leaf: MetaMerkleLeaf` | Leaf data                      |
+| `meta_merkle_proof: Vec<[u8;32]>`  | Proof path                     |
+| `close_timestamp: i64`             | When others can close this PDA |
 
 ---
 
@@ -259,10 +262,10 @@ Stores a validator's proof data in a temporary PDA. Immediately verifies the pro
 
 Permissionless CPI-able instruction. Verifies that a vote account (and optionally a stake account) is in the `ConsensusResult`.
 
-| Parameter | Description |
-|---|---|
-| `stake_merkle_proof: Option<Vec<[u8;32]>>` | Stake level proof (required with stake leaf) |
-| `stake_merkle_leaf: Option<StakeMerkleLeaf>` | Stake account leaf data |
+| Parameter                                    | Description                                  |
+| -------------------------------------------- | -------------------------------------------- |
+| `stake_merkle_proof: Option<Vec<[u8;32]>>`   | Stake level proof (required with stake leaf) |
+| `stake_merkle_leaf: Option<StakeMerkleLeaf>` | Stake account leaf data                      |
 
 If stake arguments are provided, also verifies the stake leaf is in `meta_merkle_leaf.stake_merkle_root`. Both must be provided together or neither.
 
@@ -279,21 +282,21 @@ Closes a `MetaMerkleProof` PDA to reclaim rent.
 
 ## Error Codes
 
-| Error | Description |
-|---|---|
-| `OperatorNotWhitelisted` | Signer is not in the voter list |
-| `OperatorHasVoted` | Operator already cast a vote |
-| `OperatorHasNotVoted` | Tried to remove a vote that doesn't exist |
-| `VotingExpired` | Voting window has closed |
-| `VotingNotExpired` | Tie-breaker called before expiry |
-| `ConsensusReached` | Action not allowed after consensus (e.g., remove vote) |
-| `ConsensusNotReached` | Tried to finalize before consensus |
-| `InvalidBallot` | Ballot has all-zero root |
-| `InvalidMerkleInputs` | Stake proof args must both be provided or both absent |
-| `InvalidMerkleProof` | Proof verification failed |
-| `VecFull` | Ballot tallies at max capacity |
-| `OverlappingWhitelistEntries` | Same pubkey in both add and remove lists |
-| `InvalidBallotIndex` | Internal ballot index inconsistency |
-| `InvalidSnapshotSlot` | Snapshot slot must be greater than current slot |
-| `BallotTalliesNotMaxLength` | Reset attempted when tallies not full |
-| `InvalidProposal` | CPI caller is not a valid governance proposal PDA |
+| Error                         | Description                                            |
+| ----------------------------- | ------------------------------------------------------ |
+| `OperatorNotWhitelisted`      | Signer is not in the voter list                        |
+| `OperatorHasVoted`            | Operator already cast a vote                           |
+| `OperatorHasNotVoted`         | Tried to remove a vote that doesn't exist              |
+| `VotingExpired`               | Voting window has closed                               |
+| `VotingNotExpired`            | Tie-breaker called before expiry                       |
+| `ConsensusReached`            | Action not allowed after consensus (e.g., remove vote) |
+| `ConsensusNotReached`         | Tried to finalize before consensus                     |
+| `InvalidBallot`               | Ballot has all-zero root                               |
+| `InvalidMerkleInputs`         | Stake proof args must both be provided or both absent  |
+| `InvalidMerkleProof`          | Proof verification failed                              |
+| `VecFull`                     | Ballot tallies at max capacity                         |
+| `OverlappingWhitelistEntries` | Same pubkey in both add and remove lists               |
+| `InvalidBallotIndex`          | Internal ballot index inconsistency                    |
+| `InvalidSnapshotSlot`         | Snapshot slot must be greater than current slot        |
+| `BallotTalliesNotMaxLength`   | Reset attempted when tallies not full                  |
+| `InvalidProposal`             | CPI caller is not a valid governance proposal PDA      |

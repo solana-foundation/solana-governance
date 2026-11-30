@@ -1,8 +1,4 @@
-import {
-  parseProposalUrl,
-  SGP_REPO,
-  type ParsedProposalUrl,
-} from "./proposalUrl";
+import { parseProposalUrl, SGP_REPO, type ParsedProposalUrl } from "./proposalUrl";
 
 export type ProposalUrlErrorCode =
   | "empty"
@@ -77,10 +73,7 @@ const PULL_REQUEST_MESSAGE = [
  * Checks the byte length against `maxDescriptionBytes` from global config when supplied;
  * omitting the limit performs structural validation only.
  */
-export function validateProposalUrl(
-  url: string,
-  maxDescriptionBytes?: number,
-): ProposalUrlValidation {
+export function validateProposalUrl(url: string, maxDescriptionBytes?: number): ProposalUrlValidation {
   const errors: ProposalUrlIssue<ProposalUrlErrorCode>[] = [];
   const warnings: ProposalUrlIssue<ProposalUrlWarningCode>[] = [];
   const value = url ?? "";
@@ -107,10 +100,7 @@ export function validateProposalUrl(
       case "not-github":
         return fail("not-github", "The link must point at github.com.");
       case "tree-or-directory":
-        return fail(
-          "tree-or-directory",
-          "This links to a directory. Link to the proposal markdown file itself.",
-        );
+        return fail("tree-or-directory", "This links to a directory. Link to the proposal markdown file itself.");
       default:
         return fail(
           "unsupported",
@@ -138,15 +128,11 @@ export function validateProposalUrl(
   if (/[?#]/.test(value)) {
     errors.push({
       code: "query-or-fragment",
-      message:
-        "Remove the query string or #fragment — the on-chain program rejects them.",
+      message: "Remove the query string or #fragment — the on-chain program rejects them.",
     });
   }
 
-  if (
-    maxDescriptionBytes !== undefined &&
-    byteLength(value) > maxDescriptionBytes
-  ) {
+  if (maxDescriptionBytes !== undefined && byteLength(value) > maxDescriptionBytes) {
     errors.push({
       code: "too-long",
       message: `The link must be at most ${maxDescriptionBytes} bytes.`,
@@ -200,14 +186,8 @@ export function validateProposalUrl(
  *
  * Returns the exact URL that was checked so callers submit the same string to the program.
  */
-export function assertValidProposalUrl(
-  url: string,
-  maxDescriptionBytes: number,
-): string {
-  const { ok, errors, normalized } = validateProposalUrl(
-    url,
-    maxDescriptionBytes,
-  );
+export function assertValidProposalUrl(url: string, maxDescriptionBytes: number): string {
+  const { ok, errors, normalized } = validateProposalUrl(url, maxDescriptionBytes);
   if (!ok) throw new Error(errors[0].message);
   return normalized;
 }
@@ -221,7 +201,7 @@ function describeOnChainViolation(url: string): string | undefined {
   const path = url.slice(ON_CHAIN_PREFIX.length);
   const segments = path.split("/");
 
-  if (segments.some((segment) => segment === "")) {
+  if (segments.some(segment => segment === "")) {
     return "The link contains an empty path segment, which the on-chain program rejects.";
   }
 
@@ -229,14 +209,11 @@ function describeOnChainViolation(url: string): string | undefined {
     return "The link must use the canonical /blob/<commit-sha>/ path; /raw/ is only used internally to fetch document content.";
   }
 
-  if (segments.some((segment) => segment === "." || segment === "..")) {
+  if (segments.some(segment => segment === "." || segment === "..")) {
     return 'The link contains a "." or ".." path segment, which the on-chain program rejects.';
   }
 
-  if (
-    segments.length < ON_CHAIN_MIN_SEGMENTS ||
-    segments.length > ON_CHAIN_MAX_SEGMENTS
-  ) {
+  if (segments.length < ON_CHAIN_MIN_SEGMENTS || segments.length > ON_CHAIN_MAX_SEGMENTS) {
     return `The link has ${segments.length} path segments; the on-chain program accepts ${ON_CHAIN_MIN_SEGMENTS}-${ON_CHAIN_MAX_SEGMENTS}.`;
   }
 

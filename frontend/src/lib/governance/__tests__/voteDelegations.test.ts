@@ -1,4 +1,5 @@
 import type { Address } from "@solana/kit";
+
 import { fetchVoteDelegations } from "../programAccounts";
 import { resolveSignerVoteAccount } from "../voteDelegations";
 
@@ -41,9 +42,7 @@ describe("resolveSignerVoteAccount", () => {
     delegationsOf();
     const voteAccounts = { current: [], delinquent: [account(VOTE_A, WALLET)] };
 
-    await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).rejects.toThrow(
-      "No SPL vote account found",
-    );
+    await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).rejects.toThrow("No SPL vote account found");
   });
 
   it("resolves an accepted delegate to the vote account it acts for", async () => {

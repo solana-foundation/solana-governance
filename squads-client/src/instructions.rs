@@ -116,11 +116,8 @@ pub fn vault_transaction_create_from_instructions(
     address_lookup_table_accounts: &[solana_program::message::AddressLookupTableAccount],
     memo: Option<String>,
 ) -> Result<Instruction, crate::error::SquadsError> {
-    let message = crate::message::try_compile(
-        vault_pda,
-        inner_instructions,
-        address_lookup_table_accounts,
-    )?;
+    let message =
+        crate::message::try_compile(vault_pda, inner_instructions, address_lookup_table_accounts)?;
     let mut transaction_message = Vec::new();
     message
         .serialize(&mut transaction_message)
@@ -435,10 +432,7 @@ mod tests {
             },
         )
         .unwrap();
-        assert_eq!(
-            &ix.data[..8],
-            &instruction_discriminator("proposal_create")
-        );
+        assert_eq!(&ix.data[..8], &instruction_discriminator("proposal_create"));
         // After the discriminator, u64 le-bytes + bool byte.
         let mut expected_args = vec![];
         expected_args.extend_from_slice(&42u64.to_le_bytes());

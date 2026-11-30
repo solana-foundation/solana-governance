@@ -1,19 +1,12 @@
 "use client";
 
-import React, { useMemo } from "react";
 import { useSpring, animated, to } from "@react-spring/web";
-import { formatSOL } from "@/lib/governance/formatters";
+import React, { useMemo } from "react";
+
+import { QUORUM_DENOMINATOR, QUORUM_FRACTION, QUORUM_NUMERATOR } from "@/chain/quorum";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { bigintPercentage } from "@/helpers/bigint";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  QUORUM_DENOMINATOR,
-  QUORUM_FRACTION,
-  QUORUM_NUMERATOR,
-} from "@/chain/quorum";
+import { formatSOL } from "@/lib/governance/formatters";
 
 const defaultColors = {
   for: { start: "#c8e6da", end: "#11C67D" },
@@ -36,15 +29,7 @@ export function QuorumDonutSkeleton() {
   return (
     <div className="relative w-full max-w-[220px] sm:max-w-[240px]">
       <svg viewBox="0 0 120 120" className="w-full h-full">
-        <circle
-          cx="60"
-          cy="60"
-          r="50"
-          fill="none"
-          stroke="#374151"
-          strokeWidth="7"
-          className="animate-pulse"
-        />
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#374151" strokeWidth="7" className="animate-pulse" />
       </svg>
       <div className="absolute inset-0 mt-3 sm:mt-2 flex flex-col items-center justify-center text-center">
         <div className="h-7 w-20 bg-white/10 animate-pulse rounded" />
@@ -66,8 +51,7 @@ export default function QuorumDonut({
   const { chartData, totalSol } = useMemo(() => {
     // Unknown must not render as "0.00 Total SOL" — that reads as a real
     // figure, and would contradict the "—" the breakdown beside it shows.
-    const totalSol =
-      totalLamports === undefined ? UNKNOWN_TOTAL : formatSOL(totalLamports);
+    const totalSol = totalLamports === undefined ? UNKNOWN_TOTAL : formatSOL(totalLamports);
 
     const chartData = [
       { name: "For", value: forLamports },
@@ -90,8 +74,7 @@ export default function QuorumDonut({
   // No arcs when the denominator is unknown: an empty ring is the honest
   // rendering, and it matches the "—" in the centre.
   const hasTotal = totalLamports !== undefined && totalLamports > 0;
-  const ratio = (value: bigint) =>
-    hasTotal ? bigintPercentage(value, totalLamports) / 100 : 0;
+  const ratio = (value: bigint) => (hasTotal ? bigintPercentage(value, totalLamports) / 100 : 0);
   const forPercent = ratio(chartData[0].value);
   const againstPercent = ratio(chartData[1].value);
   const abstainPercent = ratio(chartData[2].value);
@@ -112,16 +95,13 @@ export default function QuorumDonut({
   });
 
   // Animated lengths
-  const forLength = to([forP], (p) => p * circumference);
-  const againstLength = to([againstP], (p) => p * circumference);
-  const abstainLength = to([abstainP], (p) => p * circumference);
+  const forLength = to([forP], p => p * circumference);
+  const againstLength = to([againstP], p => p * circumference);
+  const abstainLength = to([abstainP], p => p * circumference);
 
   // Animated offsets
-  const againstOffset = to([forP], (fp) => -fp * circumference);
-  const abstainOffset = to(
-    [forP, againstP],
-    (fp, ap) => -(fp + ap) * circumference
-  );
+  const againstOffset = to([forP], fp => -fp * circumference);
+  const abstainOffset = to([forP, againstP], (fp, ap) => -(fp + ap) * circumference);
 
   // Static angles for gradients
   const forAngle = forPercent * 360;
@@ -130,8 +110,7 @@ export default function QuorumDonut({
   // Rotation for each gradient to align with its arc
   const forGradientRotate = forAngle / 2;
   const againstGradientRotate = forAngle + againstAngle / 2;
-  const abstainGradientRotate =
-    forAngle + againstAngle + (abstainPercent * 360) / 2;
+  const abstainGradientRotate = forAngle + againstAngle + (abstainPercent * 360) / 2;
 
   // Calculate marker position using trigonometry so it's independent of segment rotation
   const quorumAngleForCalc = quorumAngleDegrees - 90;
@@ -181,14 +160,7 @@ export default function QuorumDonut({
           </linearGradient>
         </defs>
         {/* Chart Background */}
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          stroke="#374151"
-          strokeWidth={strokeWidth}
-        ></circle>
+        <circle cx="60" cy="60" r={radius} fill="none" stroke="#374151" strokeWidth={strokeWidth}></circle>
 
         <g transform="rotate(-90 60 60)">
           {/* Draw three separate arcs with smooth react-spring animation */}
@@ -201,10 +173,7 @@ export default function QuorumDonut({
             stroke="url(#abstainGradient)"
             strokeWidth={strokeWidth}
             strokeLinecap="round"
-            strokeDasharray={to(
-              [abstainLength],
-              (l) => `${l} ${circumference}`
-            )}
+            strokeDasharray={to([abstainLength], l => `${l} ${circumference}`)}
             style={{ strokeDashoffset: abstainOffset }}
           />
           {/* Against Arc */}
@@ -216,10 +185,7 @@ export default function QuorumDonut({
             stroke="url(#againstGradient)"
             strokeWidth={strokeWidth}
             strokeLinecap="round"
-            strokeDasharray={to(
-              [againstLength],
-              (l) => `${l} ${circumference}`
-            )}
+            strokeDasharray={to([againstLength], l => `${l} ${circumference}`)}
             style={{ strokeDashoffset: againstOffset }}
           />
           {/* For Arc */}
@@ -231,7 +197,7 @@ export default function QuorumDonut({
             stroke="url(#forGradient)"
             strokeWidth={strokeWidth}
             strokeLinecap="round"
-            strokeDasharray={to([forLength], (l) => `${l} ${circumference}`)}
+            strokeDasharray={to([forLength], l => `${l} ${circumference}`)}
           />
         </g>
 
@@ -248,11 +214,7 @@ export default function QuorumDonut({
               className="cursor-pointer"
             />
           </TooltipTrigger>
-          <TooltipContent
-            side="top"
-            className="rounded-lg bg-background/50 px-3 py-2 backdrop-blur-xs"
-            sideOffset={8}
-          >
+          <TooltipContent side="top" className="rounded-lg bg-background/50 px-3 py-2 backdrop-blur-xs" sideOffset={8}>
             <p className="text-xs font-medium text-foreground">
               Quorum: {QUORUM_NUMERATOR}/{QUORUM_DENOMINATOR} of network stake
             </p>
@@ -262,9 +224,7 @@ export default function QuorumDonut({
 
       {/* Center Text */}
       <div className="absolute inset-0 mt-3 sm:mt-2 flex flex-col items-center justify-center text-center pointer-events-none">
-        <span className="text-lg md:text-lg font-bold text-foreground leading-tight">
-          {totalSol}
-        </span>
+        <span className="text-lg md:text-lg font-bold text-foreground leading-tight">{totalSol}</span>
         <span className="text-sm text-gray-400 -mt-0.5 md:mt-0">Total SOL</span>
       </div>
     </div>

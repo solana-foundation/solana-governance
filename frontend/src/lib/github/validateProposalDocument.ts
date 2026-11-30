@@ -2,8 +2,7 @@ import { fetchProposalDocument } from "./fetchProposalDocument";
 
 const REQUEST_TIMEOUT_MS = 5_000;
 
-export type ProposalDocumentValidationCode =
-  "not-found" | "missing-frontmatter" | "timeout" | "unreachable";
+export type ProposalDocumentValidationCode = "not-found" | "missing-frontmatter" | "timeout" | "unreachable";
 
 /** A preflight failure that the UI may explicitly allow a user to bypass. */
 export class ProposalDocumentValidationError extends Error {

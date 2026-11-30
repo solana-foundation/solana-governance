@@ -23,9 +23,7 @@ export const LiveResults = ({
 }: Props) => {
   return (
     <div>
-      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">
-        LIVE RESULTS
-      </div>
+      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">LIVE RESULTS</div>
 
       <div className="flex flex-col gap-y-4 md:mb-4">
         {/* Yes Vote */}
@@ -40,9 +38,7 @@ export const LiveResults = ({
               <span className="text-green">Yes</span>
               <span>{forVotes}%</span>
             </div>
-            <div className="text-dao-text-label text-sm z-1">
-              {forStake.toLocaleString()} SOL
-            </div>
+            <div className="text-dao-text-label text-sm z-1">{forStake.toLocaleString()} SOL</div>
           </div>
         </div>
 
@@ -58,9 +54,7 @@ export const LiveResults = ({
               <span className="text-red">No</span>
               <span>{againstVotes}%</span>
             </div>
-            <div className="text-dao-text-label text-sm z-1">
-              {againstStake.toLocaleString()} SOL
-            </div>
+            <div className="text-dao-text-label text-sm z-1">{againstStake.toLocaleString()} SOL</div>
           </div>
         </div>
 
@@ -76,9 +70,7 @@ export const LiveResults = ({
               <span className="text-orange">Abstain</span>
               <span>{abstainVotes}%</span>
             </div>
-            <div className="text-dao-text-label text-sm z-1">
-              {abstainStake.toLocaleString()} SOL
-            </div>
+            <div className="text-dao-text-label text-sm z-1">{abstainStake.toLocaleString()} SOL</div>
           </div>
         </div>
 
@@ -94,9 +86,7 @@ export const LiveResults = ({
               <span className="text-gray">Undecided</span>
               <span>{undecidedVotes}%</span>
             </div>
-            <div className="text-dao-text-label text-sm z-1">
-              {undecidedStake.toLocaleString()} SOL
-            </div>
+            <div className="text-dao-text-label text-sm z-1">{undecidedStake.toLocaleString()} SOL</div>
           </div>
         </div>
       </div>

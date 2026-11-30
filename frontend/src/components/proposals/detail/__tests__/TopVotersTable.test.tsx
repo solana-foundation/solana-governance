@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
+
 import { useProposalVotes } from "@/hooks/useProposalVotes";
 import type { TopVoterRecord } from "@/types";
+
 import TopVotersTable from "../TopVotersTable";
 
 jest.mock("@/hooks/useProposalVotes", () => ({
@@ -44,9 +46,7 @@ describe("TopVotersTable CSV export", () => {
 
     render(<TopVotersTable proposal={undefined} />);
 
-    expect(
-      screen.getByRole("button", { name: "Download top voters" }),
-    ).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Download top voters" })).toBeDisabled();
   });
 
   it("enables download when the populated vote query is settled", () => {
@@ -58,8 +58,6 @@ describe("TopVotersTable CSV export", () => {
 
     render(<TopVotersTable proposal={undefined} />);
 
-    expect(
-      screen.getByRole("button", { name: "Download top voters" }),
-    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Download top voters" })).toBeEnabled();
   });
 });

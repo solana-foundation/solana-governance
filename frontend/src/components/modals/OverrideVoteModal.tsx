@@ -1,5 +1,13 @@
 "use client";
 
+import { captureException } from "@sentry/nextjs";
+import { useConnector } from "@solana/connector/react";
+import type { Address } from "@solana/kit";
+import { FormEvent, useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -8,9 +16,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { AppButton } from "@/components/ui/AppButton";
-import ErrorMessage from "./shared/ErrorMessage";
-import { VoteDistributionControls } from "./shared/VoteDistributionControls";
+import { GetVoteOverrideFilters } from "@/data";
 import {
   useCastVoteOverride,
   useChainVoteAccount,
@@ -20,25 +26,15 @@ import {
   VoteDistribution,
   useVoteOverrideAccounts,
 } from "@/hooks";
-import { toast } from "sonner";
-import { WalletRole } from "@/types";
-import { useConnector } from "@solana/connector/react";
-import { FormEvent, useEffect, useState } from "react";
-import { GetVoteOverrideFilters } from "@/data";
-import type { Address } from "@solana/kit";
-import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
-import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
-import { captureException } from "@sentry/nextjs";
-import {
-  isNcnProofNotFound,
-  NCN_PROOF_NOT_FOUND_MESSAGE,
-} from "@/lib/ncnApi";
-import {
-  isWalletSigningCancellation,
-  WALLET_SIGNING_CANCELLED_MESSAGE,
-} from "@/lib/walletSigning";
-import { Checkbox } from "@/components/ui/checkbox";
 import { hasOnChainValidatorIdentity } from "@/lib/governance/role-detection";
+import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
+import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
+import { WalletRole } from "@/types";
+
+import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
+import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
+import ErrorMessage from "./shared/ErrorMessage";
+import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export type OverrideVoteModalDataProps =
   | {
@@ -62,7 +58,7 @@ type OverrideVoteModalProps = {
  */
 function buildVoteOverrideFilters(
   proposalPublicKey: string | undefined,
-  delegatorPublicKey: string | null
+  delegatorPublicKey: string | null,
 ): GetVoteOverrideFilters {
   const filters: GetVoteOverrideFilters = [];
 
@@ -95,15 +91,10 @@ export function OverrideVoteModal({
     consensusResult,
   });
 
-  const [selectedStakeAccount, setSelectedStakeAccount] = useState<
-    string | undefined
-  >(undefined);
+  const [selectedStakeAccount, setSelectedStakeAccount] = useState<string | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
-  const [
-    hasConfirmedValidatorOverride,
-    setHasConfirmedValidatorOverride,
-  ] = useState(false);
+  const [hasConfirmedValidatorOverride, setHasConfirmedValidatorOverride] = useState(false);
   const {
     distribution,
     totalPercentage,
@@ -116,18 +107,11 @@ export function OverrideVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: stakeAccounts } = useWalletStakeAccounts(
-    publicKey
-  );
-  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } =
-    useChainVoteAccount(publicKey);
-  const voteOverrideFilters = buildVoteOverrideFilters(
-    selectedProposal.id,
-    publicKey ?? null
-  );
+  const { data: stakeAccounts } = useWalletStakeAccounts(publicKey);
+  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(publicKey);
+  const voteOverrideFilters = buildVoteOverrideFilters(selectedProposal.id, publicKey ?? null);
 
-  const { data: voteOverrideAccounts = [] } =
-    useVoteOverrideAccounts(voteOverrideFilters);
+  const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(voteOverrideFilters);
 
   const { walletRole } = useWalletRole(publicKey);
 
@@ -147,10 +131,7 @@ export function OverrideVoteModal({
     }
   }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
 
-  const handleProposalChange = (
-    proposalId: string,
-    consensusResult: Address
-  ) => {
+  const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });
   };
 
@@ -199,20 +180,13 @@ export function OverrideVoteModal({
       setIsLoading(false);
       return;
     }
-    if (
-      requiresValidatorOverrideConfirmation &&
-      !hasConfirmedValidatorOverride
-    ) {
+    if (requiresValidatorOverrideConfirmation && !hasConfirmedValidatorOverride) {
       toast.error("Confirm the stake override vote path before signing");
       setIsLoading(false);
       return;
     }
 
-    if (
-      walletRole === WalletRole.NONE ||
-      walletRole === WalletRole.VALIDATOR ||
-      walletRole === WalletRole.BOTH
-    ) {
+    if (walletRole === WalletRole.NONE || walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
       toast.error("You are not authorized to override vote");
       setIsLoading(false);
     } else if (walletRole === WalletRole.STAKER) {
@@ -246,20 +220,14 @@ export function OverrideVoteModal({
         {
           onSuccess: handleSuccess,
           onError: handleError,
-        }
+        },
       );
     }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (
-      !selectedProposal.id ||
-      !isValidDistribution ||
-      !isValidStakeAccount ||
-      isLoading
-    )
-      return;
+    if (!selectedProposal.id || !isValidDistribution || !isValidStakeAccount || isLoading) return;
 
     setIsLoading(true);
     setError(undefined);
@@ -283,7 +251,7 @@ export function OverrideVoteModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -292,16 +260,10 @@ export function OverrideVoteModal({
 
             <DialogHeader>
               <DialogTitle className="text-foreground">Cast Vote</DialogTitle>
-              <DialogDescription className="sr-only">
-                Cast your vote on a proposal as a staker
-              </DialogDescription>
+              <DialogDescription className="sr-only">Cast your vote on a proposal as a staker</DialogDescription>
             </DialogHeader>
 
-            <form
-              id="cast-vote-staker-form"
-              onSubmit={handleSubmit}
-              className="space-y-6"
-            >
+            <form id="cast-vote-staker-form" onSubmit={handleSubmit} className="space-y-6">
               {/* Proposal ID Input */}
               <VotingProposalsDropdown
                 value={selectedProposal.id}
@@ -311,9 +273,7 @@ export function OverrideVoteModal({
 
               <div className="rounded-lg bg-white/5 p-4">
                 <p className="text-xs text-white/60">Vote path</p>
-                <p className="text-sm font-semibold text-foreground">
-                  Stake override
-                </p>
+                <p className="text-sm font-semibold text-foreground">Stake override</p>
               </div>
 
               {/* Stake Account Selection */}
@@ -321,21 +281,15 @@ export function OverrideVoteModal({
                 {/* Specify Stake Account Option */}
                 <label className="flex items-start gap-3 cursor-pointer">
                   <div className="flex-1">
-                    <p className="text-sm text-white/80">
-                      Select stake account
-                    </p>
-                    <p className="text-xs text-white/60">
-                      Provide a specific stake account address
-                    </p>
+                    <p className="text-sm text-white/80">Select stake account</p>
+                    <p className="text-xs text-white/60">Provide a specific stake account address</p>
                   </div>
                 </label>
                 {/* Custom Stake Account Input */}
                 <StakeAccountsDropdown
                   value={selectedStakeAccount}
                   onValueChange={setSelectedStakeAccount}
-                  disabledAccounts={voteOverrideAccounts.map((voa) =>
-                    voa.stakeAccount
-                  )}
+                  disabledAccounts={voteOverrideAccounts.map(voa => voa.stakeAccount)}
                 />
               </div>
 
@@ -351,26 +305,20 @@ export function OverrideVoteModal({
 
               {hasValidatorIdentity && (
                 <div className="rounded-lg border border-amber-400/30 bg-amber-500/10 p-4">
-                  <label
-                    htmlFor="validator-override-confirmation"
-                    className="flex items-start gap-3"
-                  >
+                  <label htmlFor="validator-override-confirmation" className="flex items-start gap-3">
                     <Checkbox
                       id="validator-override-confirmation"
                       className="mt-0.5"
                       checked={hasConfirmedValidatorOverride}
-                      onCheckedChange={(checked) =>
-                        setHasConfirmedValidatorOverride(checked === true)
-                      }
+                      onCheckedChange={checked => setHasConfirmedValidatorOverride(checked === true)}
                     />
                     <span className="block space-y-1">
                       <span className="block text-sm font-semibold text-foreground">
                         Submit stake override instead of validator vote
                       </span>
                       <span className="block text-xs leading-5 text-white/70">
-                        This wallet has an on-chain validator vote account. This
-                        transaction uses only the override weight for the
-                        selected stake account.
+                        This wallet has an on-chain validator vote account. This transaction uses only the override
+                        weight for the selected stake account.
                       </span>
                     </span>
                   </label>
@@ -384,13 +332,7 @@ export function OverrideVoteModal({
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Cancel"
-            size="lg"
-            onClick={handleClose}
-            disabled={isLoading}
-          />
+          <AppButton variant="outline" text="Cancel" size="lg" onClick={handleClose} disabled={isLoading} />
           <AppButton
             form="cast-vote-staker-form"
             size="lg"
@@ -399,8 +341,7 @@ export function OverrideVoteModal({
               !isValidDistribution ||
               !isValidStakeAccount ||
               isLoadingChainVoteAccount ||
-              (requiresValidatorOverrideConfirmation &&
-                !hasConfirmedValidatorOverride) ||
+              (requiresValidatorOverrideConfirmation && !hasConfirmedValidatorOverride) ||
               isLoading
             }
             onClick={handleSubmit}

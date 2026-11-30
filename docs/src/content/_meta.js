@@ -1,14 +1,14 @@
 export default {
   index: {
-    title: 'Introduction',
+    title: "Introduction",
   },
   ncn: {
-    title: 'NCN',
+    title: "NCN",
   },
   svmgov: {
-    title: 'svmgov',
+    title: "svmgov",
   },
   reference: {
-    title: 'Reference',
+    title: "Reference",
   },
 };

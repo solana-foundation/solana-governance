@@ -13,5 +13,5 @@ export const Pill = classed(
         green: "bg-green-dark text-green border-green-secondary",
       },
     },
-  }
+  },
 );

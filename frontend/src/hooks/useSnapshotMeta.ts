@@ -1,13 +1,10 @@
-import {
-  deserializeNetworkMeta,
-  type NetworkMetaResponse,
-  type NetworkMetaWireResponse,
-} from "@/lib/ncnProofs";
+import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { useNcnApi } from "@/contexts/NcnApiContext";
 import { fetchNcnJson } from "@/lib/ncnApi";
-import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { deserializeNetworkMeta, type NetworkMetaResponse, type NetworkMetaWireResponse } from "@/lib/ncnProofs";
 
 const SNAPSHOT_META_STALE_TIME_MS = 1000 * 120;
 
@@ -15,11 +12,7 @@ const SNAPSHOT_META_STALE_TIME_MS = 1000 * 120;
 // can flip a quorum that sits on the boundary.
 const LOSSLESS_META_FIELDS = ["total_active_stake"] as const;
 
-function snapshotMetaQuery(
-  ncnApiUrl: string,
-  network: string,
-  snapshotSlot?: bigint,
-) {
+function snapshotMetaQuery(ncnApiUrl: string, network: string, snapshotSlot?: bigint) {
   return queryOptions({
     staleTime: SNAPSHOT_META_STALE_TIME_MS,
     queryKey: ["snapshot_meta", network, ncnApiUrl, snapshotSlot?.toString()],
@@ -56,25 +49,18 @@ export const useSnapshotMeta = (snapshotSlot?: bigint) => {
 /** Kept at or below `MAX_METAS_SLOTS` in `ncn/verifier-service/src/main.rs`. */
 const MAX_SLOTS_PER_REQUEST = 100;
 
-function snapshotMetasQuery(
-  ncnApiUrl: string,
-  network: string,
-  snapshotSlots: bigint[],
-) {
+function snapshotMetasQuery(ncnApiUrl: string, network: string, snapshotSlots: bigint[]) {
   const slots = snapshotSlots.join(",");
   return queryOptions({
     staleTime: SNAPSHOT_META_STALE_TIME_MS,
     queryKey: ["snapshot_metas", network, ncnApiUrl, slots],
     queryFn: ({ signal }) =>
-      fetchNcnJson<NetworkMetaWireResponse[]>(
-        `${ncnApiUrl}/metas?network=${network}&slots=${slots}`,
-        {
-          signal,
-          label: "snapshot meta info",
-          losslessIntegerFields: LOSSLESS_META_FIELDS,
-          resource: "snapshot-meta",
-        },
-      ).then((metas) => metas.map(deserializeNetworkMeta)),
+      fetchNcnJson<NetworkMetaWireResponse[]>(`${ncnApiUrl}/metas?network=${network}&slots=${slots}`, {
+        signal,
+        label: "snapshot meta info",
+        losslessIntegerFields: LOSSLESS_META_FIELDS,
+        resource: "snapshot-meta",
+      }).then(metas => metas.map(deserializeNetworkMeta)),
   });
 }
 
@@ -83,9 +69,7 @@ function snapshotMetasQuery(
  * against this function's identity, so a new closure each render would rebuild
  * the map every time.
  */
-function combineSnapshotMetas(
-  results: { data?: NetworkMetaResponse[]; isLoading: boolean }[],
-) {
+function combineSnapshotMetas(results: { data?: NetworkMetaResponse[]; isLoading: boolean }[]) {
   const bySlot = new Map<bigint, NetworkMetaResponse>();
   for (const { data } of results) {
     // Keyed by the slot each record reports, so a slot the verifier has pruned
@@ -93,7 +77,7 @@ function combineSnapshotMetas(
     for (const meta of data ?? []) bySlot.set(meta.slot, meta);
   }
 
-  return { bySlot, isLoading: results.some((result) => result.isLoading) };
+  return { bySlot, isLoading: results.some(result => result.isLoading) };
 }
 
 /**
@@ -112,9 +96,9 @@ export const useSnapshotMetas = (snapshotSlots: (bigint | undefined)[]) => {
   // Sorted and de-duplicated so reordering the proposals does not change the
   // query keys.
   const batches = useMemo(() => {
-    const unique = Array.from(
-      new Set(snapshotSlots.filter((slot): slot is bigint => Boolean(slot))),
-    ).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const unique = Array.from(new Set(snapshotSlots.filter((slot): slot is bigint => Boolean(slot)))).sort((a, b) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    );
 
     const chunks: bigint[][] = [];
     for (let i = 0; i < unique.length; i += MAX_SLOTS_PER_REQUEST) {
@@ -124,9 +108,7 @@ export const useSnapshotMetas = (snapshotSlots: (bigint | undefined)[]) => {
   }, [snapshotSlots]);
 
   return useQueries({
-    queries: batches.map((batch) =>
-      snapshotMetasQuery(ncnApiUrl, network, batch),
-    ),
+    queries: batches.map(batch => snapshotMetasQuery(ncnApiUrl, network, batch)),
     combine: combineSnapshotMetas,
   });
 };

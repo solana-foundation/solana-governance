@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
 import { captureException } from "@sentry/nextjs";
 import type { Address } from "@solana/kit";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { toast } from "sonner";
+
 import { NCN_PROOF_NOT_FOUND_MESSAGE, NcnApiHttpError } from "@/lib/ncnApi";
 import { TransactionFailedError } from "@/lib/transactionErrors";
 import { WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
+
 import { CastVoteModal } from "../CastVoteModal";
 
 const mockCastVote = jest.fn();
@@ -83,9 +85,7 @@ describe("CastVoteModal when the vote fails", () => {
   });
 
   it("shows the reason a transaction failed and reports it", () => {
-    const failure = new TransactionFailedError(
-      "Transaction failed: Voting on proposal not yet started",
-    );
+    const failure = new TransactionFailedError("Transaction failed: Voting on proposal not yet started");
 
     castVoteFailingWith(failure);
 

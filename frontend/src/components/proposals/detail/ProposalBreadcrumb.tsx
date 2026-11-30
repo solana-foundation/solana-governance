@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,9 +20,7 @@ export default function ProposalBreadcrumb() {
         </BreadcrumbItem>
         <BreadcrumbSeparator className="text-whitse/40" />
         <BreadcrumbItem>
-          <BreadcrumbPage className="text-white/70">
-            Proposal Details
-          </BreadcrumbPage>
+          <BreadcrumbPage className="text-white/70">Proposal Details</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

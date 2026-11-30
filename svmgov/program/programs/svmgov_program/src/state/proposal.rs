@@ -46,13 +46,11 @@ pub struct Proposal {
 
 /// The zero-copy supporter accessors reinterpret raw account bytes as
 /// `[Pubkey]`; that is only sound for this exact layout.
-const _: () = assert!(
-    core::mem::size_of::<Pubkey>() == 32 && core::mem::align_of::<Pubkey>() == 1
-);
+const _: () = assert!(core::mem::size_of::<Pubkey>() == 32 && core::mem::align_of::<Pubkey>() == 1);
 
 impl Proposal {
     /// Byte offset of the first supporter entry in the account data. Ignores the
-    /// actual serialization size of the `Proposal` for simplicity (`Option` and 
+    /// actual serialization size of the `Proposal` for simplicity (`Option` and
     /// `String` have variable length when serialized).
     pub const SUPPORTERS_OFFSET: usize = ANCHOR_DISCRIMINATOR + Self::INIT_SPACE;
 
@@ -61,7 +59,10 @@ impl Proposal {
     pub fn supporters<'d>(&self, data: &'d [u8]) -> Result<&'d [Pubkey]> {
         let len = self.num_supporters as usize;
         let bytes = data
-            .get(Self::SUPPORTERS_OFFSET..Self::SUPPORTERS_OFFSET + len * core::mem::size_of::<Pubkey>())
+            .get(
+                Self::SUPPORTERS_OFFSET
+                    ..Self::SUPPORTERS_OFFSET + len * core::mem::size_of::<Pubkey>(),
+            )
             .ok_or(ProgramError::AccountDataTooSmall)?;
         // SAFETY: Pubkey is repr(transparent) over [u8; 32] with size 32 and
         // align 1 (compile-time-asserted above), so any correctly sized byte

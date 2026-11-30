@@ -25,16 +25,11 @@ const RETRY_JITTER_MS = 250;
 const MAX_BODY_SNIPPET_CHARS = 200;
 
 /** Identifies the endpoint class without putting request addresses into observability data. */
-export type NcnApiResource =
-  | "snapshot-meta"
-  | "voter-summary"
-  | "vote-account-proof"
-  | "stake-account-proof";
+export type NcnApiResource = "snapshot-meta" | "voter-summary" | "vote-account-proof" | "stake-account-proof";
 
 /** User-facing explanation for a stake or vote account that has no leaf in the proposal snapshot. */
 export const NCN_PROOF_NOT_FOUND_MESSAGE =
-  "This account had no active stake in the proposal snapshot and cannot vote. "
-  +
+  "This account had no active stake in the proposal snapshot and cannot vote. " +
   "If you believe this to be an error, open an issue at https://github.com/solana-foundation/solana-governance/issues/new.";
 
 const hostOf = (url: string): string => {
@@ -77,9 +72,7 @@ export class NcnApiHttpError extends Error {
 
     // These endpoints are served over HTTP/2, which has no reason phrase, so statusText is
     // almost always empty. Always include the numeric status.
-    super(
-      `Failed to get ${label} from ${host}: ${statusText ? `${status} ${statusText}` : status}`,
-    );
+    super(`Failed to get ${label} from ${host}: ${statusText ? `${status} ${statusText}` : status}`);
     this.name = "NcnApiHttpError";
     this.status = status;
     this.resource = resource;
@@ -92,8 +85,7 @@ export class NcnApiHttpError extends Error {
 export const isNcnProofNotFound = (error: unknown): boolean =>
   error instanceof NcnApiHttpError &&
   error.status === 404 &&
-  (error.resource === "vote-account-proof" ||
-    error.resource === "stake-account-proof");
+  (error.resource === "vote-account-proof" || error.resource === "stake-account-proof");
 
 /**
  * No readable response ever arrived: DNS/TLS failure, timeout, refused connection, or a
@@ -124,9 +116,7 @@ export const isNetworkFailure = (error: unknown): boolean => {
 
   return (
     error instanceof TypeError &&
-    /load failed|failed to fetch|fetch failed|networkerror|network request failed/i.test(
-      error.message,
-    )
+    /load failed|failed to fetch|fetch failed|networkerror|network request failed/i.test(error.message)
   );
 };
 
@@ -143,15 +133,11 @@ export type NcnFailureKind = "network" | "upstream" | "request";
  * wrong has to stay visible, while a new upstream status costs one noisy report before we add it
  * to `UPSTREAM_STATUSES`.
  */
-export const classifyNcnFailure = (
-  error: unknown,
-): NcnFailureKind | undefined => {
+export const classifyNcnFailure = (error: unknown): NcnFailureKind | undefined => {
   if (isNetworkFailure(error)) return "network";
   if (!(error instanceof NcnApiHttpError)) return undefined;
 
-  return error.status >= 500 || UPSTREAM_STATUSES.has(error.status)
-    ? "upstream"
-    : "request";
+  return error.status >= 500 || UPSTREAM_STATUSES.has(error.status) ? "upstream" : "request";
 };
 
 /**
@@ -161,8 +147,7 @@ export const classifyNcnFailure = (
  * operator failover: worth spending on a 403 or a 5xx, wasted on a 404 that every operator would
  * repeat.
  */
-export const isPermanentNcnFailure = (error: unknown): boolean =>
-  classifyNcnFailure(error) === "request";
+export const isPermanentNcnFailure = (error: unknown): boolean => classifyNcnFailure(error) === "request";
 
 /**
  * Never throws. The internal timeout is still armed while the body is read, so letting an abort
@@ -211,18 +196,12 @@ interface FetchNcnJsonOnceOptions {
  * exceed Number.MAX_SAFE_INTEGER, and rounding even one lamport changes a Merkle leaf hash. Keep
  * this scoped to explicitly named, trusted API fields so ordinary response numbers stay numbers.
  */
-const parseNcnJson = <T>(
-  body: string,
-  losslessIntegerFields: readonly string[],
-): T => {
+const parseNcnJson = <T>(body: string, losslessIntegerFields: readonly string[]): T => {
   let normalized = body;
 
   for (const field of losslessIntegerFields) {
     const escapedField = field.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const integerValue = new RegExp(
-      `("${escapedField}"\\s*:\\s*)(-?(?:0|[1-9]\\d*))(?=\\s*[,}])`,
-      "g",
-    );
+    const integerValue = new RegExp(`("${escapedField}"\\s*:\\s*)(-?(?:0|[1-9]\\d*))(?=\\s*[,}])`, "g");
     normalized = normalized.replace(integerValue, '$1"$2"');
   }
 
@@ -230,17 +209,12 @@ const parseNcnJson = <T>(
 };
 
 const defaultRetryDelayMs = (retryNumber: number): number =>
-  Math.min(1000 * 2 ** retryNumber, MAX_RETRY_DELAY_MS) +
-  Math.random() * RETRY_JITTER_MS;
+  Math.min(1000 * 2 ** retryNumber, MAX_RETRY_DELAY_MS) + Math.random() * RETRY_JITTER_MS;
 
-const abortError = (): DOMException =>
-  new DOMException("The operation was aborted", "AbortError");
+const abortError = (): DOMException => new DOMException("The operation was aborted", "AbortError");
 
 /** Wait for the next attempt while still honoring React Query cancellation. */
-const waitForRetry = async (
-  delayMs: number,
-  signal?: AbortSignal,
-): Promise<void> => {
+const waitForRetry = async (delayMs: number, signal?: AbortSignal): Promise<void> => {
   if (signal?.aborted) throw abortError();
   if (delayMs <= 0) return;
 
@@ -262,13 +236,7 @@ const waitForRetry = async (
 /** Make one bounded request. Retry orchestration lives in `fetchNcnJson`. */
 const fetchNcnJsonOnce = async <T>(
   url: string,
-  {
-    signal,
-    timeoutMs,
-    label,
-    losslessIntegerFields = [],
-    resource
-  }: FetchNcnJsonOnceOptions,
+  { signal, timeoutMs, label, losslessIntegerFields = [], resource }: FetchNcnJsonOnceOptions,
 ): Promise<T> => {
   // Composed by hand rather than with AbortSignal.any/AbortSignal.timeout, which need
   // Safari 17.4+ — and Safari users are the ones hitting these failures.
@@ -314,10 +282,7 @@ const fetchNcnJsonOnce = async <T>(
       // No `cause`: the only error reachable here is the DOMException from our own
       // controller.abort(), which Sentry's linkedErrors integration would upload as a second
       // exception ("signal is aborted without reason") saying nothing beyond "we aborted".
-      throw new NcnApiNetworkError(
-        `Timed out after ${timeoutMs}ms getting ${label} from ${hostOf(url)}`,
-        url,
-      );
+      throw new NcnApiNetworkError(`Timed out after ${timeoutMs}ms getting ${label} from ${hostOf(url)}`, url);
     }
 
     if (isNetworkFailure(error)) {
@@ -366,9 +331,7 @@ export async function fetchNcnJson<T>(
       });
     } catch (error) {
       const failureKind = classifyNcnFailure(error);
-      const shouldRetry =
-        retryNumber < maxRetries &&
-        (failureKind === "network" || failureKind === "upstream");
+      const shouldRetry = retryNumber < maxRetries && (failureKind === "network" || failureKind === "upstream");
 
       if (!shouldRetry || signal?.aborted) throw error;
       await waitForRetry(retryDelayMs(retryNumber), signal);

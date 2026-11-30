@@ -1,10 +1,10 @@
 import { getAddressDecoder, type Address } from "@solana/kit";
 
-import { mapVoteAccountDto } from "../getVoteAccounts";
 import type { Vote } from "@/lib/governance/programAccounts";
 
-const key = (byte: number): Address =>
-  getAddressDecoder().decode(new Uint8Array(32).fill(byte));
+import { mapVoteAccountDto } from "../getVoteAccounts";
+
+const key = (byte: number): Address => getAddressDecoder().decode(new Uint8Array(32).fill(byte));
 
 function rawVoteAccount(): Vote {
   return {

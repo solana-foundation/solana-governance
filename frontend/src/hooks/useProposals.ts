@@ -1,20 +1,18 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
 import { getProposals } from "@/data";
 import { GET_ALL_PROPOSALS } from "@/helpers";
-import { useQuery } from "@tanstack/react-query";
+
 import { useEpochInfo } from "./useEpochInfo";
 import { useRawVoteAccounts } from "./useRawVoteAccounts";
 
-export const useProposals = (filters?: {
-  voting?: boolean;
-  finalized?: boolean;
-}) => {
+export const useProposals = (filters?: { voting?: boolean; finalized?: boolean }) => {
   const { endpointUrl: endpoint } = useEndpoint();
   const governanceConfigQuery = useGovernanceConfigContext();
   const { data: epochData, isLoading: isLoadingEpochInfo } = useEpochInfo();
-  const { data: voteAccountsData, isLoading: isLoadingVoteAccounts } =
-    useRawVoteAccounts();
+  const { data: voteAccountsData, isLoading: isLoadingVoteAccounts } = useRawVoteAccounts();
 
   const governanceConfig = governanceConfigQuery.data;
   const governanceConfigKey = governanceConfig
@@ -46,19 +44,9 @@ export const useProposals = (filters?: {
       if (!governanceConfig) {
         throw new Error("Governance config not available");
       }
-      return getProposals(
-        endpoint,
-        filters,
-        epochData.epochInfo,
-        voteAccountsData,
-        governanceConfig,
-      );
+      return getProposals(endpoint, filters, epochData.epochInfo, voteAccountsData, governanceConfig);
     },
-    enabled:
-      !!epochData &&
-      !!voteAccountsData &&
-      governanceConfigQuery.isSuccess &&
-      !!governanceConfig,
+    enabled: !!epochData && !!voteAccountsData && governanceConfigQuery.isSuccess && !!governanceConfig,
   });
 
   const isLoading =

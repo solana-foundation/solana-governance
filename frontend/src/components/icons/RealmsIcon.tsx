@@ -1,12 +1,6 @@
 export const RealmsIcon = () => {
   return (
-    <svg
-      width="48"
-      height="47"
-      viewBox="0 0 48 47"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
+    <svg width="48" height="47" viewBox="0 0 48 47" fill="none" xmlns="http://www.w3.org/2000/svg">
       <g filter="url(#filter0_d_88_4405)">
         <path
           d="M29.0527 35.181C28.913 35.2335 28.8007 35.0659 28.8996 34.9556C31.5854 31.9648 33.2149 28.0375 33.2149 23.7367C33.2149 19.4358 31.5854 15.5086 28.8996 12.5176C28.8007 12.4074 28.913 12.2397 29.0527 12.2925C33.734 14.0605 37.0562 18.5177 37.0562 23.7367C37.0562 28.9557 33.734 33.4128 29.0527 35.181Z"
@@ -37,21 +31,9 @@ export const RealmsIcon = () => {
           <feOffset />
           <feGaussianBlur stdDeviation="5" />
           <feComposite in2="hardAlpha" operator="out" />
-          <feColorMatrix
-            type="matrix"
-            values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"
-          />
-          <feBlend
-            mode="normal"
-            in2="BackgroundImageFix"
-            result="effect1_dropShadow_88_4405"
-          />
-          <feBlend
-            mode="normal"
-            in="SourceGraphic"
-            in2="effect1_dropShadow_88_4405"
-            result="shape"
-          />
+          <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0" />
+          <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_88_4405" />
+          <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_88_4405" result="shape" />
         </filter>
         <radialGradient
           id="paint0_radial_88_4405"

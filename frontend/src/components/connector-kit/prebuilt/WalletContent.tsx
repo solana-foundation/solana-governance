@@ -1,23 +1,23 @@
-'use client';
+"use client";
 
 import {
   isWalletConnectorId,
   useConnector,
   type WalletConnectorId,
   type WalletConnectorMetadata,
-} from '@solana/connector/react';
-import { Wallet, ExternalLink, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+} from "@solana/connector/react";
+import { Wallet, ExternalLink, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ErrorAlert } from '@/components/connector-kit/common/ErrorAlert';
-import { HiddenWalletIcons } from '@/components/connector-kit/common/HiddenWalletIcons';
-import { getInstallUrl } from '@/components/connector-kit/common/utils';
-import { WalletOptionButton } from '@/components/connector-kit/common/WalletOptionButton';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleTrigger, CollapsibleContent } from '@/components/ui/collapsible';
-import { Separator } from '@/components/ui/separator';
-import { Spinner } from '@/components/ui/spinner';
+import { ErrorAlert } from "@/components/connector-kit/common/ErrorAlert";
+import { HiddenWalletIcons } from "@/components/connector-kit/common/HiddenWalletIcons";
+import { getInstallUrl } from "@/components/connector-kit/common/utils";
+import { WalletOptionButton } from "@/components/connector-kit/common/WalletOptionButton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface WalletContentProps {
   open: boolean;
@@ -25,16 +25,12 @@ export interface WalletContentProps {
 }
 
 export function WalletContent({ open, onOpenChange }: WalletContentProps) {
-  const { walletStatus, isConnecting, connectorId, connectors, connectWallet, disconnectWallet } =
-    useConnector();
+  const { walletStatus, isConnecting, connectorId, connectors, connectWallet, disconnectWallet } = useConnector();
   const status = walletStatus.status;
 
-  const [connectingConnectorId, setConnectingConnectorId] = useState<WalletConnectorId | null>(
-    null,
-  );
+  const [connectingConnectorId, setConnectingConnectorId] = useState<WalletConnectorId | null>(null);
   const [isClient, setIsClient] = useState(false);
-  const [recentlyConnectedConnectorId, setRecentlyConnectedConnectorId] =
-    useState<WalletConnectorId | null>(null);
+  const [recentlyConnectedConnectorId, setRecentlyConnectedConnectorId] = useState<WalletConnectorId | null>(null);
   const [isOtherWalletsOpen, setIsOtherWalletsOpen] = useState(false);
   const [errorConnectorId, setErrorConnectorId] = useState<WalletConnectorId | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -45,15 +41,15 @@ export function WalletContent({ open, onOpenChange }: WalletContentProps) {
   }, []);
 
   useEffect(() => {
-    const recent = localStorage.getItem('recentlyConnectedConnectorId');
+    const recent = localStorage.getItem("recentlyConnectedConnectorId");
     if (recent && isWalletConnectorId(recent)) {
       setRecentlyConnectedConnectorId(recent);
     }
   }, []);
 
   useEffect(() => {
-    if (status !== 'connected' || !connectorId) return;
-    localStorage.setItem('recentlyConnectedConnectorId', connectorId);
+    if (status !== "connected" || !connectorId) return;
+    localStorage.setItem("recentlyConnectedConnectorId", connectorId);
     setRecentlyConnectedConnectorId(connectorId);
   }, [status, connectorId]);
 
@@ -82,17 +78,17 @@ export function WalletContent({ open, onOpenChange }: WalletContentProps) {
     setConnectingConnectorId(connector.id);
     try {
       await connectWallet(connector.id);
-      localStorage.setItem('recentlyConnectedConnectorId', connector.id);
+      localStorage.setItem("recentlyConnectedConnectorId", connector.id);
       setRecentlyConnectedConnectorId(connector.id);
       onOpenChange(false);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'An unexpected error occurred';
-      if (message.includes('Connection cancelled')) return;
+      const message = error instanceof Error ? error.message : "An unexpected error occurred";
+      if (message.includes("Connection cancelled")) return;
 
       setErrorConnectorId(connector.id);
       setErrorMessage(message);
 
-      console.error('Failed to connect wallet:', {
+      console.error("Failed to connect wallet:", {
         wallet: connector.name,
         connectorId: connector.id,
         error,
@@ -146,8 +142,7 @@ export function WalletContent({ open, onOpenChange }: WalletContentProps) {
                 <div className="grid gap-2">
                   {primaryWallets.map(connector => {
                     const isThisConnecting =
-                      connectingConnectorId === connector.id ||
-                      (isConnecting && connectorId === connector.id);
+                      connectingConnectorId === connector.id || (isConnecting && connectorId === connector.id);
                     return (
                       <WalletOptionButton
                         key={connector.id}
@@ -175,8 +170,7 @@ export function WalletContent({ open, onOpenChange }: WalletContentProps) {
                     <div className="grid gap-2 pt-2">
                       {otherWallets.map(connector => {
                         const isThisConnecting =
-                          connectingConnectorId === connector.id ||
-                          (isConnecting && connectorId === connector.id);
+                          connectingConnectorId === connector.id || (isConnecting && connectorId === connector.id);
                         return (
                           <WalletOptionButton
                             key={connector.id}
@@ -200,7 +194,7 @@ export function WalletContent({ open, onOpenChange }: WalletContentProps) {
                 {(primaryWallets.length > 0 || otherWallets.length > 0) && <Separator />}
                 <div className="space-y-2">
                   <h3 className="px-1 text-sm font-medium text-muted-foreground">
-                    {readyConnectors.length > 0 ? 'Unavailable Wallets' : 'Wallets'}
+                    {readyConnectors.length > 0 ? "Unavailable Wallets" : "Wallets"}
                   </h3>
                   <div className="grid gap-2">
                     {notReadyConnectors.slice(0, 3).map(connector => {
@@ -228,7 +222,7 @@ export function WalletContent({ open, onOpenChange }: WalletContentProps) {
                               variant="ghost"
                               size="sm"
                               className="h-8 cursor-pointer px-2"
-                              onClick={() => window.open(installUrl, '_blank')}
+                              onClick={() => window.open(installUrl, "_blank")}
                             >
                               <ExternalLink className="h-4 w-4 text-muted-foreground" />
                             </Button>
@@ -245,20 +239,15 @@ export function WalletContent({ open, onOpenChange }: WalletContentProps) {
               <div className="rounded-lg border border-dashed p-8 text-center">
                 <Wallet className="mx-auto mb-3 h-12 w-12 text-muted-foreground" />
                 <h3 className="mb-2 font-semibold">No Wallets Detected</h3>
-                <p className="mb-6 text-sm text-muted-foreground">
-                  Install a Solana wallet extension to get started
-                </p>
+                <p className="mb-6 text-sm text-muted-foreground">Install a Solana wallet extension to get started</p>
                 <div className="flex justify-center gap-2">
                   <Button
-                    onClick={() => window.open('https://phantom.app', '_blank')}
+                    onClick={() => window.open("https://phantom.app", "_blank")}
                     className="bg-purple-600 hover:bg-purple-700"
                   >
                     Get Phantom
                   </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => window.open('https://backpack.app', '_blank')}
-                  >
+                  <Button variant="outline" onClick={() => window.open("https://backpack.app", "_blank")}>
                     Get Backpack
                   </Button>
                 </div>

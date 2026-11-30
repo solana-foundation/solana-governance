@@ -43,10 +43,7 @@ function jsonResponse(body: unknown, headers: Record<string, string> = {}): Resp
   } as unknown as Response;
 }
 
-function errorResponse(
-  status: number,
-  headers: Record<string, string> = {},
-): Response {
+function errorResponse(status: number, headers: Record<string, string> = {}): Response {
   return {
     ok: false,
     status,
@@ -99,9 +96,7 @@ describe("fetchProposalDocument - blob URLs", () => {
     expect(fetchImpl.mock.calls[0][0]).toBe(
       `https://raw.githubusercontent.com/${SGP_REPO}/main/proposals/sgp-0001-solana-constitution.md`,
     );
-    expect(fetchImpl.mock.calls[0][0]).not.toContain(
-      "solana-improvement-documents",
-    );
+    expect(fetchImpl.mock.calls[0][0]).not.toContain("solana-improvement-documents");
     expect(result).toMatchObject({
       status: "ok",
       document: { ref: { label: "SGP-0001" } },
@@ -112,10 +107,9 @@ describe("fetchProposalDocument - blob URLs", () => {
     const fetchImpl = jest.fn().mockResolvedValue(errorResponse(404));
 
     await expect(
-      fetchProposalDocument(
-        `https://github.com/${SIMD_REPO}/blob/main/proposals/0022-multi-stake.md`,
-        { fetchImpl },
-      ),
+      fetchProposalDocument(`https://github.com/${SIMD_REPO}/blob/main/proposals/0022-multi-stake.md`, {
+        fetchImpl,
+      }),
     ).resolves.toMatchObject({ status: "unsupported" });
   });
 
@@ -123,10 +117,9 @@ describe("fetchProposalDocument - blob URLs", () => {
     const fetchImpl = jest.fn().mockResolvedValue(errorResponse(502));
 
     await expect(
-      fetchProposalDocument(
-        `https://github.com/${SIMD_REPO}/blob/main/proposals/0022-multi-stake.md`,
-        { fetchImpl },
-      ),
+      fetchProposalDocument(`https://github.com/${SIMD_REPO}/blob/main/proposals/0022-multi-stake.md`, {
+        fetchImpl,
+      }),
     ).rejects.toThrow("502");
   });
 });
@@ -144,15 +137,10 @@ describe("fetchProposalDocument - pull request URLs", () => {
       )
       .mockResolvedValueOnce(textResponse(SGP_DOC));
 
-    const result = await fetchProposalDocument(
-      `https://github.com/${SGP_REPO}/pull/3`,
-      { fetchImpl },
-    );
+    const result = await fetchProposalDocument(`https://github.com/${SGP_REPO}/pull/3`, { fetchImpl });
 
     expect(fetchImpl).toHaveBeenCalledTimes(2);
-    expect(fetchImpl.mock.calls[0][0]).toBe(
-      `https://api.github.com/repos/${SGP_REPO}/pulls/3/files?per_page=100`,
-    );
+    expect(fetchImpl.mock.calls[0][0]).toBe(`https://api.github.com/repos/${SGP_REPO}/pulls/3/files?per_page=100`);
     expect(fetchImpl.mock.calls[0][1]).toMatchObject({
       headers: { Accept: "application/vnd.github+json" },
     });
@@ -171,9 +159,7 @@ describe("fetchProposalDocument - pull request URLs", () => {
   it("accepts the /files form of a PR URL", async () => {
     const fetchImpl = jest
       .fn()
-      .mockResolvedValueOnce(
-        jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]),
-      )
+      .mockResolvedValueOnce(jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]))
       .mockResolvedValueOnce(textResponse(SGP_DOC));
 
     await expect(
@@ -184,14 +170,9 @@ describe("fetchProposalDocument - pull request URLs", () => {
   });
 
   it("returns unsupported when a PR changes no proposal document", async () => {
-    const fetchImpl = jest
-      .fn()
-      .mockResolvedValueOnce(jsonResponse([prFile("README.md", "modified")]));
+    const fetchImpl = jest.fn().mockResolvedValueOnce(jsonResponse([prFile("README.md", "modified")]));
 
-    const result = await fetchProposalDocument(
-      `https://github.com/${SGP_REPO}/pull/6`,
-      { fetchImpl },
-    );
+    const result = await fetchProposalDocument(`https://github.com/${SGP_REPO}/pull/6`, { fetchImpl });
 
     expect(result).toEqual({
       status: "unsupported",
@@ -204,22 +185,14 @@ describe("fetchProposalDocument - pull request URLs", () => {
     const fetchImpl = jest
       .fn()
       .mockResolvedValueOnce(
-        jsonResponse([
-          prFile("proposals/sgp-0004-a.md", "added"),
-          prFile("proposals/sgp-0009-b.md", "added"),
-        ]),
+        jsonResponse([prFile("proposals/sgp-0004-a.md", "added"), prFile("proposals/sgp-0009-b.md", "added")]),
       );
 
-    const result = await fetchProposalDocument(
-      `https://github.com/${SGP_REPO}/pull/3`,
-      { fetchImpl },
-    );
+    const result = await fetchProposalDocument(`https://github.com/${SGP_REPO}/pull/3`, { fetchImpl });
 
     // Better to show nothing than to attach one proposal's summary to another's vote.
     expect(result).toMatchObject({ status: "unsupported" });
-    expect((result as { reason: string }).reason).toContain(
-      "does not identify one",
-    );
+    expect((result as { reason: string }).reason).toContain("does not identify one");
     // Never reaches the raw fetch.
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
@@ -227,10 +200,7 @@ describe("fetchProposalDocument - pull request URLs", () => {
   it("returns unsupported for a pull request that does not exist", async () => {
     const fetchImpl = jest.fn().mockResolvedValue(errorResponse(404));
 
-    const result = await fetchProposalDocument(
-      `https://github.com/${SGP_REPO}/pull/999`,
-      { fetchImpl },
-    );
+    const result = await fetchProposalDocument(`https://github.com/${SGP_REPO}/pull/999`, { fetchImpl });
 
     // Terminal rather than an error, so the hook can cache it and stop re-asking.
     expect(result).toEqual({
@@ -243,32 +213,14 @@ describe("fetchProposalDocument - pull request URLs", () => {
   // Every 403/429 shape must be non-retryable: retrying spends the same scarce budget, and
   // GitHub's secondary limit escalates when hammered.
   it.each([
-    [
-      "an exhausted quota",
-      { "x-ratelimit-remaining": "0" },
-      403,
-      /rate limit exceeded/,
-    ],
+    ["an exhausted quota", { "x-ratelimit-remaining": "0" }, 403, /rate limit exceeded/],
     ["a 429", {}, 429, /rate limit exceeded/],
-    [
-      "a secondary rate limit",
-      { "retry-after": "60", "x-ratelimit-remaining": "42" },
-      403,
-      /secondary rate limit/,
-    ],
-    [
-      "a denied private repository",
-      { "x-ratelimit-remaining": "42" },
-      403,
-      /may be private/,
-    ],
+    ["a secondary rate limit", { "retry-after": "60", "x-ratelimit-remaining": "42" }, 403, /secondary rate limit/],
+    ["a denied private repository", { "x-ratelimit-remaining": "42" }, 403, /may be private/],
   ])("marks %s as non-retryable", async (_label, headers, status, message) => {
     const fetchImpl = jest.fn().mockResolvedValue(errorResponse(status, headers));
 
-    const error = await fetchProposalDocument(
-      `https://github.com/${SGP_REPO}/pull/3`,
-      { fetchImpl },
-    ).catch((e) => e);
+    const error = await fetchProposalDocument(`https://github.com/${SGP_REPO}/pull/3`, { fetchImpl }).catch(e => e);
 
     expect(error).toBeInstanceOf(GithubApiError);
     expect(error.retryable).toBe(false);
@@ -279,10 +231,7 @@ describe("fetchProposalDocument - pull request URLs", () => {
   it("marks a server error as retryable", async () => {
     const fetchImpl = jest.fn().mockResolvedValue(errorResponse(500));
 
-    const error = await fetchProposalDocument(
-      `https://github.com/${SGP_REPO}/pull/3`,
-      { fetchImpl },
-    ).catch((e) => e);
+    const error = await fetchProposalDocument(`https://github.com/${SGP_REPO}/pull/3`, { fetchImpl }).catch(e => e);
 
     expect(error).toBeInstanceOf(GithubApiError);
     expect(error.retryable).toBe(true);
@@ -297,15 +246,10 @@ describe("fetchProposalDocument - pull request URLs", () => {
           link: `<${page2}>; rel="next"`,
         }),
       )
-      .mockResolvedValueOnce(
-        jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]),
-      )
+      .mockResolvedValueOnce(jsonResponse([prFile("proposals/sgp-0001-x.md", "added")]))
       .mockResolvedValueOnce(textResponse(SGP_DOC));
 
-    const result = await fetchProposalDocument(
-      `https://github.com/${SGP_REPO}/pull/3`,
-      { fetchImpl },
-    );
+    const result = await fetchProposalDocument(`https://github.com/${SGP_REPO}/pull/3`, { fetchImpl });
 
     expect(fetchImpl.mock.calls[1][0]).toBe(page2);
     expect(result).toMatchObject({ status: "ok" });
@@ -318,7 +262,7 @@ describe("fetchProposalDocument - unsupported URLs", () => {
     ["https://gitlab.com/org/repo/blob/main/proposals/0022-x.md"],
     ["not a url"],
     [""],
-  ])("returns unsupported for %j without fetching", async (url) => {
+  ])("returns unsupported for %j without fetching", async url => {
     const fetchImpl = jest.fn();
     const result = await fetchProposalDocument(url, { fetchImpl });
     expect(result.status).toBe("unsupported");

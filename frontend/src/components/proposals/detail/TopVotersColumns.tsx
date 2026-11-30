@@ -1,16 +1,15 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { SortableHeaderButton } from "@/components/governance/shared/SortableHeaderButton";
-import { ValidatorLogo } from "./ValidatorLogo";
-import {
-  formatAddress,
-  formatLamportsDisplay,
-} from "@/lib/governance/formatters";
-import { formatDate } from "@/helpers";
-import { TopVoterRecord } from "@/types";
-import { humanizeText } from "@/lib/helpers";
+
 import { CopyableAddressIcon } from "@/components/governance/shared/CopyableAddressIcon";
+import { SortableHeaderButton } from "@/components/governance/shared/SortableHeaderButton";
+import { formatDate } from "@/helpers";
+import { formatAddress, formatLamportsDisplay } from "@/lib/governance/formatters";
+import { humanizeText } from "@/lib/helpers";
+import { TopVoterRecord } from "@/types";
+
+import { ValidatorLogo } from "./ValidatorLogo";
 
 const LABELS = {
   for: "For",
@@ -32,23 +31,13 @@ function StakeAccountAddress({ stakeAccount }: { stakeAccount: string }) {
   return (
     <span className="flex gap-1 text-xs font-mono text-white/30">
       {formatAddress(stakeAccount, 6)}
-      <CopyableAddressIcon
-        size={13}
-        address={stakeAccount}
-        copyLabel="Copy full stake account address"
-      />
+      <CopyableAddressIcon size={13} address={stakeAccount} copyLabel="Copy full stake account address" />
     </span>
   );
 }
 
 /** Button showing how many stakers overrode a validator's vote; opens them on click. */
-function OverridesButton({
-  count,
-  onClick,
-}: {
-  count: number;
-  onClick: () => void;
-}) {
+function OverridesButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -68,13 +57,8 @@ export const createTopVoterColumns = ({
   overrideCounts,
   onShowOverrides,
 }: TopVoterColumnsOptions): ColumnDef<TopVoterRecord>[] => {
-  const getOverrideCount = ({
-    walletType,
-    validatorVoteAddress,
-  }: TopVoterRecord) =>
-    walletType === "validator"
-      ? (overrideCounts.get(validatorVoteAddress) ?? 0)
-      : 0;
+  const getOverrideCount = ({ walletType, validatorVoteAddress }: TopVoterRecord) =>
+    walletType === "validator" ? (overrideCounts.get(validatorVoteAddress) ?? 0) : 0;
 
   return [
     {
@@ -100,38 +84,22 @@ export const createTopVoterColumns = ({
 
         return (
           <div className="flex items-center gap-3 md:gap-4">
-            <ValidatorLogo
-              validatorName={validatorName}
-              validatorImage={validatorImage}
-              accentColor={accentColor}
-            />
+            <ValidatorLogo validatorName={validatorName} validatorImage={validatorImage} accentColor={accentColor} />
             <div className="flex flex-col text-left">
-              <span className="text-sm font-medium text-white/60">
-                {validatorName}
-              </span>
+              <span className="text-sm font-medium text-white/60">{validatorName}</span>
               <span className="flex gap-1 text-xs font-mono text-white/30">
                 {formatAddress(validatorIdentity, 6)}
-                <CopyableAddressIcon
-                  size={13}
-                  address={validatorIdentity}
-                  copyLabel="Copy full validator address"
-                />
+                <CopyableAddressIcon size={13} address={validatorIdentity} copyLabel="Copy full validator address" />
               </span>
               {/* Phones hide the Voted as and Staked columns, so their
                 details ride along here. */}
               <div className="flex flex-col md:hidden">
                 <span className="text-xs text-white/50">
-                  {humanizeText(walletType)} ·{" "}
-                  {formatLamportsDisplay(stakedLamports).value}
+                  {humanizeText(walletType)} · {formatLamportsDisplay(stakedLamports).value}
                 </span>
-                {stakeAccount && (
-                  <StakeAccountAddress stakeAccount={stakeAccount} />
-                )}
+                {stakeAccount && <StakeAccountAddress stakeAccount={stakeAccount} />}
                 {overrideCount > 0 && (
-                  <OverridesButton
-                    count={overrideCount}
-                    onClick={() => onShowOverrides(row.original)}
-                  />
+                  <OverridesButton count={overrideCount} onClick={() => onShowOverrides(row.original)} />
                 )}
               </div>
             </div>
@@ -151,17 +119,10 @@ export const createTopVoterColumns = ({
         return (
           <div className="flex items-center gap-4 justify-center">
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-white/60">
-                {humanizeText(walletType)}
-              </span>
-              {stakeAccount && (
-                <StakeAccountAddress stakeAccount={stakeAccount} />
-              )}
+              <span className="text-sm font-medium text-white/60">{humanizeText(walletType)}</span>
+              {stakeAccount && <StakeAccountAddress stakeAccount={stakeAccount} />}
               {overrideCount > 0 && (
-                <OverridesButton
-                  count={overrideCount}
-                  onClick={() => onShowOverrides(row.original)}
-                />
+                <OverridesButton count={overrideCount} onClick={() => onShowOverrides(row.original)} />
               )}
             </div>
           </div>
@@ -172,25 +133,18 @@ export const createTopVoterColumns = ({
     },
     {
       accessorKey: "stakedLamports",
-      header: ({ column }) => (
-        <SortableHeaderButton column={column} label="Staked" />
-      ),
+      header: ({ column }) => <SortableHeaderButton column={column} label="Staked" />,
       cell: ({ row }) => (
-        <div className="text-sm text-white/60">
-          {formatLamportsDisplay(row.original.stakedLamports).value}
-        </div>
+        <div className="text-sm text-white/60">{formatLamportsDisplay(row.original.stakedLamports).value}</div>
       ),
       sortingFn: "basic",
     },
     {
       id: "voteSplit",
-      accessorFn: (row) => Number(row.voteData.forVotesBp),
-      header: ({ column }) => (
-        <SortableHeaderButton column={column} label="Voter Split" />
-      ),
+      accessorFn: row => Number(row.voteData.forVotesBp),
+      header: ({ column }) => <SortableHeaderButton column={column} label="Voter Split" />,
       cell: ({ row }) => {
-        const { forVotesBp, againstVotesBp, abstainVotesBp } =
-          row.original.voteData;
+        const { forVotesBp, againstVotesBp, abstainVotesBp } = row.original.voteData;
         return (
           <div className="flex flex-col items-center gap-1 md:flex-row md:items-center md:justify-center md:gap-4">
             {/* <div className="h-1.5 w-24 overflow-hidden rounded-full">
@@ -223,25 +177,13 @@ export const createTopVoterColumns = ({
     },
     {
       accessorKey: "votePercentage",
-      header: ({ column }) => (
-        <SortableHeaderButton column={column} label="Percentage" />
-      ),
-      cell: ({ row }) => (
-        <span className="text-sm text-white/60">
-          {row.original.votePercentage.toFixed(2)}%
-        </span>
-      ),
+      header: ({ column }) => <SortableHeaderButton column={column} label="Percentage" />,
+      cell: ({ row }) => <span className="text-sm text-white/60">{row.original.votePercentage.toFixed(2)}%</span>,
     },
     {
       accessorKey: "voteTimestamp",
-      header: ({ column }) => (
-        <SortableHeaderButton column={column} label="Vote Date" />
-      ),
-      cell: ({ row }) => (
-        <span className="text-sm text-white/60">
-          {formatDate(row.original.voteTimestamp)}
-        </span>
-      ),
+      header: ({ column }) => <SortableHeaderButton column={column} label="Vote Date" />,
+      cell: ({ row }) => <span className="text-sm text-white/60">{formatDate(row.original.voteTimestamp)}</span>,
       sortingFn: "datetime",
     },
   ];

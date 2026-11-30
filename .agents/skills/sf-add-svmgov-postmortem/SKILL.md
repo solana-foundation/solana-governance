@@ -73,11 +73,11 @@ Integer basis-point distribution can leave a few lamports between raw stake and 
 
 Amounts are in SOL. Percentages show the for/against/abstain share within each source row. See the shared [methodology](../.agents/skills/sf-add-svmgov-postmortem/SKILL.md#accounting-methodology).
 
-| Source | For (SOL) | Against (SOL) | Abstain (SOL) |
-| --- | ---: | ---: | ---: |
-| Total | <TOTAL_FOR> (<PERCENT>%) | <TOTAL_AGAINST> (<PERCENT>%) | <TOTAL_ABSTAIN> (<PERCENT>%) |
-| Validators | <VALIDATOR_FOR> (<PERCENT>%) | <VALIDATOR_AGAINST> (<PERCENT>%) | <VALIDATOR_ABSTAIN> (<PERCENT>%) |
-| Staker overrides | <STAKER_FOR> (<PERCENT>%) | <STAKER_AGAINST> (<PERCENT>%) | <STAKER_ABSTAIN> (<PERCENT>%) |
+| Source           |                    For (SOL) |                    Against (SOL) |                    Abstain (SOL) |
+| ---------------- | ---------------------------: | -------------------------------: | -------------------------------: |
+| Total            |     <TOTAL_FOR> (<PERCENT>%) |     <TOTAL_AGAINST> (<PERCENT>%) |     <TOTAL_ABSTAIN> (<PERCENT>%) |
+| Validators       | <VALIDATOR_FOR> (<PERCENT>%) | <VALIDATOR_AGAINST> (<PERCENT>%) | <VALIDATOR_ABSTAIN> (<PERCENT>%) |
+| Staker overrides |    <STAKER_FOR> (<PERCENT>%) |    <STAKER_AGAINST> (<PERCENT>%) |    <STAKER_ABSTAIN> (<PERCENT>%) |
 
 Validator vote overridden: **<OVERRIDDEN_SOL> SOL / <ORIGINAL_VALIDATOR_STAKE_SOL> SOL = <PERCENT>%**
 

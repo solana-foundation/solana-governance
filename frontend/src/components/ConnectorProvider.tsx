@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  AppProvider,
-  getDefaultConfig,
-  getDefaultMobileConfig,
-  useCluster,
-} from "@solana/connector/react";
+import { AppProvider, getDefaultConfig, getDefaultMobileConfig, useCluster } from "@solana/connector/react";
 import { useEffect, useMemo, type ReactNode } from "react";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getRpcProxyUrl } from "@/lib/getRpcProxyUrl";
 
@@ -54,10 +50,7 @@ export function ConnectorProvider({ children }: { children: ReactNode }) {
       }),
     [network],
   );
-  const mobile = useMemo(
-    () => getDefaultMobileConfig({ appName: "Solana Governance", appUrl: appUrl() }),
-    [],
-  );
+  const mobile = useMemo(() => getDefaultMobileConfig({ appName: "Solana Governance", appUrl: appUrl() }), []);
 
   return (
     <AppProvider connectorConfig={connectorConfig} mobile={mobile}>

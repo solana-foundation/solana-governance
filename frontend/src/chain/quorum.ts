@@ -75,10 +75,7 @@ export function computeQuorum({
     known: true,
     totalActiveStake,
     participationPercent: bigintPercentage(participatingLamports, totalActiveStake),
-    isMet:
-      participatingLamports >=
-      (totalActiveStake * BigInt(QUORUM_NUMERATOR)) /
-        BigInt(QUORUM_DENOMINATOR),
+    isMet: participatingLamports >= (totalActiveStake * BigInt(QUORUM_NUMERATOR)) / BigInt(QUORUM_DENOMINATOR),
   };
 }
 
@@ -88,12 +85,9 @@ export function computeQuorum({
  * Quorum and stake share use the frozen snapshot stake. Vote share uses only
  * recorded votes, so it remains available when snapshot metadata is unavailable.
  */
-export function computeProposalVoteStats(
-  input: QuorumInput,
-): ProposalVoteStats {
+export function computeProposalVoteStats(input: QuorumInput): ProposalVoteStats {
   const quorum = computeQuorum(input);
-  const participatingLamports =
-    input.forLamports + input.againstLamports + input.abstainLamports;
+  const participatingLamports = input.forLamports + input.againstLamports + input.abstainLamports;
 
   const voteShare: VotePercentageBreakdown =
     participatingLamports > 0n

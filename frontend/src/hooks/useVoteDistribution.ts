@@ -42,18 +42,13 @@ function parsePercentage(raw: string | number) {
   return clampPercentage(parsed);
 }
 
-function adjustDistribution(
-  previous: VoteDistribution,
-  option: VoteOption,
-  nextValue: number
-) {
+function adjustDistribution(previous: VoteDistribution, option: VoteOption, nextValue: number) {
   const distribution: VoteDistribution = {
     ...previous,
     [option]: nextValue,
   };
 
-  let excess =
-    distribution.for + distribution.against + distribution.abstain - 100;
+  let excess = distribution.for + distribution.against + distribution.abstain - 100;
 
   if (excess <= 0) {
     return distribution;
@@ -78,22 +73,15 @@ function adjustDistribution(
   return distribution;
 }
 
-export function useVoteDistribution(
-  initial: VoteDistribution = DEFAULT_DISTRIBUTION
-) {
+export function useVoteDistribution(initial: VoteDistribution = DEFAULT_DISTRIBUTION) {
   const [distribution, setDistribution] = useState<VoteDistribution>(initial);
   useEffect(() => {
     setDistribution(initial);
   }, [initial]);
 
-  const handleOptionChange = useCallback(
-    (option: VoteOption, rawValue: string) => {
-      setDistribution((prev) =>
-        adjustDistribution(prev, option, parsePercentage(rawValue))
-      );
-    },
-    []
-  );
+  const handleOptionChange = useCallback((option: VoteOption, rawValue: string) => {
+    setDistribution(prev => adjustDistribution(prev, option, parsePercentage(rawValue)));
+  }, []);
 
   const handleQuickSelect = useCallback((option: VoteOption) => {
     setDistribution({
@@ -107,8 +95,7 @@ export function useVoteDistribution(
     setDistribution(next ?? DEFAULT_DISTRIBUTION);
   }, []);
 
-  const totalPercentage =
-    distribution.for + distribution.against + distribution.abstain;
+  const totalPercentage = distribution.for + distribution.against + distribution.abstain;
   const isValidDistribution = totalPercentage === 100;
 
   return {

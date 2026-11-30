@@ -9,6 +9,7 @@ import {
   SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE,
   type SolanaError,
 } from "@solana/kit";
+
 import { TransactionOutcomeUnknownError } from "./confirmTransaction";
 
 const MAX_CAUSE_DEPTH = 5;
@@ -50,11 +51,7 @@ function simulationLogs(chain: SolanaError[]): string[] {
  * runtime's `failed:` reason.
  */
 function failureReasonFromLogs(logs: string[]): string | undefined {
-  const patterns = [
-    /Error Message: (.+?)\.?$/,
-    /^Program log: Error: (.+)$/,
-    /^Program \S+ failed: (.+)$/,
-  ];
+  const patterns = [/Error Message: (.+?)\.?$/, /^Program log: Error: (.+)$/, /^Program \S+ failed: (.+)$/];
   for (const pattern of patterns) {
     for (let index = logs.length - 1; index >= 0; index -= 1) {
       const match = pattern.exec(logs[index]);
@@ -75,10 +72,7 @@ function failureReasonFromLogs(logs: string[]): string | undefined {
  * whose outcome is unknown.
  */
 export function describeTransactionError(error: unknown): string | undefined {
-  if (
-    error instanceof TransactionFailedError ||
-    error instanceof TransactionOutcomeUnknownError
-  ) {
+  if (error instanceof TransactionFailedError || error instanceof TransactionOutcomeUnknownError) {
     return undefined;
   }
   const chain = solanaErrorChain(error);
@@ -144,7 +138,7 @@ export function rethrowAsTransactionFailure(error: unknown): never {
 export function withReadableErrors<TInput, TResult>(
   mutationFn: (input: TInput) => Promise<TResult>,
 ): (input: TInput) => Promise<TResult> {
-  return async (input) => {
+  return async input => {
     try {
       return await mutationFn(input);
     } catch (error) {

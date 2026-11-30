@@ -1,20 +1,16 @@
 "use client";
 
-import { AppButton } from "@/components/ui/AppButton";
-import { useModal } from "@/contexts/ModalContext";
+import { useConnector } from "@solana/connector/react";
 import type { Address } from "@solana/kit";
 import { Ban, ThumbsDown, ThumbsUp } from "lucide-react";
-
-import { useConnector } from "@solana/connector/react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ProposalRecord } from "@/types";
-import { useChainVoteAccount, useHasUserVoted, useWalletRole } from "@/hooks";
 import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useModal } from "@/contexts/ModalContext";
+import { useChainVoteAccount, useHasUserVoted, useWalletRole } from "@/hooks";
 import { getVoteModalNames } from "@/lib/governance/role-detection";
+import { ProposalRecord } from "@/types";
 
 interface CastVoteProps {
   proposalPublicKey: Address | undefined;
@@ -44,21 +40,15 @@ export function CastVoteSkeleton() {
   );
 }
 
-function CastVote({
-  proposalPublicKey,
-  consensusResult,
-  disabled,
-}: CastVoteProps) {
+function CastVote({ proposalPublicKey, consensusResult, disabled }: CastVoteProps) {
   const { openModal } = useModal();
   const { account } = useConnector();
   const publicKey = account ?? undefined;
   const { isLoading: isLoadingWalletRole } = useWalletRole(publicKey);
-  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } =
-    useChainVoteAccount(publicKey);
+  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(publicKey);
   const { castModalName } = getVoteModalNames(chainVoteAccount);
 
-  const { data: hasUserVoted = false, isLoading: isLoadingHasUserVoted } =
-    useHasUserVoted(proposalPublicKey);
+  const { data: hasUserVoted = false, isLoading: isLoadingHasUserVoted } = useHasUserVoted(proposalPublicKey);
 
   const disabledButtons =
     disabled ||
@@ -102,9 +92,7 @@ function CastVote({
         <div className="md:max-w-md md:w-full">
           <div className="space-y-1 mb-6 md:mb-12 lg:mb-8 md:text-center lg:text-left">
             <h4 className="h4 font-semibold">Cast Your Vote</h4>
-            <p className=" text-sm  text-white/60">
-              Your vote is weighted by your SOL stake.
-            </p>
+            <p className=" text-sm  text-white/60">Your vote is weighted by your SOL stake.</p>
           </div>
 
           <div className="flex-1 space-y-4">
@@ -156,8 +144,7 @@ export default function CastVoteWrapper({
 
   const enabled = connected && proposal && publicKey;
 
-  const tooltipText =
-    "Wallet not connected, please connect your wallet to be able to perform these actions";
+  const tooltipText = "Wallet not connected, please connect your wallet to be able to perform these actions";
   const handleDisabledClick = () => {
     if (!enabled) {
       toast.error(tooltipText);

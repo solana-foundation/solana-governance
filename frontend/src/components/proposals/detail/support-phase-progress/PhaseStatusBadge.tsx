@@ -1,8 +1,4 @@
-import {
-  getPhaseStatus,
-  PHASE_STATUS_STYLES,
-  PHASE_STATUS_LABELS,
-} from "@/helpers";
+import { getPhaseStatus, PHASE_STATUS_STYLES, PHASE_STATUS_LABELS } from "@/helpers";
 import { ProposalStatus } from "@/types";
 
 interface PhaseStatusBadgeProps {
@@ -15,9 +11,7 @@ export function PhaseStatusBadge({ status }: PhaseStatusBadgeProps) {
   return (
     <div className="flex items-center gap-2">
       <span className="text-sm text-white/60">Status:</span>
-      <span
-        className={`rounded-full px-3 py-1 text-xs font-medium ${PHASE_STATUS_STYLES[phaseStatus]}`}
-      >
+      <span className={`rounded-full px-3 py-1 text-xs font-medium ${PHASE_STATUS_STYLES[phaseStatus]}`}>
         {PHASE_STATUS_LABELS[phaseStatus]}
       </span>
     </div>

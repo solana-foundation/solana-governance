@@ -1,8 +1,9 @@
 jest.mock("@sentry/nextjs", () => ({ setTag: jest.fn() }));
 
-import React from "react";
-import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook } from "@testing-library/react";
+import React from "react";
+
 import { EndpointProvider, useEndpoint } from "../EndpointContext";
 
 const STORAGE_KEY = "solana-rpc-cluster";
@@ -29,9 +30,7 @@ describe("EndpointProvider", () => {
     const { result } = renderHook(() => useEndpoint(), { wrapper });
 
     expect(result.current.network).toBe("mainnet");
-    expect(result.current.endpointUrl).toBe(
-      "http://localhost/api/rpc?cluster=mainnet",
-    );
+    expect(result.current.endpointUrl).toBe("http://localhost/api/rpc?cluster=mainnet");
   });
 
   it("switches clusters without accepting or storing an upstream URL", () => {
@@ -41,9 +40,7 @@ describe("EndpointProvider", () => {
     act(() => result.current.setEndpoint("devnet"));
 
     expect(result.current.network).toBe("devnet");
-    expect(result.current.endpointUrl).toBe(
-      "http://localhost/api/rpc?cluster=devnet",
-    );
+    expect(result.current.endpointUrl).toBe("http://localhost/api/rpc?cluster=devnet");
     expect(localStorage.getItem(STORAGE_KEY)).toBe("devnet");
   });
 
@@ -58,13 +55,9 @@ describe("EndpointProvider", () => {
 
     act(() => result.current.setEndpoint("devnet"));
 
-    expect(
-      queryClient.getQueryData(["validatorsTable", "weight"]),
-    ).toBeUndefined();
+    expect(queryClient.getQueryData(["validatorsTable", "weight"])).toBeUndefined();
     expect(queryClient.getQueryData(["validatorsVoterSplits"])).toBeUndefined();
-    expect(
-      queryClient.getQueryData(["vote-accounts-with-validators"]),
-    ).toBeUndefined();
+    expect(queryClient.getQueryData(["vote-accounts-with-validators"])).toBeUndefined();
 
     queryClient.setQueryData(["validatorsVoterSplits"], { devnet: true });
     act(() => result.current.resetToDefault());
@@ -85,17 +78,12 @@ describe("EndpointProvider", () => {
     const { result } = renderHook(() => useEndpoint(), { wrapper });
 
     expect(result.current.network).toBe("testnet");
-    expect(result.current.endpointUrl).toBe(
-      "http://localhost/api/rpc?cluster=testnet",
-    );
+    expect(result.current.endpointUrl).toBe("http://localhost/api/rpc?cluster=testnet");
     expect(localStorage.getItem(LEGACY_STORAGE_KEY)).toBeNull();
   });
 
   it("does not restore a legacy custom RPC", () => {
-    localStorage.setItem(
-      LEGACY_STORAGE_KEY,
-      JSON.stringify({ type: "custom", url: "https://secret-rpc.example/key" }),
-    );
+    localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify({ type: "custom", url: "https://secret-rpc.example/key" }));
 
     const { wrapper } = createWrapper();
     const { result } = renderHook(() => useEndpoint(), { wrapper });

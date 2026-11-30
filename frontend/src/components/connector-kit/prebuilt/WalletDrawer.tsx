@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 
-import { WalletContent, type WalletContentProps } from './WalletContent';
+import { WalletContent, type WalletContentProps } from "./WalletContent";
 
 export function WalletDrawer(props: WalletContentProps) {
   return (

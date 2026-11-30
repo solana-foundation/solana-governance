@@ -1,6 +1,12 @@
 "use client";
 
+import { captureException } from "@sentry/nextjs";
+import { useConnector } from "@solana/connector/react";
+import type { Address } from "@solana/kit";
 import * as React from "react";
+import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
 import {
   Dialog,
   DialogContent,
@@ -9,9 +15,6 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { AppButton } from "@/components/ui/AppButton";
-import ErrorMessage from "./shared/ErrorMessage";
-import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 import {
   useCastVote,
   useHasUserVoted,
@@ -20,25 +23,15 @@ import {
   useWalletRole,
   VoteDistribution,
 } from "@/hooks";
-import { toast } from "sonner";
-import { useConnector } from "@solana/connector/react";
+import { formatAddress, formatLamportsDisplay } from "@/lib/governance/formatters";
+import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
+import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
 import { WalletRole } from "@/types";
-import {
-  formatAddress,
-  formatLamportsDisplay,
-} from "@/lib/governance/formatters";
+
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
-import type { Address } from "@solana/kit";
-import { captureException } from "@sentry/nextjs";
+import ErrorMessage from "./shared/ErrorMessage";
 import RequirementItem from "./shared/RequirementItem";
-import {
-  isNcnProofNotFound,
-  NCN_PROOF_NOT_FOUND_MESSAGE,
-} from "@/lib/ncnApi";
-import {
-  isWalletSigningCancellation,
-  WALLET_SIGNING_CANCELLED_MESSAGE,
-} from "@/lib/walletSigning";
+import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export type CastVoteModalDataProps =
   | {
@@ -85,11 +78,9 @@ export function CastVoteModal({
 
   const { walletRole } = useWalletRole(publicKey);
 
-  const { votingPower, isLoading: isLoadingVotingPower } =
-    useValidatorVotingPower(publicKey);
+  const { votingPower, isLoading: isLoadingVotingPower } = useValidatorVotingPower(publicKey);
 
-  const { data: hasVoted = false, isLoading: isLoadingHasVoted } =
-    useHasUserVoted(selectedProposal.id);
+  const { data: hasVoted = false, isLoading: isLoadingHasVoted } = useHasUserVoted(selectedProposal.id);
 
   const { mutate: castVote } = useCastVote();
 
@@ -101,10 +92,7 @@ export function CastVoteModal({
     }
   }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
 
-  const handleProposalChange = (
-    proposalId: string,
-    consensusResult: Address
-  ) => {
+  const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });
   };
 
@@ -149,10 +137,7 @@ export function CastVoteModal({
     if (walletRole === WalletRole.NONE) {
       toast.error("You are not authorized to vote");
       return;
-    } else if (
-      walletRole === WalletRole.VALIDATOR ||
-      walletRole === WalletRole.BOTH
-    ) {
+    } else if (walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
       castVote(
         {
           publicKey,
@@ -165,7 +150,7 @@ export function CastVoteModal({
         {
           onSuccess: handleSuccess,
           onError: handleError,
-        }
+        },
       );
       return;
     } else if (walletRole === WalletRole.STAKER) {
@@ -200,7 +185,7 @@ export function CastVoteModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -209,16 +194,10 @@ export function CastVoteModal({
 
             <DialogHeader>
               <DialogTitle className="text-foreground">Cast Vote</DialogTitle>
-              <DialogDescription className="sr-only">
-                Cast your vote on a proposal
-              </DialogDescription>
+              <DialogDescription className="sr-only">Cast your vote on a proposal</DialogDescription>
             </DialogHeader>
 
-            <form
-              id="cast-vote-form"
-              onSubmit={handleSubmit}
-              className="space-y-6"
-            >
+            <form id="cast-vote-form" onSubmit={handleSubmit} className="space-y-6">
               {/* Proposal ID Input */}
               <VotingProposalsDropdown
                 value={selectedProposal.id}
@@ -248,9 +227,7 @@ export function CastVoteModal({
                 </div>
                 <div className="border-t border-white/10 pt-4">
                   <p className="text-xs text-white/60">Vote path</p>
-                  <p className="text-sm font-semibold text-foreground">
-                    Validator vote
-                  </p>
+                  <p className="text-sm font-semibold text-foreground">Validator vote</p>
                 </div>
               </div>
               <VoteDistributionControls
@@ -266,9 +243,7 @@ export function CastVoteModal({
 
               {/* Requirements */}
               <div className="space-y-3">
-                <h3 className="text-xs font-medium uppercase tracking-wide text-white/80 sm:text-sm">
-                  Requirements:
-                </h3>
+                <h3 className="text-xs font-medium uppercase tracking-wide text-white/80 sm:text-sm">Requirements:</h3>
                 <div className="space-y-2">
                   <RequirementItem
                     met={!hasVoted}
@@ -285,23 +260,11 @@ export function CastVoteModal({
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Cancel"
-            size="lg"
-            onClick={handleClose}
-            disabled={isLoading}
-          />
+          <AppButton variant="outline" text="Cancel" size="lg" onClick={handleClose} disabled={isLoading} />
           <AppButton
             form="cast-vote-form"
             size="lg"
-            disabled={
-              !selectedProposal.id ||
-              !isValidDistribution ||
-              hasVoted ||
-              isLoading ||
-              isLoadingHasVoted
-            }
+            disabled={!selectedProposal.id || !isValidDistribution || hasVoted || isLoading || isLoadingHasVoted}
             onClick={handleSubmit}
             variant="gradient"
             text={isLoading ? "Casting..." : "Cast Vote"}

@@ -1,8 +1,4 @@
-import {
-  hasNonEmptyFrontmatter,
-  parseProposalMarkdown,
-  splitFrontmatter,
-} from "../proposalMarkdown";
+import { hasNonEmptyFrontmatter, parseProposalMarkdown, splitFrontmatter } from "../proposalMarkdown";
 import { makeProposalRef } from "../proposalUrl";
 
 const SIMD_DOC = `---
@@ -82,15 +78,15 @@ describe("parseProposalMarkdown - proposal number", () => {
 
   it("falls back to the filename-derived ref when frontmatter has no key", () => {
     const doc = `---\ntitle: x\n---\n\n## Summary\n\nBody.\n`;
-    expect(
-      parseProposalMarkdown(doc, makeProposalRef("0077", "simd")).ref?.label,
-    ).toBe("SIMD-0077");
+    expect(parseProposalMarkdown(doc, makeProposalRef("0077", "simd")).ref?.label).toBe("SIMD-0077");
   });
 
   it("lets frontmatter override the filename-derived ref", () => {
-    expect(
-      parseProposalMarkdown(SGP_DOC, makeProposalRef("0099", "simd")).ref,
-    ).toEqual({ number: "0001", kind: "sgp", label: "SGP-0001" });
+    expect(parseProposalMarkdown(SGP_DOC, makeProposalRef("0099", "simd")).ref).toEqual({
+      number: "0001",
+      kind: "sgp",
+      label: "SGP-0001",
+    });
   });
 
   it("returns undefined when there is no frontmatter and no fallback", () => {
@@ -100,9 +96,7 @@ describe("parseProposalMarkdown - proposal number", () => {
 
 describe("parseProposalMarkdown - summary", () => {
   it("extracts the Summary section and stops at the next heading", () => {
-    expect(parseProposalMarkdown(SIMD_DOC).summary).toBe(
-      "This is the summary text.",
-    );
+    expect(parseProposalMarkdown(SIMD_DOC).summary).toBe("This is the summary text.");
   });
 
   it("stops at a deeper heading too", () => {
@@ -111,15 +105,11 @@ describe("parseProposalMarkdown - summary", () => {
   });
 
   it("handles a Summary section that runs to end of file", () => {
-    expect(parseProposalMarkdown(`## Summary\n\nLast thing.`).summary).toBe(
-      "Last thing.",
-    );
+    expect(parseProposalMarkdown(`## Summary\n\nLast thing.`).summary).toBe("Last thing.");
   });
 
   it("matches a Summary heading at any depth and ignores case", () => {
-    expect(parseProposalMarkdown(`# summary\n\nText.\n## Next\n`).summary).toBe(
-      "Text.",
-    );
+    expect(parseProposalMarkdown(`# summary\n\nText.\n## Next\n`).summary).toBe("Text.");
   });
 
   it("preserves multi-paragraph summaries", () => {
@@ -129,9 +119,7 @@ describe("parseProposalMarkdown - summary", () => {
 
   it("falls back to the first paragraph when there is no Summary heading", () => {
     const doc = `---\nsgp: 0002\n---\n\n# Double Disinflation\n\nThis proposal changes the schedule.\n\nMore detail here.\n`;
-    expect(parseProposalMarkdown(doc).summary).toBe(
-      "This proposal changes the schedule.",
-    );
+    expect(parseProposalMarkdown(doc).summary).toBe("This proposal changes the schedule.");
   });
 
   it("truncates a very long fallback paragraph", () => {
@@ -172,16 +160,13 @@ describe("hasNonEmptyFrontmatter", () => {
     expect(hasNonEmptyFrontmatter("# Title\n---\nsgp: 1\n---")).toBe(false);
   });
 
-  it.each(["\n", "\r\n"])(
-    "rejects an empty opening block before a later thematic break (%j)",
-    (newline) => {
-      const body = ["sgp: 0001", "---", "# Title"].join(newline);
-      const markdown = ["---", "---", body].join(newline);
+  it.each(["\n", "\r\n"])("rejects an empty opening block before a later thematic break (%j)", newline => {
+    const body = ["sgp: 0001", "---", "# Title"].join(newline);
+    const markdown = ["---", "---", body].join(newline);
 
-      expect(hasNonEmptyFrontmatter(markdown)).toBe(false);
-      expect(splitFrontmatter(markdown)).toEqual({ frontmatter: "", body });
-    },
-  );
+    expect(hasNonEmptyFrontmatter(markdown)).toBe(false);
+    expect(splitFrontmatter(markdown)).toEqual({ frontmatter: "", body });
+  });
 
   it("requires exact standalone delimiter lines", () => {
     expect(hasNonEmptyFrontmatter("---   \nsgp: 1\n---\n# Title")).toBe(false);

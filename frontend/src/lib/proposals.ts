@@ -1,6 +1,7 @@
+import type { Address } from "@solana/kit";
+
 import type { GovernanceConfigDto } from "@/lib/getGovernanceConfig";
 import type { ProposalStatus } from "@/types";
-import type { Address } from "@solana/kit";
 
 export interface EpochConstants {
   SUPPORT_EPOCHS: bigint;
@@ -10,9 +11,7 @@ export interface EpochConstants {
 }
 
 /** Derives lifecycle epoch lengths from the on-chain GlobalConfig (see GovernanceConfigDto). */
-export function epochConstantsFromGovernanceConfig(
-  dto: GovernanceConfigDto,
-): EpochConstants {
+export function epochConstantsFromGovernanceConfig(dto: GovernanceConfigDto): EpochConstants {
   return {
     SUPPORT_EPOCHS: dto.maxSupportEpochs,
     DISCUSSION_EPOCHS: dto.discussionEpochs,
@@ -29,12 +28,8 @@ export function epochConstantsFromGovernanceConfig(
 export const DEFAULT_SUPPORT_THRESHOLD_PERCENT = 15;
 
 /** Support threshold as a percentage (e.g. 15 for 15%), from the on-chain GlobalConfig. */
-export function supportThresholdPercentFromConfig(
-  dto: GovernanceConfigDto | undefined,
-): string {
-  return dto
-    ? formatBasisPoints(dto.clusterSupportPctMinBps)
-    : DEFAULT_SUPPORT_THRESHOLD_PERCENT.toString();
+export function supportThresholdPercentFromConfig(dto: GovernanceConfigDto | undefined): string {
+  return dto ? formatBasisPoints(dto.clusterSupportPctMinBps) : DEFAULT_SUPPORT_THRESHOLD_PERCENT.toString();
 }
 
 /** Shared copy for the support-phase requirement. */
@@ -92,8 +87,7 @@ export function getProposalPhaseEpochs(
   const phaseBaseEpoch = supportEndEpoch;
   const discussionStartEpoch = phaseBaseEpoch;
   let discussionEndEpoch = phaseBaseEpoch + epochs.DISCUSSION_EPOCHS;
-  let snapshotEpoch =
-    phaseBaseEpoch + epochs.DISCUSSION_EPOCHS + epochs.SNAPSHOT_EPOCHS;
+  let snapshotEpoch = phaseBaseEpoch + epochs.DISCUSSION_EPOCHS + epochs.SNAPSHOT_EPOCHS;
 
   // Support already succeeded: the program has set the real voting start
   // (discussion + snapshot extension counted from when the threshold was
@@ -164,13 +158,8 @@ export const getProposalStatus = ({
     return "finalized";
   }
 
-  const {
-    supportStartEpoch,
-    supportEndEpoch,
-    discussionStartEpoch,
-    discussionEndEpoch,
-    snapshotEpoch,
-  } = getProposalPhaseEpochs(creationEpoch, epochs);
+  const { supportStartEpoch, supportEndEpoch, discussionStartEpoch, discussionEndEpoch, snapshotEpoch } =
+    getProposalPhaseEpochs(creationEpoch, epochs);
   // When voting === false, voting starts right after snapshot phase
   // When voting === true, use startEpoch directly as the voting start epoch
   const votingStartEpoch = voting ? startEpoch : snapshotEpoch + 1n; // epoch 806 for creationEpoch 800 (or startEpoch if voting = true)
@@ -211,8 +200,7 @@ export const getProposalStatus = ({
 
   // At support end epoch (epoch 802) - check threshold directly
   if (currentEpoch === supportEndEpoch) {
-    const requiredThresholdLamports =
-      (totalStakedLamports * clusterSupportPctMinBps) / 10_000n;
+    const requiredThresholdLamports = (totalStakedLamports * clusterSupportPctMinBps) / 10_000n;
     const isThresholdMet = clusterSupportLamports >= requiredThresholdLamports;
 
     if (!isThresholdMet) {
@@ -225,10 +213,7 @@ export const getProposalStatus = ({
   // When voting === false, use the normal phase calculation
   // During discussion phase (epochs 802-804 for creationEpoch 800)
   // A proposal is only truly in discussion phase IF threshold was met
-  if (
-    currentEpoch >= discussionStartEpoch &&
-    currentEpoch <= discussionEndEpoch
-  ) {
+  if (currentEpoch >= discussionStartEpoch && currentEpoch <= discussionEndEpoch) {
     // Threshold wasn't met - proposal failed
     return "failed";
   }

@@ -26,7 +26,7 @@ on:
       priority-fee:
         description: Priority fee (microlamports per CU)
         type: string
-        default: '100000'
+        default: "100000"
 
 permissions:
   id-token: write
@@ -193,7 +193,7 @@ jobs:
           squads-vault: ${{ env.SQUADS_VAULT }}
           metadata-path: ${{ matrix.idl-path }}
           priority-fee: ${{ inputs.priority-fee }}
-          prefund-metadata-account: 'true'
+          prefund-metadata-account: "true"
 
       - if: inputs.network == 'mainnet'
         id: export-verify-tx
@@ -208,7 +208,7 @@ jobs:
           commit-hash: ${{ github.sha }}
           base-image: ${{ matrix.base-image }}
           network: mainnet
-          use-squads: 'true'
+          use-squads: "true"
           vault-address: ${{ env.SQUADS_VAULT }}
 
       - if: inputs.network == 'mainnet'
@@ -225,7 +225,7 @@ jobs:
           # via proposer role and remove export: 'true'
           # keypair: ${{ env.DEPLOYER_KEYPAIR }}
           pda-tx: ${{ steps.export-verify-tx.outputs.pda_tx }}
-          export: 'true'
+          export: "true"
 
       - name: Cleanup keypair
         if: always()

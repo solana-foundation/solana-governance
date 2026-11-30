@@ -17,18 +17,19 @@
 
 ### Default verifier list
 
-| Name | Verification domain |
-|---|---|
-| Ha1iad3 | `https://ncn.ha1iad3.com/` |
-| lantern | `https://gov.lantern.one/` |
-| Titan Analytics | `https://verifier.titananalytics.io` |
-| Adra finance | `https://solgov.com` |
-| Blocksize | `https://verifier.nops.blocksize.dev/` |
-| Digital Energy | `https://ncn-verifier.digital-energy.io` |
-| stakeware.xyz | `https://ncn.stakeware.xyz:3000/` |
-| Prompt Logic | `https://verifier.promptlogic.systems` |
-| Chainflow | `https://ncn-verifier.chainflow.io` |
-| Brewlabs | `https://ncn.brewlabs.so` |
+| Name            | Verification domain                      |
+| --------------- | ---------------------------------------- |
+| Ha1iad3         | `https://ncn.ha1iad3.com/`               |
+| lantern         | `https://gov.lantern.one/`               |
+| Titan Analytics | `https://verifier.titananalytics.io`     |
+| Adra finance    | `https://solgov.com`                     |
+| Blocksize       | `https://verifier.nops.blocksize.dev/`   |
+| Digital Energy  | `https://ncn-verifier.digital-energy.io` |
+| stakeware.xyz   | `https://ncn.stakeware.xyz:3000/`        |
+| Prompt Logic    | `https://verifier.promptlogic.systems`   |
+| Chainflow       | `https://ncn-verifier.chainflow.io`      |
+| Brewlabs        | `https://ncn.brewlabs.so`                |
+
 - **Env vars**:
   - `NCN_CONFIG` (optional): Path to config file (default: `config.toml`)
   - `NCN_LOG` (optional): Path to log file (default: `ncn_verifier_meta.log`)

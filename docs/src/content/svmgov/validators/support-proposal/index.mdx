@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from "nextra/components";
 
 # Support Proposal
 
@@ -23,18 +23,18 @@ svmgov support-proposal \
 
 ## Arguments
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | **Yes** | The proposal's PDA address (base58) |
-| `--network` | String | No | Network override for proof fetching: `mainnet`, `testnet` |
-| `--vote-account` | String | No | SPL vote account to act for. Defaults to the signer's own vote account, or the one whose vote is delegated to the signer (see [Delegate Vote](/svmgov/validators/delegate-vote)) |
+| Argument         | Type   | Required | Description                                                                                                                                                                      |
+| ---------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--proposal-id`  | String | **Yes**  | The proposal's PDA address (base58)                                                                                                                                              |
+| `--network`      | String | No       | Network override for proof fetching: `mainnet`, `testnet`                                                                                                                        |
+| `--vote-account` | String | No       | SPL vote account to act for. Defaults to the signer's own vote account, or the one whose vote is delegated to the signer (see [Delegate Vote](/svmgov/validators/delegate-vote)) |
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--keypair <PATH>` | `-k` | Path to validator identity keypair JSON |
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option             | Short | Description                             |
+| ------------------ | ----- | --------------------------------------- |
+| `--keypair <PATH>` | `-k`  | Path to validator identity keypair JSON |
+| `--rpc-url <URL>`  | `-r`  | Custom RPC URL                          |
 
 ## Requirements
 
@@ -69,7 +69,8 @@ When your support pushes a proposal over the threshold:
 4. `start_epoch` and `end_epoch` are computed
 
 <Callout type="info">
-  The NCN operators must also reach consensus on the snapshot before validators can vote. This happens in parallel — operators generate snapshots and vote on them while the proposal is still in its support/discussion phase.
+  The NCN operators must also reach consensus on the snapshot before validators can vote. This happens in parallel —
+  operators generate snapshots and vote on them while the proposal is still in its support/discussion phase.
 </Callout>
 
 ## Related

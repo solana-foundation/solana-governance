@@ -1,12 +1,8 @@
-import type { ProposalRef } from "@/lib/github";
 import type { Address } from "@solana/kit";
 
-export type ProposalStatus =
-  | "supporting"
-  | "discussion"
-  | "voting"
-  | "finalized"
-  | "failed";
+import type { ProposalRef } from "@/lib/github";
+
+export type ProposalStatus = "supporting" | "discussion" | "voting" | "finalized" | "failed";
 
 export type ProposalRecord = {
   publicKey: Address;

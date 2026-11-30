@@ -14,15 +14,15 @@ svmgov proposal "ABC123..."
 
 ## Arguments
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `<PROPOSAL_ID>` | String | **Yes** | The proposal's PDA address (base58) |
+| Argument        | Type   | Required | Description                         |
+| --------------- | ------ | -------- | ----------------------------------- |
+| `<PROPOSAL_ID>` | String | **Yes**  | The proposal's PDA address (base58) |
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option            | Short | Description    |
+| ----------------- | ----- | -------------- |
+| `--rpc-url <URL>` | `-r`  | Custom RPC URL |
 
 ## Examples
 
@@ -39,22 +39,22 @@ svmgov proposal "AbCdEf123..." \
 
 The command displays:
 
-| Field | Description |
-|---|---|
-| Index | Sequential proposal number |
-| Title | Proposal title |
-| Description | URL in `https://github.com/solana-foundation/solana-governance-proposals` |
-| Author | Proposer's validator vote account |
-| Status | `support` / `active` / `finalized` |
-| Creation | Creation epoch and timestamp |
-| Support | Current cluster support lamports |
-| Voting window | Start epoch → end epoch |
-| For votes | Total lamports voted For |
-| Against votes | Total lamports voted Against |
-| Abstain votes | Total lamports voted Abstain |
-| Vote count | Number of individual votes cast |
-| Snapshot slot | NCN snapshot slot (when active) |
-| Consensus result | NCN ConsensusResult PDA (when active) |
+| Field            | Description                                                               |
+| ---------------- | ------------------------------------------------------------------------- |
+| Index            | Sequential proposal number                                                |
+| Title            | Proposal title                                                            |
+| Description      | URL in `https://github.com/solana-foundation/solana-governance-proposals` |
+| Author           | Proposer's validator vote account                                         |
+| Status           | `support` / `active` / `finalized`                                        |
+| Creation         | Creation epoch and timestamp                                              |
+| Support          | Current cluster support lamports                                          |
+| Voting window    | Start epoch → end epoch                                                   |
+| For votes        | Total lamports voted For                                                  |
+| Against votes    | Total lamports voted Against                                              |
+| Abstain votes    | Total lamports voted Abstain                                              |
+| Vote count       | Number of individual votes cast                                           |
+| Snapshot slot    | NCN snapshot slot (when active)                                           |
+| Consensus result | NCN ConsensusResult PDA (when active)                                     |
 
 ## Related
 

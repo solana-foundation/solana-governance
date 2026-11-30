@@ -1,4 +1,4 @@
-import { Callout, Tabs } from 'nextra/components'
+import { Callout, Tabs } from "nextra/components";
 
 # NCN CLI
 
@@ -18,26 +18,27 @@ If you are onboarding an operator, start from this flow before running voting co
 
 These values are the baseline used for NCN operator testing:
 
-| Setting | Value |
-|---|---|
-| Agave version | `^3.0.6` |
-| Ledger limit (shred count) | `200000000` |
-| Full snapshots retention | `2` |
-| Full snapshots interval | `100000` |
-| Incremental snapshots retention | `30` |
-| Incremental snapshots interval | `2500` |
-| Open files limit | `LimitNOFILE=2000000` |
-| Locked memory limit | `LimitMEMLOCK=2000000000` |
+| Setting                         | Value                     |
+| ------------------------------- | ------------------------- |
+| Agave version                   | `^3.0.6`                  |
+| Ledger limit (shred count)      | `200000000`               |
+| Full snapshots retention        | `2`                       |
+| Full snapshots interval         | `100000`                  |
+| Incremental snapshots retention | `30`                      |
+| Incremental snapshots interval  | `2500`                    |
+| Open files limit                | `LimitNOFILE=2000000`     |
+| Locked memory limit             | `LimitMEMLOCK=2000000000` |
 
 <Callout type="warning">
-  Snapshot loading uses io_uring with registered (fixed) buffers, which requires locking up to
-  ~2GB via `RLIMIT_MEMLOCK`. If `LimitMEMLOCK` isn't set this high wherever `ncn/cli` runs (a
-  systemd unit, or the login session if run interactively), the tool falls back to unregistered
-  buffers automatically. This matches the recommended validator's own limits.
+  Snapshot loading uses io_uring with registered (fixed) buffers, which requires locking up to ~2GB via
+  `RLIMIT_MEMLOCK`. If `LimitMEMLOCK` isn't set this high wherever `ncn/cli` runs (a systemd unit, or the login session
+  if run interactively), the tool falls back to unregistered buffers automatically. This matches the recommended
+  validator's own limits.
 </Callout>
 
 <Callout type="info">
-  For verifier deployment and API checks, use <a href="/ncn/verifier-service">Verifier Service</a>. This page focuses on CLI commands and operator snapshot flow.
+  For verifier deployment and API checks, use <a href="/ncn/verifier-service">Verifier Service</a>. This page focuses on
+  CLI commands and operator snapshot flow.
 </Callout>
 
 ## Installation
@@ -45,25 +46,25 @@ These values are the baseline used for NCN operator testing:
 ```bash
 git clone https://github.com/solana-foundation/solana-governance.git
 cd solana-governance
-make install-ncn-cli 
+make install-ncn-cli
 ```
 
 ## Global Options
 
 These options are available on all commands. Each can also be set via the matching environment variable.
 
-| Option | Description |
-|---|---|
-| `--payer-path <PATH>` | Keypair file that pays transaction fees and rent. Used as the fee payer for every on-chain instruction issued by the CLI. Does not need to match the program authority or operator authority. |
-| `--authority-path <PATH>` | Keypair file that signs privileged actions. Only consulted by subcommands that submit on-chain transactions or sign off-chain messages. The exact role it plays is documented per subcommand (see `<subcommand> --help`). Read-only and snapshot-only subcommands ignore it. The default `/` is a placeholder and must be overridden whenever the chosen subcommand actually needs to sign. |
-| `--operator-address <PUBKEY>` | Operator pubkey (base58) stamped into generated snapshot metadata so downstream tooling can attribute a snapshot to a specific operator. Defaults to the system program address as a placeholder. |
-| `--rpc-url <URL>` | Solana JSON-RPC endpoint used for all on-chain interactions. Examples: `https://api.mainnet-beta.solana.com`, `https://api.devnet.solana.com`, or a local validator URL. Default: `http://localhost:8899`. |
-| `--ledger-path <PATH>` | Path to a Solana validator ledger directory (the validator's `--ledger` directory containing rocksdb and snapshots). Required by snapshot-related subcommands (`snapshot-slot`, `generate-meta-merkle`, `await-snapshot`). |
-| `--full-snapshots-path <PATH>` | Directory containing full Solana ledger snapshots (`snapshot-<slot>-<hash>.tar.zst`). Defaults to `--ledger-path` when not provided. Used by `snapshot-slot` to locate the base full snapshot to replay from. |
-| `--account-paths <PATHS>` | One or more accounts-db directories used during ledger replay. Pass a comma-separated list to spread accounts across multiple disks. When omitted, the ledger directory is used as the single accounts path. |
-| `--backup-snapshots-dir <PATH>` | Directory where generated snapshots (full + incremental) are written and read. `snapshot-slot` writes new snapshots here, and `generate-meta-merkle` expects to find the snapshot for the target slot in this directory. |
-| `--cluster <CLUSTER>` | Solana cluster name passed through to bank loading. One of `mainnet`, `devnet`, `testnet`, `development`. Affects cluster-specific feature activation during ledger replay. Default: `mainnet`. |
-| `--micro-lamports <N>` | Optional priority fee (in micro-lamports per compute unit) attached to outgoing transactions. When set, a `ComputeBudgetInstruction::SetComputeUnitPrice` is prepended to each transaction. Useful for landing transactions during periods of congestion. |
+| Option                          | Description                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--payer-path <PATH>`           | Keypair file that pays transaction fees and rent. Used as the fee payer for every on-chain instruction issued by the CLI. Does not need to match the program authority or operator authority.                                                                                                                                                                                               |
+| `--authority-path <PATH>`       | Keypair file that signs privileged actions. Only consulted by subcommands that submit on-chain transactions or sign off-chain messages. The exact role it plays is documented per subcommand (see `<subcommand> --help`). Read-only and snapshot-only subcommands ignore it. The default `/` is a placeholder and must be overridden whenever the chosen subcommand actually needs to sign. |
+| `--operator-address <PUBKEY>`   | Operator pubkey (base58) stamped into generated snapshot metadata so downstream tooling can attribute a snapshot to a specific operator. Defaults to the system program address as a placeholder.                                                                                                                                                                                           |
+| `--rpc-url <URL>`               | Solana JSON-RPC endpoint used for all on-chain interactions. Examples: `https://api.mainnet-beta.solana.com`, `https://api.devnet.solana.com`, or a local validator URL. Default: `http://localhost:8899`.                                                                                                                                                                                  |
+| `--ledger-path <PATH>`          | Path to a Solana validator ledger directory (the validator's `--ledger` directory containing rocksdb and snapshots). Required by snapshot-related subcommands (`snapshot-slot`, `generate-meta-merkle`, `await-snapshot`).                                                                                                                                                                  |
+| `--full-snapshots-path <PATH>`  | Directory containing full Solana ledger snapshots (`snapshot-<slot>-<hash>.tar.zst`). Defaults to `--ledger-path` when not provided. Used by `snapshot-slot` to locate the base full snapshot to replay from.                                                                                                                                                                               |
+| `--account-paths <PATHS>`       | One or more accounts-db directories used during ledger replay. Pass a comma-separated list to spread accounts across multiple disks. When omitted, the ledger directory is used as the single accounts path.                                                                                                                                                                                |
+| `--backup-snapshots-dir <PATH>` | Directory where generated snapshots (full + incremental) are written and read. `snapshot-slot` writes new snapshots here, and `generate-meta-merkle` expects to find the snapshot for the target slot in this directory.                                                                                                                                                                    |
+| `--cluster <CLUSTER>`           | Solana cluster name passed through to bank loading. One of `mainnet`, `devnet`, `testnet`, `development`. Affects cluster-specific feature activation during ledger replay. Default: `mainnet`.                                                                                                                                                                                             |
+| `--micro-lamports <N>`          | Optional priority fee (in micro-lamports per compute unit) attached to outgoing transactions. When set, a `ComputeBudgetInstruction::SetComputeUnitPrice` is prepended to each transaction. Useful for landing transactions during periods of congestion.                                                                                                                                   |
 
 **Environment variable:** `NCN_SNAPSHOT_MAX_MB` — max decompressed snapshot size in MiB (default: `256`)
 
@@ -84,18 +85,18 @@ ncn-cli \
   snapshot-slot --slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--slot <u64>` | Yes | Target slot to snapshot. Must be a slot that has already been rooted in the ledger. |
+| Argument       | Required | Description                                                                         |
+| -------------- | -------- | ----------------------------------------------------------------------------------- |
+| `--slot <u64>` | Yes      | Target slot to snapshot. Must be a slot that has already been rooted in the ledger. |
 
 > **Snapshot path flags**
 >
-> - `--full-snapshots-path`: Where the CLI reads *full* snapshots from.
+> - `--full-snapshots-path`: Where the CLI reads _full_ snapshots from.
 > - `--backup-snapshots-dir`: Where snapshot artifacts are copied/saved for backup.
 
 #### Recovery: `await-snapshot` is waiting forever
 
-`await-snapshot` does not wait for the slot itself — it waits for an *incremental snapshot whose range covers the target slot* to appear. If snapshot retention is too narrow, the target can fall into a coverage gap where no retained incremental ends at or before it, and the poll never completes.
+`await-snapshot` does not wait for the slot itself — it waits for an _incremental snapshot whose range covers the target slot_ to appear. If snapshot retention is too narrow, the target can fall into a coverage gap where no retained incremental ends at or before it, and the poll never completes.
 
 Recovery: stop the validator (bank load is memory-heavy), then run `snapshot-slot` to replay-build the exact-slot snapshot, and point `generate-meta-merkle` at the same `--backup-snapshots-dir`. Run inside `tmux`/`screen` — a large replay can take hours. The target slot's blocks must still be in the blockstore (not evicted by `--limit-ledger-size`); the tool logs whether the desired slot is present.
 
@@ -117,14 +118,14 @@ Budget roughly **350GB free** for a mainnet run: a ~118GB full-snapshot copy, ~9
 
 #### Failure quick-reference
 
-| Symptom | Actual cause | Fix |
-|---|---|---|
-| `unexpected argument '--allow-dead-slots'` | `agave-ledger-tool` is older than the validator | Rebuild the ledger-tool from the validator's own source tree (`--manifest-path dev-bins/Cargo.toml`) and pass it via `--agave-ledger-tool-path` |
-| `Missing snapshot at slot <X>` right after `Extracting genesis.tar.bz2` | genesis files missing from `--backup-ledger-dir` | Copy `genesis.tar.bz2` + `genesis.bin` from the live ledger dir and re-run |
-| `Missing snapshot at slot <X>` with `Blockstore missing data to replay` above it | blockstore no longer covers the slot range | Pick a target inside the retained window, or recover via `snapshot-slot` while the blocks are still present |
-| `generate-meta-merkle` fails instantly with `Missing snapshot at slot <X>` | no exact-slot snapshot in `--backup-snapshots-dir` | See **Full-snapshot lookup** below — produce one with `snapshot-slot`, or run the full `await-snapshot` flow |
-| `await-snapshot` polls forever | no retained incremental covers the target | See **Recovery** above |
-| The final error line looks unrelated | the causal error is usually 2-4 lines earlier in the log | Read upward — error propagation was improved by #125 |
+| Symptom                                                                          | Actual cause                                             | Fix                                                                                                                                             |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unexpected argument '--allow-dead-slots'`                                       | `agave-ledger-tool` is older than the validator          | Rebuild the ledger-tool from the validator's own source tree (`--manifest-path dev-bins/Cargo.toml`) and pass it via `--agave-ledger-tool-path` |
+| `Missing snapshot at slot <X>` right after `Extracting genesis.tar.bz2`          | genesis files missing from `--backup-ledger-dir`         | Copy `genesis.tar.bz2` + `genesis.bin` from the live ledger dir and re-run                                                                      |
+| `Missing snapshot at slot <X>` with `Blockstore missing data to replay` above it | blockstore no longer covers the slot range               | Pick a target inside the retained window, or recover via `snapshot-slot` while the blocks are still present                                     |
+| `generate-meta-merkle` fails instantly with `Missing snapshot at slot <X>`       | no exact-slot snapshot in `--backup-snapshots-dir`       | See **Full-snapshot lookup** below — produce one with `snapshot-slot`, or run the full `await-snapshot` flow                                    |
+| `await-snapshot` polls forever                                                   | no retained incremental covers the target                | See **Recovery** above                                                                                                                          |
+| The final error line looks unrelated                                             | the causal error is usually 2-4 lines earlier in the log | Read upward — error propagation was improved by #125                                                                                            |
 
 ---
 
@@ -142,10 +143,10 @@ ncn-cli \
   --save-path ./meta_merkle/
 ```
 
-| Argument | Required | Default | Description |
-|---|---|---|---|
-| `--slot <u64>` | Yes | — | Target slot. A full snapshot for this exact slot must already exist in `--backup-snapshots-dir`. |
-| `--save-path <PATH>` | No | `./` | Directory to write the compressed `MetaMerkleSnapshot` (`meta_merkle-<slot>.zip`) to. |
+| Argument             | Required | Default | Description                                                                                      |
+| -------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `--slot <u64>`       | Yes      | —       | Target slot. A full snapshot for this exact slot must already exist in `--backup-snapshots-dir`. |
+| `--save-path <PATH>` | No       | `./`    | Directory to write the compressed `MetaMerkleSnapshot` (`meta_merkle-<slot>.zip`) to.            |
 
 #### Full-snapshot lookup
 
@@ -165,10 +166,10 @@ ncn-cli \
   --is-compressed true
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--read-path <PATH>` | Yes | Path to a `MetaMerkleSnapshot` file (compressed `.zip` or raw). |
-| `--is-compressed <bool>` | No | Set to `true` when `--read-path` points to a compressed `.zip` produced by `generate-meta-merkle` (default: `true`). |
+| Argument                 | Required | Description                                                                                                          |
+| ------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `--read-path <PATH>`     | Yes      | Path to a `MetaMerkleSnapshot` file (compressed `.zip` or raw).                                                      |
+| `--is-compressed <bool>` | No       | Set to `true` when `--read-path` points to a compressed `.zip` produced by `generate-meta-merkle` (default: `true`). |
 
 ---
 
@@ -207,16 +208,16 @@ ncn-cli \
   --generate-meta-merkle
 ```
 
-| Argument | Required | Default | Description |
-|---|---|---|---|
-| `--scan-interval <minutes>` | Yes | — | Polling interval (in minutes) between snapshot directory scans. |
-| `--slot <u64>` | Yes | — | Target slot to snapshot once it has been rooted. |
-| `--snapshots-dir <PATH>` | Yes | — | Directory to scan for live validator snapshots (read-only input). |
-| `--backup-snapshots-dir <PATH>` | Yes | — | Directory into which the matching full + incremental snapshots are copied and the new snapshot at `--slot` is written. |
-| `--backup-ledger-dir <PATH>` | Yes | — | Directory into which the relevant ledger range is copied via `agave-ledger-tool`. |
-| `--agave-ledger-tool-path <PATH>` | Yes | — | Absolute path to the `agave-ledger-tool` binary used to copy the ledger range. |
-| `--ledger-path <PATH>` | Yes | — | Path to the live validator ledger directory (the same path passed to the validator's `-l`/`--ledger` flag). |
-| `--generate-meta-merkle` | No | — | Flag: also generate the `MetaMerkleSnapshot` after the full snapshot at `--slot` has been written. |
+| Argument                          | Required | Default | Description                                                                                                            |
+| --------------------------------- | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--scan-interval <minutes>`       | Yes      | —       | Polling interval (in minutes) between snapshot directory scans.                                                        |
+| `--slot <u64>`                    | Yes      | —       | Target slot to snapshot once it has been rooted.                                                                       |
+| `--snapshots-dir <PATH>`          | Yes      | —       | Directory to scan for live validator snapshots (read-only input).                                                      |
+| `--backup-snapshots-dir <PATH>`   | Yes      | —       | Directory into which the matching full + incremental snapshots are copied and the new snapshot at `--slot` is written. |
+| `--backup-ledger-dir <PATH>`      | Yes      | —       | Directory into which the relevant ledger range is copied via `agave-ledger-tool`.                                      |
+| `--agave-ledger-tool-path <PATH>` | Yes      | —       | Absolute path to the `agave-ledger-tool` binary used to copy the ledger range.                                         |
+| `--ledger-path <PATH>`            | Yes      | —       | Path to the live validator ledger directory (the same path passed to the validator's `-l`/`--ledger` flag).            |
+| `--generate-meta-merkle`          | No       | —       | Flag: also generate the `MetaMerkleSnapshot` after the full snapshot at `--slot` has been written.                     |
 
 ---
 
@@ -235,8 +236,8 @@ ncn-cli \
   --svmgov-program-id <PUBKEY>
 ```
 
-| Argument | Type | Description |
-|---|---|---|
+| Argument                       | Type     | Description                                                                                                                                       |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--svmgov-program-id <Pubkey>` | Required | svmgov governance program id (base58) whose Proposal PDAs are authorized to open ballot boxes. Recorded as `ProgramConfig.svmgov_program_pubkey`. |
 
 ---
@@ -257,18 +258,18 @@ ncn-cli \
   --svmgov-program-id <PUBKEY>
 ```
 
-| Argument | Type | Description |
-|---|---|---|
-| `--min-consensus-threshold-bps <u16>` | Optional | Minimum stake-weighted consensus threshold in basis points (10000 = 100%). Example: `6000` for 60%. |
-| `--tie-breaker-admin <Pubkey>` | Optional | New tie-breaker admin pubkey (base58). This admin can resolve a stalled ballot box via `set-tie-breaker`. |
-| `--proposed-authority <Pubkey>` | Optional | Proposed new program authority (base58). Becomes active only after `finalize-proposed-authority` is run by this pubkey. |
-| `--svmgov-program-id <Pubkey>` | Optional | New svmgov governance program id (base58) authorized to open ballot boxes. Retargets ncn at a new svmgov deployment without redeploying the ncn program. |
+| Argument                              | Type     | Description                                                                                                                                              |
+| ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--min-consensus-threshold-bps <u16>` | Optional | Minimum stake-weighted consensus threshold in basis points (10000 = 100%). Example: `6000` for 60%.                                                      |
+| `--tie-breaker-admin <Pubkey>`        | Optional | New tie-breaker admin pubkey (base58). This admin can resolve a stalled ballot box via `set-tie-breaker`.                                                |
+| `--proposed-authority <Pubkey>`       | Optional | Proposed new program authority (base58). Becomes active only after `finalize-proposed-authority` is run by this pubkey.                                  |
+| `--svmgov-program-id <Pubkey>`        | Optional | New svmgov governance program id (base58) authorized to open ballot boxes. Retargets ncn at a new svmgov deployment without redeploying the ncn program. |
 
 ---
 
 ### `finalize-proposed-authority`
 
-Completes a pending two-step authority handover. `--authority-path` must be the *proposed* authority previously staged via `update-program-config --proposed-authority`; the on-chain constraint requires `signer == proposed_authority`. On success the signer becomes the active program authority and `proposed_authority` is cleared.
+Completes a pending two-step authority handover. `--authority-path` must be the _proposed_ authority previously staged via `update-program-config --proposed-authority`; the on-chain constraint requires `signer == proposed_authority`. On success the signer becomes the active program authority and `proposed_authority` is cleared.
 
 ```bash
 ncn-cli \
@@ -311,9 +312,9 @@ ncn-cli \
   -r PUBKEY_OLD
 ```
 
-| Flag | Description |
-|---|---|
-| `-a, --add <pubkeys>` | Comma-separated operator pubkeys (base58) to add to the whitelist. |
+| Flag                     | Description                                                             |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `-a, --add <pubkeys>`    | Comma-separated operator pubkeys (base58) to add to the whitelist.      |
 | `-r, --remove <pubkeys>` | Comma-separated operator pubkeys (base58) to remove from the whitelist. |
 
 ---
@@ -335,11 +336,11 @@ ncn-cli \
   --hash <BASE58_HASH>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box to vote in. |
-| `--root <base58>` | Yes | Meta merkle tree root, base-58 encoded (32 bytes). |
-| `--hash <base58>` | Yes | SHA-256 hash of the `MetaMerkleSnapshot` file, base-58 encoded (32 bytes). |
+| Argument                | Required | Description                                                                |
+| ----------------------- | -------- | -------------------------------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the ballot box to vote in.                       |
+| `--root <base58>`       | Yes      | Meta merkle tree root, base-58 encoded (32 bytes).                         |
+| `--hash <base58>`       | Yes      | SHA-256 hash of the `MetaMerkleSnapshot` file, base-58 encoded (32 bytes). |
 
 ---
 
@@ -358,11 +359,11 @@ ncn-cli \
   --is-compressed true
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box to vote in. |
-| `--read-path <PATH>` | Yes | Path to a `MetaMerkleSnapshot` file (compressed `.zip` or raw) produced by `generate-meta-merkle`. |
-| `--is-compressed <bool>` | No | Set to `true` when `--read-path` points to a compressed `.zip` produced by `generate-meta-merkle` (default: `true`). |
+| Argument                 | Required | Description                                                                                                          |
+| ------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `--snapshot-slot <u64>`  | Yes      | Snapshot slot identifying the ballot box to vote in.                                                                 |
+| `--read-path <PATH>`     | Yes      | Path to a `MetaMerkleSnapshot` file (compressed `.zip` or raw) produced by `generate-meta-merkle`.                   |
+| `--is-compressed <bool>` | No       | Set to `true` when `--read-path` points to a compressed `.zip` produced by `generate-meta-merkle` (default: `true`). |
 
 ---
 
@@ -378,9 +379,9 @@ ncn-cli \
   remove-vote --snapshot-slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box to remove the vote from. |
+| Argument                | Required | Description                                                       |
+| ----------------------- | -------- | ----------------------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the ballot box to remove the vote from. |
 
 ---
 
@@ -399,11 +400,11 @@ ncn-cli \
   --root <MERKLE_ROOT> --hash <SNAPSHOT_HASH>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box to tie-break. |
-| `--root <base58>` | Yes | Tie-breaking meta merkle tree root, base-58 encoded (32 bytes). |
-| `--hash <base58>` | Yes | Tie-breaking snapshot hash (SHA-256) of the corresponding `MetaMerkleSnapshot`, base-58 encoded (32 bytes). |
+| Argument                | Required | Description                                                                                                 |
+| ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the ballot box to tie-break.                                                      |
+| `--root <base58>`       | Yes      | Tie-breaking meta merkle tree root, base-58 encoded (32 bytes).                                             |
+| `--hash <base58>`       | Yes      | Tie-breaking snapshot hash (SHA-256) of the corresponding `MetaMerkleSnapshot`, base-58 encoded (32 bytes). |
 
 ---
 
@@ -419,9 +420,9 @@ ncn-cli \
   reset-ballot-box --snapshot-slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box to reset. |
+| Argument                | Required | Description                                        |
+| ----------------------- | -------- | -------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the ballot box to reset. |
 
 ---
 
@@ -436,9 +437,9 @@ ncn-cli \
   finalize-ballot --snapshot-slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box to finalize. |
+| Argument                | Required | Description                                           |
+| ----------------------- | -------- | ----------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the ballot box to finalize. |
 
 ---
 
@@ -478,11 +479,11 @@ ncn-cli \
   --vote-account <VOTE_ACCOUNT_PUBKEY>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--ty <TYPE>` | Yes | Account type to dump: `program-config` \| `ballot-box` \| `consensus-result` \| `proof`. |
-| `--snapshot-slot <u64>` | For ballot/result/proof | Snapshot slot of the ballot box, consensus result, or proof. Required for all `--ty` except `program-config`. |
-| `--vote-account <Pubkey>` | For `proof` only | Validator vote account (base58). Required when `--ty proof`. |
+| Argument                  | Required                | Description                                                                                                   |
+| ------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `--ty <TYPE>`             | Yes                     | Account type to dump: `program-config` \| `ballot-box` \| `consensus-result` \| `proof`.                      |
+| `--snapshot-slot <u64>`   | For ballot/result/proof | Snapshot slot of the ballot box, consensus result, or proof. Required for all `--ty` except `program-config`. |
+| `--vote-account <Pubkey>` | For `proof` only        | Validator vote account (base58). Required when `--ty proof`.                                                  |
 
 ---
 
@@ -523,9 +524,9 @@ ncn-cli \
   --snapshot-slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box to fetch. |
+| Argument                | Required | Description                                        |
+| ----------------------- | -------- | -------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the ballot box to fetch. |
 
 ---
 
@@ -541,10 +542,10 @@ ncn-cli \
   --operator <OPERATOR_PUBKEY>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the ballot box. |
-| `--operator <Pubkey>` | Yes | Operator pubkey (base58) whose vote should be looked up. |
+| Argument                | Required | Description                                              |
+| ----------------------- | -------- | -------------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the ballot box.                |
+| `--operator <Pubkey>`   | Yes      | Operator pubkey (base58) whose vote should be looked up. |
 
 ---
 
@@ -559,9 +560,9 @@ ncn-cli \
   --snapshot-slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the consensus result to fetch. |
+| Argument                | Required | Description                                              |
+| ----------------------- | -------- | -------------------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot identifying the consensus result to fetch. |
 
 ---
 
@@ -577,10 +578,10 @@ ncn-cli \
   --vote-account <VOTE_ACCOUNT_PUBKEY>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot identifying the consensus result the proof belongs to. |
-| `--vote-account <Pubkey>` | Yes | Validator vote account (base58) whose proof should be fetched. |
+| Argument                  | Required | Description                                                          |
+| ------------------------- | -------- | -------------------------------------------------------------------- |
+| `--snapshot-slot <u64>`   | Yes      | Snapshot slot identifying the consensus result the proof belongs to. |
+| `--vote-account <Pubkey>` | Yes      | Validator vote account (base58) whose proof should be fetched.       |
 
 ---
 
@@ -595,9 +596,9 @@ ncn-cli \
   --snapshot-slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot to check for a `BallotBox` PDA. |
+| Argument                | Required | Description                                   |
+| ----------------------- | -------- | --------------------------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot to check for a `BallotBox` PDA. |
 
 ---
 
@@ -613,9 +614,9 @@ ncn-cli \
   --snapshot-slot <SLOT>
 ```
 
-| Argument | Required | Description |
-|---|---|---|
-| `--snapshot-slot <u64>` | Yes | Snapshot slot to summarize. |
+| Argument                | Required | Description                 |
+| ----------------------- | -------- | --------------------------- |
+| `--snapshot-slot <u64>` | Yes      | Snapshot slot to summarize. |
 
 ---
 

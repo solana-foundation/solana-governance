@@ -1,8 +1,5 @@
-import type {
-  ErrorEvent as SentryErrorEvent,
-  Exception,
-  StackFrame,
-} from "@sentry/nextjs";
+import type { ErrorEvent as SentryErrorEvent, Exception, StackFrame } from "@sentry/nextjs";
+
 import { isThirdPartyScriptError } from "../sentryFilters";
 
 type Mechanism = NonNullable<Exception["mechanism"]>;
@@ -16,13 +13,12 @@ const UNHANDLED: Mechanism = {
 /** What the SDK attaches to anything passed to `captureException`. */
 const HANDLED: Mechanism = { type: "generic", handled: true };
 
-const frames = (...filenames: string[]): StackFrame[] =>
-  filenames.map((filename) => ({ filename, in_app: true }));
+const frames = (...filenames: string[]): StackFrame[] => filenames.map(filename => ({ filename, in_app: true }));
 
 const exception = (
   value: string,
   mechanism: Mechanism | undefined,
-  stackFrames: StackFrame[] | undefined
+  stackFrames: StackFrame[] | undefined,
 ): Exception => ({
   type: "Error",
   value,
@@ -45,7 +41,7 @@ const SSE_ERROR_FRAMES = frames(
   "app:///inpage.js",
   "app:///inpage.js",
   "app:///inpage.js",
-  "app:///inpage.js"
+  "app:///inpage.js",
 );
 
 describe("isThirdPartyScriptError", () => {
@@ -54,17 +50,15 @@ describe("isThirdPartyScriptError", () => {
       exception(
         "Cannot read properties of undefined (reading 'M_ID')",
         UNHANDLED,
-        frames("app:///executors/200.js", "app:///executors/200.js")
-      )
+        frames("app:///executors/200.js", "app:///executors/200.js"),
+      ),
     );
 
     expect(isThirdPartyScriptError(event)).toBe(true);
   });
 
   it("drops the unhandled wallet provider crash we see in production", () => {
-    const event = eventOf(
-      exception("func sseError not found", UNHANDLED, SSE_ERROR_FRAMES)
-    );
+    const event = eventOf(exception("func sseError not found", UNHANDLED, SSE_ERROR_FRAMES));
 
     expect(isThirdPartyScriptError(event)).toBe(true);
   });
@@ -72,9 +66,7 @@ describe("isThirdPartyScriptError", () => {
   it("keeps the same error when our own code captured it", () => {
     // A modal catching a wallet signing failure: the throw is inside the wallet, but we asked
     // for the report, so it is signal.
-    const event = eventOf(
-      exception("func sseError not found", HANDLED, SSE_ERROR_FRAMES)
-    );
+    const event = eventOf(exception("func sseError not found", HANDLED, SSE_ERROR_FRAMES));
 
     expect(isThirdPartyScriptError(event)).toBe(false);
   });
@@ -89,8 +81,8 @@ describe("isThirdPartyScriptError", () => {
           type: "auto.browser.browserapierrors.setTimeout",
           handled: false,
         },
-        SSE_ERROR_FRAMES
-      )
+        SSE_ERROR_FRAMES,
+      ),
     );
 
     expect(isThirdPartyScriptError(event)).toBe(true);
@@ -112,10 +104,8 @@ describe("isThirdPartyScriptError", () => {
     "app:///inpage.js?redirect=/_next/static/chunks/page.js",
     "inpage.js?v=2",
     "chrome-extension://bfnaelmomeimhlpmgjnjophhpkkoljpa/inpage.js?v=2",
-  ])("drops unhandled errors from %s", (filename) => {
-    const event = eventOf(
-      exception("provider bridge failed", UNHANDLED, frames(filename))
-    );
+  ])("drops unhandled errors from %s", filename => {
+    const event = eventOf(exception("provider bridge failed", UNHANDLED, frames(filename)));
 
     expect(isThirdPartyScriptError(event)).toBe(true);
   });
@@ -125,11 +115,8 @@ describe("isThirdPartyScriptError", () => {
       exception(
         "func sseError not found",
         UNHANDLED,
-        frames(
-          "app:///_next/static/chunks/app/page-abc123.js",
-          "app:///inpage.js"
-        )
-      )
+        frames("app:///_next/static/chunks/app/page-abc123.js", "app:///inpage.js"),
+      ),
     );
 
     expect(isThirdPartyScriptError(event)).toBe(false);
@@ -142,61 +129,45 @@ describe("isThirdPartyScriptError", () => {
         UNHANDLED,
         frames(
           "app:///_next/static/chunks/main-app-0a1b2c3d.js",
-          "app:///_next/static/chunks/app/proposal/[proposalPk]/page-abc123.js"
-        )
-      )
+          "app:///_next/static/chunks/app/proposal/[proposalPk]/page-abc123.js",
+        ),
+      ),
     );
 
     expect(isThirdPartyScriptError(event)).toBe(false);
   });
 
   it("keeps a non-numeric script under an executors path", () => {
-    const event = eventOf(
-      exception(
-        "boom",
-        UNHANDLED,
-        frames("app:///executors/application.js")
-      )
-    );
+    const event = eventOf(exception("boom", UNHANDLED, frames("app:///executors/application.js")));
 
     expect(isThirdPartyScriptError(event)).toBe(false);
   });
 
-  it.each([
-    "app:///_next/static/chunks/app/page-abc123.js?v=2",
-    "app:///_next/static/chunks/app/page-abc123.js#L1",
-  ])("keeps our own bundles when %s carries a query or fragment", (filename) => {
-    // Stripping the query leaves the path's slashes intact, so `[^/]+` still cannot span
-    // them and our own chunks stay first party.
-    const event = eventOf(exception("boom", UNHANDLED, frames(filename)));
+  it.each(["app:///_next/static/chunks/app/page-abc123.js?v=2", "app:///_next/static/chunks/app/page-abc123.js#L1"])(
+    "keeps our own bundles when %s carries a query or fragment",
+    filename => {
+      // Stripping the query leaves the path's slashes intact, so `[^/]+` still cannot span
+      // them and our own chunks stay first party.
+      const event = eventOf(exception("boom", UNHANDLED, frames(filename)));
 
-    expect(isThirdPartyScriptError(event)).toBe(false);
-  });
+      expect(isThirdPartyScriptError(event)).toBe(false);
+    },
+  );
 
   it("keeps errors from inline scripts in our own documents", () => {
     // The rewrite strips the origin from the document URL too, and a route is not a script.
-    const event = eventOf(
-      exception("boom", UNHANDLED, frames("app:///proposal/abc"))
-    );
+    const event = eventOf(exception("boom", UNHANDLED, frames("app:///proposal/abc")));
 
     expect(isThirdPartyScriptError(event)).toBe(false);
   });
 
   it.each([
-    [
-      "a message event",
-      { type: undefined, message: "something happened" } as SentryErrorEvent,
-    ],
+    ["a message event", { type: undefined, message: "something happened" } as SentryErrorEvent],
     ["an event with no exception values", eventOf()],
-    [
-      "an exception with no stack trace",
-      eventOf(exception("Script error.", UNHANDLED, undefined)),
-    ],
+    ["an exception with no stack trace", eventOf(exception("Script error.", UNHANDLED, undefined))],
     [
       "an exception with no attributable frames",
-      eventOf(
-        exception("boom", UNHANDLED, frames("<anonymous>", "[native code]"))
-      ),
+      eventOf(exception("boom", UNHANDLED, frames("<anonymous>", "[native code]"))),
     ],
     [
       "an exception with frames but no filenames",
@@ -207,10 +178,7 @@ describe("isThirdPartyScriptError", () => {
         stacktrace: { frames: [{ function: "b", in_app: true }] },
       }),
     ],
-    [
-      "an exception with no mechanism",
-      eventOf(exception("boom", undefined, SSE_ERROR_FRAMES)),
-    ],
+    ["an exception with no mechanism", eventOf(exception("boom", undefined, SSE_ERROR_FRAMES))],
   ])("keeps %s", (_label, event) => {
     expect(isThirdPartyScriptError(event)).toBe(false);
   });
@@ -221,9 +189,9 @@ describe("isThirdPartyScriptError", () => {
       exception(
         "failed to build transaction",
         { type: "chained", handled: true, parent_id: 0 },
-        frames("app:///_next/static/chunks/app/page-abc123.js")
+        frames("app:///_next/static/chunks/app/page-abc123.js"),
       ),
-      exception("func sseError not found", UNHANDLED, SSE_ERROR_FRAMES)
+      exception("func sseError not found", UNHANDLED, SSE_ERROR_FRAMES),
     );
 
     expect(isThirdPartyScriptError(event)).toBe(false);
@@ -231,12 +199,8 @@ describe("isThirdPartyScriptError", () => {
 
   it("drops a chained error that is third party the whole way down", () => {
     const event = eventOf(
-      exception(
-        "provider bridge failed",
-        { type: "chained", handled: true, parent_id: 0 },
-        frames("app:///inpage.js")
-      ),
-      exception("func sseError not found", UNHANDLED, SSE_ERROR_FRAMES)
+      exception("provider bridge failed", { type: "chained", handled: true, parent_id: 0 }, frames("app:///inpage.js")),
+      exception("func sseError not found", UNHANDLED, SSE_ERROR_FRAMES),
     );
 
     expect(isThirdPartyScriptError(event)).toBe(true);
@@ -245,9 +209,7 @@ describe("isThirdPartyScriptError", () => {
   it("treats any root-level script under app:/// as third party", () => {
     // Documents the assumption behind the `app:///` pattern: `public/` serves no root-level
     // `.js`, so adding one means revisiting THIRD_PARTY_FILENAME_PATTERNS.
-    const event = eventOf(
-      exception("boom", UNHANDLED, frames("app:///some-root-script.js"))
-    );
+    const event = eventOf(exception("boom", UNHANDLED, frames("app:///some-root-script.js")));
 
     expect(isThirdPartyScriptError(event)).toBe(true);
   });

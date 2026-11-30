@@ -1,4 +1,5 @@
 import { getAddressEncoder, type Address } from "@solana/kit";
+
 import { decodeWalletStakeAccount } from "../stakeAccounts";
 
 const ACCOUNT = "Stake11111111111111111111111111111111111111" as Address;
@@ -8,10 +9,7 @@ const VOTER = "Vote111111111111111111111111111111111111111" as Address;
 const NEVER_DEACTIVATED = 18_446_744_073_709_551_615n;
 
 /** Raw StakeStateV2 bytes as the stake program lays them out. */
-function stakeAccountData(
-  variant: number,
-  delegation?: { deactivationEpoch: bigint; stake: bigint },
-) {
+function stakeAccountData(variant: number, delegation?: { deactivationEpoch: bigint; stake: bigint }) {
   const data = new Uint8Array(200);
   const view = new DataView(data.buffer);
   view.setUint32(0, variant, true);
@@ -46,11 +44,7 @@ describe("decodeWalletStakeAccount", () => {
 
   it("distinguishes an account that is deactivating from one that has cooled down", () => {
     const deactivatedAt = (epoch: bigint) =>
-      decodeWalletStakeAccount(
-        ACCOUNT,
-        stakeAccountData(2, { deactivationEpoch: epoch, stake: 1n }),
-        900n,
-      )?.state;
+      decodeWalletStakeAccount(ACCOUNT, stakeAccountData(2, { deactivationEpoch: epoch, stake: 1n }), 900n)?.state;
 
     expect(deactivatedAt(900n)).toBe("deactivating");
     expect(deactivatedAt(899n)).toBe("cooldown");

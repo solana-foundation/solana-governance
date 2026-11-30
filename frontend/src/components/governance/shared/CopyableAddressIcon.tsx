@@ -1,8 +1,9 @@
 "use client";
 
+import { CheckIcon, CopyIcon } from "lucide-react";
+
 import { useCopyToClipboard } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { CheckIcon, CopyIcon } from "lucide-react";
 
 interface CopyableAddressProps {
   address: string;
@@ -11,12 +12,7 @@ interface CopyableAddressProps {
   size?: number;
 }
 
-export function CopyableAddressIcon({
-  address,
-  copyLabel = "Copy",
-  className,
-  size,
-}: CopyableAddressProps) {
+export function CopyableAddressIcon({ address, copyLabel = "Copy", className, size }: CopyableAddressProps) {
   const { copied, copyToClipboard } = useCopyToClipboard();
 
   return (

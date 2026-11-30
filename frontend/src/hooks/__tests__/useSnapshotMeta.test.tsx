@@ -1,6 +1,6 @@
-import * as React from "react";
-import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import * as React from "react";
 
 const mockFetchNcnJson = jest.fn();
 
@@ -34,9 +34,7 @@ function makeWrapper() {
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: React.ReactNode }) {
-    return (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   };
 }
 
@@ -55,7 +53,7 @@ beforeEach(() => {
         slots
           .split(",")
           .map(BigInt)
-          .filter((slot) => slot !== PRUNED_SLOT)
+          .filter(slot => slot !== PRUNED_SLOT)
           .map(metaFor),
       );
     }
@@ -102,10 +100,7 @@ describe("useSnapshotMetas", () => {
   it("asks for every slot in a single request", async () => {
     // One request per row would exhaust the verifier's burst limit on a page
     // holding more proposals than the limit allows.
-    const { result } = renderHook(
-      () => useSnapshotMetas([500n, 600n, 500n, 800n]),
-      { wrapper: makeWrapper() },
-    );
+    const { result } = renderHook(() => useSnapshotMetas([500n, 600n, 500n, 800n]), { wrapper: makeWrapper() });
 
     await waitFor(() => expect(result.current.bySlot.size).toBe(3));
     expect(mockFetchNcnJson).toHaveBeenCalledTimes(1);

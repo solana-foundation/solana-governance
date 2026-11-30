@@ -8,9 +8,7 @@ type CollisionResult = {
 };
 
 export function useLabelCollisions(count: number): CollisionResult {
-  const movingRefs = useRef(
-    Array.from({ length: count }, () => createRef<HTMLDivElement>())
-  );
+  const movingRefs = useRef(Array.from({ length: count }, () => createRef<HTMLDivElement>()));
   const fixedRef = useRef<HTMLDivElement>(null);
   const [collidingIndices, setCollidingIndices] = useState<number[]>([]);
 

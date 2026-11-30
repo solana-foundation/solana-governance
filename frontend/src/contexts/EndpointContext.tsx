@@ -1,17 +1,11 @@
 "use client";
 
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
 import { setTag } from "@sentry/nextjs";
 import { useQueryClient } from "@tanstack/react-query";
-import type { RpcNetwork } from "@/types";
+import React, { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
 import { getRpcProxyUrl } from "@/lib/getRpcProxyUrl";
+import type { RpcNetwork } from "@/types";
 
 interface EndpointContextType {
   network: RpcNetwork;
@@ -20,9 +14,7 @@ interface EndpointContextType {
   resetToDefault: () => void;
 }
 
-const EndpointContext = createContext<EndpointContextType | undefined>(
-  undefined,
-);
+const EndpointContext = createContext<EndpointContextType | undefined>(undefined);
 
 const DEFAULT_NETWORK: RpcNetwork = "mainnet";
 const STORAGE_KEY = "solana-rpc-cluster";

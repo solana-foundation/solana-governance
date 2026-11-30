@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+
 import { useProposalDocument } from "@/hooks";
+
 import { ProposalSummaryMarkdown } from "./ProposalSummaryMarkdown";
 
 interface Props {

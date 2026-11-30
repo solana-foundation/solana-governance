@@ -1,9 +1,4 @@
-import {
-  AccountRole,
-  address,
-  getU32Encoder,
-  type Instruction,
-} from "@solana/kit";
+import { AccountRole, address, getU32Encoder, type Instruction } from "@solana/kit";
 
 // The support_proposal handler re-tallies the whole supporter list on every
 // call, so its cost is linear in `num_supporters`. Requesting a flat worst case
@@ -55,25 +50,18 @@ export function supportComputeUnitLimit(numSupporters: number): number {
     SUPPORT_CU_PER_SUPPORTER * Math.max(0, numSupporters) +
     SUPPORT_CU_ACTIVATION +
     SUPPORT_CU_BUMP_SEARCH;
-  const withHeadroom = Math.ceil(
-    (modelled * (100 + SUPPORT_CU_HEADROOM_PERCENT)) / 100,
-  );
+  const withHeadroom = Math.ceil((modelled * (100 + SUPPORT_CU_HEADROOM_PERCENT)) / 100);
   return Math.min(withHeadroom, MAX_COMPUTE_UNIT_LIMIT);
 }
 
-const COMPUTE_BUDGET_PROGRAM_ADDRESS = address(
-  "ComputeBudget111111111111111111111111111111",
-);
+const COMPUTE_BUDGET_PROGRAM_ADDRESS = address("ComputeBudget111111111111111111111111111111");
 const SET_COMPUTE_UNIT_LIMIT_DISCRIMINATOR = 2;
 
 /** Builds the Compute Budget instruction that requests `units` compute units. */
 export function buildSetComputeUnitLimitInstruction(units: number): Instruction {
   return {
     accounts: [] as { address: ReturnType<typeof address>; role: AccountRole }[],
-    data: new Uint8Array([
-      SET_COMPUTE_UNIT_LIMIT_DISCRIMINATOR,
-      ...getU32Encoder().encode(units),
-    ]),
+    data: new Uint8Array([SET_COMPUTE_UNIT_LIMIT_DISCRIMINATOR, ...getU32Encoder().encode(units)]),
     programAddress: COMPUTE_BUDGET_PROGRAM_ADDRESS,
   };
 }

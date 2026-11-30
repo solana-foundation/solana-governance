@@ -1,8 +1,10 @@
 import { address, createSolanaRpc, type Address } from "@solana/kit";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { resolveSignerVoteAccount } from "@/lib/governance/voteDelegations";
+
 import { rawVoteAccountsQueryOptions } from "./useRawVoteAccounts";
 
 /**
@@ -17,14 +19,8 @@ export function useResolveSignerVoteAccount() {
 
   return useCallback(
     async (signer: string): Promise<Address> => {
-      const voteAccounts = await queryClient.fetchQuery(
-        rawVoteAccountsQueryOptions(endpointUrl),
-      );
-      return resolveSignerVoteAccount(
-        createSolanaRpc(endpointUrl),
-        voteAccounts,
-        address(signer),
-      );
+      const voteAccounts = await queryClient.fetchQuery(rawVoteAccountsQueryOptions(endpointUrl));
+      return resolveSignerVoteAccount(createSolanaRpc(endpointUrl), voteAccounts, address(signer));
     },
     [endpointUrl, queryClient],
   );

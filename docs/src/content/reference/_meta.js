@@ -1,14 +1,14 @@
 export default {
   index: {
-    title: 'Overview',
+    title: "Overview",
   },
-  'program-ids': {
-    title: 'Program IDs',
+  "program-ids": {
+    title: "Program IDs",
   },
   arguments: {
-    title: 'CLI Arguments',
+    title: "CLI Arguments",
   },
   errors: {
-    title: 'Error Codes',
+    title: "Error Codes",
   },
 };

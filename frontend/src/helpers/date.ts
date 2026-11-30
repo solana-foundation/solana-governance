@@ -1,5 +1,7 @@
 import { createSolanaRpc } from "@solana/kit";
+
 import type { EpochInfoData } from "@/hooks/useEpochInfo";
+
 import { bigintToSafeNumber } from "./bigint";
 
 const DEFAULT_SLOT_TIME_MS = 350;
@@ -11,9 +13,7 @@ const MAX_PLAUSIBLE_SLOT_TIME_MS = 1_000;
  * Calculates a slot-duration estimate weighted by the number of slots in each RPC sample.
  * Falls back to the configured 350ms slot time when an RPC omits or returns unusable samples.
  */
-export function estimateSlotTimeMs(
-  samples: ReadonlyArray<{ numSlots: bigint; samplePeriodSecs: number }>,
-): number {
+export function estimateSlotTimeMs(samples: ReadonlyArray<{ numSlots: bigint; samplePeriodSecs: number }>): number {
   const totals = samples.reduce(
     (acc, sample) => {
       if (sample.numSlots > 0n && sample.samplePeriodSecs > 0) {
@@ -59,7 +59,7 @@ export async function epochToDate(
   epoch: bigint,
   epochInfo: EpochInfoData["epochInfo"],
   epochSchedule: EpochInfoData["epochSchedule"],
-  endpoint: string
+  endpoint: string,
 ): Promise<Date> {
   const rpc = createSolanaRpc(endpoint);
 
@@ -98,13 +98,9 @@ export async function epochToDate(
 
   let currentBlockTime = Date.now();
   if (blockTimeResult.status === "fulfilled" && blockTimeResult.value !== null) {
-    currentBlockTime =
-      bigintToSafeNumber(blockTimeResult.value, "block time") * 1_000;
+    currentBlockTime = bigintToSafeNumber(blockTimeResult.value, "block time") * 1_000;
   } else {
-    console.warn(
-      "Failed to get block time for current epoch",
-      epochInfo.absoluteSlot,
-    );
+    console.warn("Failed to get block time for current epoch", epochInfo.absoluteSlot);
   }
 
   const slotTimeMs =
@@ -113,14 +109,10 @@ export async function epochToDate(
       : DEFAULT_SLOT_TIME_MS;
 
   if (performanceSamplesResult.status === "rejected") {
-    console.warn(
-      "Failed to get recent performance samples; using the default slot time",
-    );
+    console.warn("Failed to get recent performance samples; using the default slot time");
   }
 
-  const estimatedTime =
-    currentBlockTime +
-    bigintToSafeNumber(slotsUntilTarget, "slot delta") * slotTimeMs;
+  const estimatedTime = currentBlockTime + bigintToSafeNumber(slotsUntilTarget, "slot delta") * slotTimeMs;
 
   return new Date(estimatedTime);
 }
@@ -131,14 +123,10 @@ export async function epochToDate(
  */
 export function getFirstSlotInEpoch(
   epoch: bigint,
-  schedule: Pick<
-    EpochInfoData["epochSchedule"],
-    "firstNormalEpoch" | "firstNormalSlot" | "slotsPerEpoch" | "warmup"
-  >,
+  schedule: Pick<EpochInfoData["epochSchedule"], "firstNormalEpoch" | "firstNormalSlot" | "slotsPerEpoch" | "warmup">,
 ): bigint {
   if (!schedule.warmup || epoch >= schedule.firstNormalEpoch) {
-    return schedule.firstNormalSlot +
-      (epoch - schedule.firstNormalEpoch) * schedule.slotsPerEpoch;
+    return schedule.firstNormalSlot + (epoch - schedule.firstNormalEpoch) * schedule.slotsPerEpoch;
   }
 
   let firstSlot = 0n;
@@ -158,10 +146,7 @@ export const getHoursLeft = (futureDate: Date) => {
   return diffHours;
 };
 
-export function calculateVotingEndsIn(
-  endTime: string | null,
-  nowMs: number = Date.now(),
-): string | null {
+export function calculateVotingEndsIn(endTime: string | null, nowMs: number = Date.now()): string | null {
   if (!endTime) return null;
 
   const now = new Date(nowMs);

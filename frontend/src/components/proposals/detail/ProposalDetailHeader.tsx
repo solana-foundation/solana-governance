@@ -1,33 +1,28 @@
 "use client";
 
+import { useConnector } from "@solana/connector/react";
+import { CheckIcon, CopyIcon, Github } from "lucide-react";
 import Link from "next/link";
+
+import { AppButton } from "@/components/ui/AppButton";
+import LifecycleIndicator from "@/components/ui/LifecycleIndicator";
+import StatusBadge from "@/components/ui/StatusBadge";
+import { useModal } from "@/contexts/ModalContext";
 import { calculateTimeAgo } from "@/helpers";
 import { bigintToSafeNumber } from "@/helpers/bigint";
-import StatusBadge from "@/components/ui/StatusBadge";
-import { CheckIcon, CopyIcon, Github } from "lucide-react";
 import { useCopyToClipboard, useEpochInfo, useVoteDelegation } from "@/hooks";
-import LifecycleIndicator from "@/components/ui/LifecycleIndicator";
 import { formatAddress } from "@/lib/governance/formatters";
 import type { ProposalRecord } from "@/types";
+
 import { ProposalDescription } from "../ProposalDescription";
 import { ProposalRefLabel } from "../ProposalRefLabel";
-import { AppButton } from "@/components/ui/AppButton";
-import { useModal } from "@/contexts/ModalContext";
-import { useConnector } from "@solana/connector/react";
 
 interface ProposalDetailHeaderProps {
   proposal: ProposalRecord | undefined;
   isLoading: boolean;
 }
 
-function InfoItem({
-  label,
-  children,
-}: {
-  label: string;
-  isLoading: boolean;
-  children: React.ReactNode;
-}) {
+function InfoItem({ label, children }: { label: string; isLoading: boolean; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2">
       <p className="text-white/30 font-semibold text-xs lg:text-sm">{label}</p>
@@ -36,35 +31,28 @@ function InfoItem({
   );
 }
 
-export default function ProposalDetailHeader({
-  proposal,
-  isLoading,
-}: ProposalDetailHeaderProps) {
+export default function ProposalDetailHeader({ proposal, isLoading }: ProposalDetailHeaderProps) {
   const { copied, copyToClipboard } = useCopyToClipboard();
   const { data: epochData } = useEpochInfo();
   const { account } = useConnector();
   const publicKey = account ?? undefined;
   const { openModal } = useModal();
-  const { data: voteDelegation } = useVoteDelegation(
-    proposal?.voteAccountPubkey
-  );
+  const { data: voteDelegation } = useVoteDelegation(proposal?.voteAccountPubkey);
 
   if (isLoading) return <ProposalDetailSkeleton />;
   if (!proposal) return <div>No proposal data...</div>;
 
   const createdAgo = calculateTimeAgo(bigintToSafeNumber(proposal.creationTimestamp, "proposal creation timestamp"));
-  const votingThrough =
-    proposal.endEpoch > 0n ? proposal.endEpoch - 1n : "-";
+  const votingThrough = proposal.endEpoch > 0n ? proposal.endEpoch - 1n : "-";
   // Mirrors the program: an accepted delegation hands editing to the delegate
   // and locks the author out; otherwise only the author may edit.
   const isUpdateAuthority = voteDelegation?.delegationAccepted
     ? publicKey === voteDelegation.delegate
     : publicKey === proposal.author;
-  const canUpdateDocument = isUpdateAuthority &&
+  const canUpdateDocument =
+    isUpdateAuthority &&
     (proposal.status === "supporting" ||
-      (proposal.voting &&
-        epochData !== undefined &&
-        epochData.epochInfo.epoch < proposal.startEpoch));
+      (proposal.voting && epochData !== undefined && epochData.epochInfo.epoch < proposal.startEpoch));
 
   return (
     <div className="glass-card space-y-6 p-6">
@@ -103,9 +91,7 @@ export default function ProposalDetailHeader({
         </InfoItem>
 
         <InfoItem label="Author:" isLoading={isLoading}>
-          <span className="font-mono text-white/60 text-xs lg:text-sm">
-            {formatAddress(proposal.author, 4)}
-          </span>
+          <span className="font-mono text-white/60 text-xs lg:text-sm">{formatAddress(proposal.author, 4)}</span>
           {copied ? (
             <CheckIcon className="size-3 lg:size-4 text-green-500" />
           ) : (
@@ -123,12 +109,7 @@ export default function ProposalDetailHeader({
           <p className="text-white/60 text-xs lg:text-sm">{votingThrough}</p>
         </InfoItem>
         <InfoItem label="Link to proposal:" isLoading={isLoading}>
-          <Link
-            href={proposal.description}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:cursor-pointer"
-          >
+          <Link href={proposal.description} target="_blank" rel="noreferrer" className="hover:cursor-pointer">
             <Github className="size-6 rounded-full lg:round-none lg:size-5 text-white/60 bg-white/10 p-1 lg:p-0 lg:bg-transparent hover:text-primary duration-200 transition-colors" />
           </Link>
         </InfoItem>

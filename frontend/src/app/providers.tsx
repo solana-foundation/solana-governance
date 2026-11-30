@@ -1,20 +1,17 @@
 "use client";
 
+import { captureException } from "@sentry/nextjs";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+
 import { GET_GOVERNANCE_CONFIG, GET_PROPOSAL_DOCUMENT } from "@/helpers";
-import {
-  classifyNcnFailure,
-  isNcnProofNotFound,
-  NcnApiHttpError,
-  NcnApiNetworkError,
-} from "@/lib/ncnApi";
+import { classifyNcnFailure, isNcnProofNotFound, NcnApiHttpError, NcnApiNetworkError } from "@/lib/ncnApi";
+
 import AppWalletProvider from "../components/AppWalletProvider";
 import { EndpointProvider } from "../contexts/EndpointContext";
 import { GovernanceConfigProvider } from "../contexts/GovernanceConfigContext";
 import { NcnApiProvider } from "../contexts/NcnApiContext";
-import { captureException } from "@sentry/nextjs";
 
 const GOVERNANCE_CONFIG_PERSIST_MAX_AGE_MS = 60 * 60 * 1000; // 1 hour (aligns with useGovernanceConfig stale time)
 
@@ -41,8 +38,7 @@ export const queryClient = new QueryClient({
       // NCN requests exhaust their retries inside fetchNcnJson so mutations get the same
       // protection without retrying an entire transaction workflow. Do not multiply those
       // attempts here; retain React Query's former retry count for all other queries.
-      retry: (failureCount, error) =>
-        classifyNcnFailure(error) === undefined && failureCount < 3,
+      retry: (failureCount, error) => classifyNcnFailure(error) === undefined && failureCount < 3,
     },
   },
   queryCache: new QueryCache({
@@ -72,9 +68,7 @@ export const queryClient = new QueryClient({
 
       // The body is how we tell a router refusal from an operator's, since the status alone
       // never says which hop produced it.
-      const extra = httpError?.bodySnippet
-        ? { ncn_response_body: httpError.bodySnippet }
-        : undefined;
+      const extra = httpError?.bodySnippet ? { ncn_response_body: httpError.bodySnippet } : undefined;
 
       // Upstream being unreachable or refusing us is an infrastructure event, not a bug in the
       // app. Report it as a warning and collapse it to one issue per kind, otherwise a single
@@ -99,11 +93,7 @@ export const queryClient = new QueryClient({
         captureException(error, {
           tags: { ...tags, failure_kind: "request" },
           extra,
-          fingerprint: [
-            "ncn-request-error",
-            queryKey,
-            String(httpError.status),
-          ],
+          fingerprint: ["ncn-request-error", queryKey, String(httpError.status)],
         });
         return;
       }
@@ -119,13 +109,11 @@ const governanceConfigPersister = createAsyncStoragePersister({
   // GovernanceConfigDto deliberately retains Kit bigint values. TanStack's
   // persisted cache is JSON, so tag and revive only bigints instead of losing
   // precision by coercing them to numbers or leaving them as plain strings.
-  serialize: (client) =>
+  serialize: client =>
     JSON.stringify(client, (_key, value) =>
-      typeof value === "bigint"
-        ? { __solanaGovernanceBigint: value.toString() }
-        : value,
+      typeof value === "bigint" ? { __solanaGovernanceBigint: value.toString() } : value,
     ),
-  deserialize: (cached) =>
+  deserialize: cached =>
     JSON.parse(cached, (_key, value) =>
       value && typeof value === "object" && "__solanaGovernanceBigint" in value
         ? BigInt(value.__solanaGovernanceBigint)
@@ -142,8 +130,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
         maxAge: GOVERNANCE_CONFIG_PERSIST_MAX_AGE_MS,
         buster: GOVERNANCE_CONFIG_PERSIST_VERSION,
         dehydrateOptions: {
-          shouldDehydrateQuery: (query) =>
-            query.queryKey[0] === GET_GOVERNANCE_CONFIG,
+          shouldDehydrateQuery: query => query.queryKey[0] === GET_GOVERNANCE_CONFIG,
         },
       }}
     >

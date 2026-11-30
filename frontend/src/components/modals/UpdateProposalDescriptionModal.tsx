@@ -1,9 +1,11 @@
 "use client";
 
-import * as React from "react";
 import { useConnector } from "@solana/connector/react";
-import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import * as React from "react";
+import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
 import {
   Dialog,
   DialogContent,
@@ -12,15 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { AppButton } from "@/components/ui/AppButton";
-import ErrorMessage from "./shared/ErrorMessage";
-import { useUpdateProposalDescription } from "@/hooks";
-import {
-  ProposalDocumentValidationError,
-  validateProposalUrl,
-} from "@/lib/github";
-import { GET_ALL_PROPOSALS, GET_PROPOSAL_DOCUMENT } from "@/helpers";
 import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
+import { GET_ALL_PROPOSALS, GET_PROPOSAL_DOCUMENT } from "@/helpers";
+import { useUpdateProposalDescription } from "@/hooks";
+import { ProposalDocumentValidationError, validateProposalUrl } from "@/lib/github";
+
+import ErrorMessage from "./shared/ErrorMessage";
 
 interface Props {
   isOpen: boolean;
@@ -30,12 +29,7 @@ interface Props {
 }
 
 /** Lets a proposal author replace its document before voting starts. */
-export function UpdateProposalDescriptionModal({
-  isOpen,
-  onClose,
-  proposalId,
-  currentDescription,
-}: Props) {
+export function UpdateProposalDescriptionModal({ isOpen, onClose, proposalId, currentDescription }: Props) {
   const { account } = useConnector();
   const publicKey = account ?? undefined;
   const queryClient = useQueryClient();
@@ -82,7 +76,7 @@ export function UpdateProposalDescriptionModal({
           toast.success("Proposal document updated");
           onClose();
         },
-        onError: (reason) => {
+        onError: reason => {
           if (reason instanceof ProposalDocumentValidationError) {
             setError(`${reason.message} You may explicitly continue without document verification.`);
             setCanSkipVerification(true);
@@ -95,13 +89,11 @@ export function UpdateProposalDescriptionModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent className="app-modal-content">
         <DialogHeader>
           <DialogTitle>Update Proposal Document</DialogTitle>
-          <DialogDescription>
-            Replace the pinned GitHub markdown URL before voting begins.
-          </DialogDescription>
+          <DialogDescription>Replace the pinned GitHub markdown URL before voting begins.</DialogDescription>
         </DialogHeader>
         <form id="update-proposal-description" className="space-y-4" onSubmit={submit}>
           <label htmlFor="updated-proposal-description" className="space-y-2 text-sm font-medium text-white/80">
@@ -110,7 +102,7 @@ export function UpdateProposalDescriptionModal({
               id="updated-proposal-description"
               type="url"
               value={description}
-              onChange={(event) => {
+              onChange={event => {
                 setDescription(event.target.value);
                 setAllowUnverified(false);
                 setCanSkipVerification(false);
@@ -118,16 +110,19 @@ export function UpdateProposalDescriptionModal({
               className="input mt-1 w-full rounded-md border border-white/10 bg-white/5 px-3 py-1.5"
             />
           </label>
-          {!validation.ok && validation.errors.map((issue) => (
-            <p key={issue.code} className="text-xs text-red-400">{issue.message}</p>
-          ))}
+          {!validation.ok &&
+            validation.errors.map(issue => (
+              <p key={issue.code} className="text-xs text-red-400">
+                {issue.message}
+              </p>
+            ))}
           {error && <ErrorMessage error={error} />}
           {canSkipVerification && (
             <label className="flex items-center gap-2 text-sm text-white/70">
               <input
                 type="checkbox"
                 checked={allowUnverified}
-                onChange={(event) => setAllowUnverified(event.target.checked)}
+                onChange={event => setAllowUnverified(event.target.checked)}
               />
               Submit without document verification
             </label>

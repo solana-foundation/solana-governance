@@ -1,4 +1,4 @@
-import { Cards, Callout, Steps } from 'nextra/components'
+import { Cards, Callout, Steps } from "nextra/components";
 
 # Node Consensus Network (NCN)
 
@@ -10,17 +10,17 @@ NCN is a two-layer system:
 
 **Off-chain layer** — Each operator independently reads the Solana ledger and builds a deterministic Merkle tree of all active stake delegations across all validators. The root of this tree (plus a content hash) uniquely identifies that snapshot.
 
-**On-chain layer** — Operators submit their snapshot identities as votes to the `ncn-snapshot` Solana program. Once enough operators vote for the same snapshot (the *consensus threshold*), a `ConsensusResult` account is published on-chain. This result contains the canonical Merkle root that any program can use to verify stake proofs.
+**On-chain layer** — Operators submit their snapshot identities as votes to the `ncn-snapshot` Solana program. Once enough operators vote for the same snapshot (the _consensus threshold_), a `ConsensusResult` account is published on-chain. This result contains the canonical Merkle root that any program can use to verify stake proofs.
 
 ## Why NCN?
 
 Traditional governance systems use a trusted admin or oracle to assign voting weights. NCN replaces this with a decentralized, trust-minimized process:
 
-| Problem (centralized) | NCN Solution |
-|---|---|
-| Admin could falsify stake weights | Multiple independent operators must agree |
-| No way to verify a weight on-chain | Anyone can verify with a Merkle proof |
-| Single point of failure | Operator set can continue if some go offline |
+| Problem (centralized)                  | NCN Solution                                    |
+| -------------------------------------- | ----------------------------------------------- |
+| Admin could falsify stake weights      | Multiple independent operators must agree       |
+| No way to verify a weight on-chain     | Anyone can verify with a Merkle proof           |
+| Single point of failure                | Operator set can continue if some go offline    |
 | Delegators can't prove stake ownership | Stake accounts included in two-tier Merkle tree |
 
 ## System Architecture
@@ -88,9 +88,9 @@ The `svmgov` program's `support_proposal` instruction references the `ConsensusR
 
 ## Key Program IDs
 
-| Program | Address |
-|---|---|
-| `ncn-snapshot` | `ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf` |
+| Program                   | Address                                       |
+| ------------------------- | --------------------------------------------- |
+| `ncn-snapshot`            | `ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf` |
 | `svmgov` (references ncn) | `govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU` |
 
 ## Explore

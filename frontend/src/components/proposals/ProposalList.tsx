@@ -1,11 +1,13 @@
 "use client";
 
-import FilterPanel from "./FilterPanel";
-import ProposalCard, { ProposalCardSkeleton } from "./ProposalCard";
+import { useMemo, useState } from "react";
+
 import { useProposals } from "@/hooks";
 import { useSnapshotMetas } from "@/hooks/useSnapshotMeta";
+
+import FilterPanel from "./FilterPanel";
+import ProposalCard, { ProposalCardSkeleton } from "./ProposalCard";
 import { FilterState } from "./ProposalFilterModal";
-import { useMemo, useState } from "react";
 
 export default function ProposalList() {
   // const [showEligibleOnly, setShowEligibleOnly] = useState(false);
@@ -21,25 +23,15 @@ export default function ProposalList() {
 
   const { data: proposals = [], isLoading } = useProposals();
 
-  const snapshotSlots = useMemo(
-    () => proposals.map((proposal) => proposal.snapshotSlot),
-    [proposals],
-  );
-  const { bySlot: snapshotMetasBySlot, isLoading: isLoadingSnapshotMeta } =
-    useSnapshotMetas(snapshotSlots);
+  const snapshotSlots = useMemo(() => proposals.map(proposal => proposal.snapshotSlot), [proposals]);
+  const { bySlot: snapshotMetasBySlot, isLoading: isLoadingSnapshotMeta } = useSnapshotMetas(snapshotSlots);
 
   const filteredProposals = useMemo(() => {
-    return proposals.filter((proposal) => {
-      if (
-        filterState.status !== "all" &&
-        proposal.status.toLowerCase() !== filterState.status
-      ) {
+    return proposals.filter(proposal => {
+      if (filterState.status !== "all" && proposal.status.toLowerCase() !== filterState.status) {
         return false;
       }
-      if (
-        searchQuery &&
-        !proposal.title.toLowerCase().includes(searchQuery.toLowerCase())
-      ) {
+      if (searchQuery && !proposal.title.toLowerCase().includes(searchQuery.toLowerCase())) {
         return false;
       }
       return true;
@@ -64,7 +56,7 @@ export default function ProposalList() {
         </>
       ) : (
         <div className="space-y-4">
-          {filteredProposals.map((proposal) => (
+          {filteredProposals.map(proposal => (
             <ProposalCard
               key={proposal.id}
               proposal={proposal}
@@ -76,9 +68,7 @@ export default function ProposalList() {
       )}
 
       {!isLoading && filteredProposals.length === 0 && (
-        <div className="text-center py-12 text-dao-color-gray text-default">
-          No proposals available.
-        </div>
+        <div className="text-center py-12 text-dao-color-gray text-default">No proposals available.</div>
       )}
     </div>
   );

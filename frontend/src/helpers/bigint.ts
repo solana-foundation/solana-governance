@@ -12,11 +12,7 @@ export function bigintToSafeNumber(value: bigint, context: string): number {
 }
 
 /** Formats a bigint ratio as a decimal percentage without a Number coercion. */
-export function formatBigintPercentage(
-  numerator: bigint,
-  denominator: bigint,
-  decimalPlaces = 2,
-): string {
+export function formatBigintPercentage(numerator: bigint, denominator: bigint, decimalPlaces = 2): string {
   if (denominator === 0n) return "0.00";
   const scale = 10n ** BigInt(decimalPlaces);
   const scaled = (numerator * 100n * scale) / denominator;
@@ -34,8 +30,5 @@ const PERCENTAGE_SCALE = 10_000_000_000n;
  */
 export function bigintPercentage(numerator: bigint, denominator: bigint): number {
   if (denominator === 0n) return 0;
-  return (
-    Number((numerator * 100n * PERCENTAGE_SCALE) / denominator) /
-    Number(PERCENTAGE_SCALE)
-  );
+  return Number((numerator * 100n * PERCENTAGE_SCALE) / denominator) / Number(PERCENTAGE_SCALE);
 }

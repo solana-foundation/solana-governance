@@ -3,7 +3,9 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+
 import { isThirdPartyScriptError } from "@/lib/sentryFilters";
+
 import { env } from "./env";
 
 Sentry.init({

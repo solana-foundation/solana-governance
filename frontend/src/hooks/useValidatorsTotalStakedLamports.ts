@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+
 import { useGetValidators } from "./useGetValidators";
 
 /**
@@ -17,10 +18,7 @@ export const useValidatorsTotalStakedLamports = () => {
       return undefined;
     }
 
-    return validators.reduce(
-      (sum, validator) => sum + validator.activated_stake,
-      0n,
-    );
+    return validators.reduce((sum, validator) => sum + validator.activated_stake, 0n);
   }, [validators]);
 
   return {

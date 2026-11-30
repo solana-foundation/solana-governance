@@ -1,15 +1,13 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { StakeAccountStatus } from "@/components/governance/staker/StakeAccountStatus";
-import { CopyableAddress } from "@/components/governance/shared/CopyableAddress";
-import {
-  formatLamportsDisplay,
-  formatAddress,
-} from "@/lib/governance/formatters";
-import { SortableHeaderButton } from "@/components/governance/shared/SortableHeaderButton";
-import { StakeAccountData } from "@/types/stakeAccounts";
 import { ChevronDown } from "lucide-react";
+
+import { CopyableAddress } from "@/components/governance/shared/CopyableAddress";
+import { SortableHeaderButton } from "@/components/governance/shared/SortableHeaderButton";
+import { StakeAccountStatus } from "@/components/governance/staker/StakeAccountStatus";
+import { formatLamportsDisplay, formatAddress } from "@/lib/governance/formatters";
+import { StakeAccountData } from "@/types/stakeAccounts";
 
 export const columns: ColumnDef<StakeAccountData>[] = [
   {
@@ -21,17 +19,11 @@ export const columns: ColumnDef<StakeAccountData>[] = [
         <>
           {/* Mobile: Simple text without copy button */}
           <div className="sm:hidden">
-            <p className="font-mono text-white/90 text-xs">
-              {formatAddress(account)}
-            </p>
+            <p className="font-mono text-white/90 text-xs">{formatAddress(account)}</p>
           </div>
           {/* Desktop: Full CopyableAddress component */}
           <div className="hidden sm:block">
-            <CopyableAddress
-              address={account}
-              shortenedLength={4}
-              copyLabel="Copy full address"
-            />
+            <CopyableAddress address={account} shortenedLength={4} copyLabel="Copy full address" />
           </div>
         </>
       );
@@ -59,11 +51,7 @@ export const columns: ColumnDef<StakeAccountData>[] = [
 
       return (
         <div className="hidden sm:block">
-          <CopyableAddress
-            address={validator}
-            shortenedLength={8}
-            copyLabel="Copy vote account"
-          />
+          <CopyableAddress address={validator} shortenedLength={8} copyLabel="Copy vote account" />
         </div>
       );
     },
@@ -82,9 +70,7 @@ export const columns: ColumnDef<StakeAccountData>[] = [
     cell: ({ row }) => (
       <div className="flex justify-end">
         <ChevronDown
-          className={`size-4 text-white/60 transition-transform ${
-            row.getIsExpanded() ? "rotate-180" : "rotate-0"
-          }`}
+          className={`size-4 text-white/60 transition-transform ${row.getIsExpanded() ? "rotate-180" : "rotate-0"}`}
           aria-hidden
         />
       </div>

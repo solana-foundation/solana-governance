@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { useProposals } from "./useProposals";
+
+import { GetVoteOverrideFilters } from "@/data";
 import { getVoteProposals } from "@/data/getVoteProposals";
 import { StakeAccountData } from "@/types/stakeAccounts";
-import { useVoteOverrideAccounts } from "./useVoteOverrideAccounts";
-import { GetVoteOverrideFilters } from "@/data";
 
-function buildVoteOverrideFilters(
-  stakeAccount: StakeAccountData
-): GetVoteOverrideFilters {
+import { useProposals } from "./useProposals";
+import { useVoteOverrideAccounts } from "./useVoteOverrideAccounts";
+
+function buildVoteOverrideFilters(stakeAccount: StakeAccountData): GetVoteOverrideFilters {
   return [
     {
       name: "stakeAccount",
@@ -16,21 +16,13 @@ function buildVoteOverrideFilters(
   ];
 }
 
-export const useStakerVotedProposals = (
-  stakeAccount: StakeAccountData,
-  enabled = true
-) => {
+export const useStakerVotedProposals = (stakeAccount: StakeAccountData, enabled = true) => {
   const voteOverrideFilters = buildVoteOverrideFilters(stakeAccount);
-  const { data: voteOverrideAccounts, isLoading: isLoadingVotes } =
-    useVoteOverrideAccounts(voteOverrideFilters);
+  const { data: voteOverrideAccounts, isLoading: isLoadingVotes } = useVoteOverrideAccounts(voteOverrideFilters);
 
   const { data: proposals, isLoading: isLoadingProposals } = useProposals();
 
-  const dependenciesReady =
-    !!voteOverrideAccounts &&
-    !isLoadingVotes &&
-    !!proposals &&
-    !isLoadingProposals;
+  const dependenciesReady = !!voteOverrideAccounts && !isLoadingVotes && !!proposals && !isLoadingProposals;
 
   return useQuery({
     staleTime: 1000 * 120, // 2 minutes

@@ -1,6 +1,6 @@
-import * as React from "react";
-import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderHook, waitFor } from "@testing-library/react";
+import * as React from "react";
 
 const mockEpochToDate = jest.fn();
 const mockUseEpochInfo = jest.fn();
@@ -42,9 +42,7 @@ function makeWrapper() {
     defaultOptions: { queries: { retry: false } },
   });
   return function Wrapper({ children }: { children: React.ReactNode }) {
-    return (
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
-    );
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   };
 }
 
@@ -102,8 +100,6 @@ describe("useEpochToDate", () => {
     renderHook(() => useEpochToDate(1024n), { wrapper });
 
     await waitFor(() => expect(mockEpochToDate).toHaveBeenCalledTimes(2));
-    expect(mockEpochToDate.mock.calls.map((call) => call[0])).toEqual([
-      1021n, 1024n,
-    ]);
+    expect(mockEpochToDate.mock.calls.map(call => call[0])).toEqual([1021n, 1024n]);
   });
 });

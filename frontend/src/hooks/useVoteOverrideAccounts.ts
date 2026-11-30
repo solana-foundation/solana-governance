@@ -1,12 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getVoteOverrideAccounts, GetVoteOverrideFilters } from "@/data";
 import { GET_WALLET_VOTE_OVERRIDE_ACCOUNTS } from "@/helpers";
-import { useQuery } from "@tanstack/react-query";
 
-export const useVoteOverrideAccounts = (
-  filters: GetVoteOverrideFilters,
-  enabled = true
-) => {
+export const useVoteOverrideAccounts = (filters: GetVoteOverrideFilters, enabled = true) => {
   const { endpointUrl: endpoint } = useEndpoint();
 
   return useQuery({

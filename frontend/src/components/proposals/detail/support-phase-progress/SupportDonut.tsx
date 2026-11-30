@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
 import { useSpring, animated, to } from "@react-spring/web";
 import { CircleCheck } from "lucide-react";
+import { useMemo } from "react";
+
 import { formatSOL } from "@/lib/governance/formatters";
+
 import { DONUT_CONFIG, DonutChartBase } from "../shared/DonutChartBase";
 
 /**
@@ -24,15 +26,8 @@ interface SupportDonutProps {
   remainingLamports: bigint;
 }
 
-export function SupportDonut({
-  progressPercent,
-  isThresholdMet,
-  remainingLamports,
-}: SupportDonutProps) {
-  const remainingSol = useMemo(
-    () => formatSOL(remainingLamports),
-    [remainingLamports]
-  );
+export function SupportDonut({ progressPercent, isThresholdMet, remainingLamports }: SupportDonutProps) {
+  const remainingSol = useMemo(() => formatSOL(remainingLamports), [remainingLamports]);
 
   // Clamp display to 100% for the arc (even if progress > 100%)
   const displayPercent = Math.min(progressPercent, 100) / 100;
@@ -44,17 +39,10 @@ export function SupportDonut({
     config: { mass: 1, tension: 170, friction: 26 },
   });
 
-  const arcLength = to([progress], (p) => p * DONUT_CONFIG.circumference);
+  const arcLength = to([progress], p => p * DONUT_CONFIG.circumference);
 
   const gradients = (
-    <linearGradient
-      id="supportGradient"
-      gradientUnits="userSpaceOnUse"
-      x1="60"
-      y1="10"
-      x2="60"
-      y2="110"
-    >
+    <linearGradient id="supportGradient" gradientUnits="userSpaceOnUse" x1="60" y1="10" x2="60" y2="110">
       <stop offset="0%" stopColor="#004CC7" />
       <stop offset="100%" stopColor="#11C67D" />
     </linearGradient>
@@ -63,19 +51,13 @@ export function SupportDonut({
   const centerContent = isThresholdMet ? (
     <>
       <CircleCheck className="size-8 text-emerald-400" aria-hidden="true" />
-      <span className="mt-2 text-sm font-medium text-emerald-400">
-        Threshold reached
-      </span>
+      <span className="mt-2 text-sm font-medium text-emerald-400">Threshold reached</span>
     </>
   ) : (
     <>
-      <span className="text-2xl font-semibold text-foreground md:text-3xl">
-        {progressPercent.toFixed(1)}%
-      </span>
+      <span className="text-2xl font-semibold text-foreground md:text-3xl">{progressPercent.toFixed(1)}%</span>
       <span className="text-sm text-gray-400">reached</span>
-      <span className="mt-1 text-xs font-medium text-primary">
-        {remainingSol} SOL needed
-      </span>
+      <span className="mt-1 text-xs font-medium text-primary">{remainingSol} SOL needed</span>
     </>
   );
 
@@ -89,10 +71,7 @@ export function SupportDonut({
         stroke="url(#supportGradient)"
         strokeWidth={DONUT_CONFIG.strokeWidth}
         strokeLinecap="round"
-        strokeDasharray={to(
-          [arcLength],
-          (l) => `${l} ${DONUT_CONFIG.circumference}`
-        )}
+        strokeDasharray={to([arcLength], l => `${l} ${DONUT_CONFIG.circumference}`)}
       />
     </DonutChartBase>
   );

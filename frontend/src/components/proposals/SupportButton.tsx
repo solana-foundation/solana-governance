@@ -1,11 +1,13 @@
-import { useModal } from "@/contexts/ModalContext";
-import { AppButton } from "../ui/AppButton";
 import { useConnector } from "@solana/connector/react";
-import { useWalletRole } from "@/hooks";
-import { ProposalStatus, WalletRole } from "@/types";
-import { useHasUserSupported } from "@/hooks/useHasUserSupported";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { toast } from "sonner";
+
+import { useModal } from "@/contexts/ModalContext";
+import { useWalletRole } from "@/hooks";
+import { useHasUserSupported } from "@/hooks/useHasUserSupported";
+import { ProposalStatus, WalletRole } from "@/types";
+
+import { AppButton } from "../ui/AppButton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 interface Props {
   proposalId?: string;
@@ -13,29 +15,17 @@ interface Props {
   disabled?: boolean;
 }
 
-export const SupportButton = ({
-  proposalId,
-  proposalStatus,
-  disabled: disabledProps,
-}: Props) => {
+export const SupportButton = ({ proposalId, proposalStatus, disabled: disabledProps }: Props) => {
   const { openModal } = useModal();
   const { account, isConnected: connected } = useConnector();
   const publicKey = account ?? undefined;
   const { walletRole } = useWalletRole(publicKey);
 
-  const { data: hasUserSupported, isLoading: isLoadingHasUserSupported } =
-    useHasUserSupported(proposalId);
+  const { data: hasUserSupported, isLoading: isLoadingHasUserSupported } = useHasUserSupported(proposalId);
 
-  const isValidator = [WalletRole.VALIDATOR, WalletRole.BOTH].includes(
-    walletRole
-  );
+  const isValidator = [WalletRole.VALIDATOR, WalletRole.BOTH].includes(walletRole);
 
-  const disabled =
-    disabledProps ||
-    isLoadingHasUserSupported ||
-    hasUserSupported ||
-    !connected ||
-    !isValidator;
+  const disabled = disabledProps || isLoadingHasUserSupported || hasUserSupported || !connected || !isValidator;
 
   const isSupporting = proposalStatus === "supporting";
 
@@ -48,8 +38,7 @@ export const SupportButton = ({
     tooltipText = "You have already supported this proposal";
   }
 
-  const showTooltip =
-    !(connected && publicKey && isValidator) || hasUserSupported;
+  const showTooltip = !(connected && publicKey && isValidator) || hasUserSupported;
 
   if (!isSupporting) {
     return null;

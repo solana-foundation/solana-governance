@@ -29,46 +29,46 @@ export type NetworkMetaResponse = {
  * the wire; a caller that needs `total_active_stake` exact asks `fetchNcnJson`
  * to read it losslessly, which yields a decimal string instead.
  */
-export type NetworkMetaWireResponse = Omit<
-  NetworkMetaResponse,
-  "slot" | "total_active_stake"
-> & {
+export type NetworkMetaWireResponse = Omit<NetworkMetaResponse, "slot" | "total_active_stake"> & {
   slot: number | string;
   total_active_stake?: number | string | null;
 };
 
-export function deserializeNetworkMeta(
-  meta: NetworkMetaWireResponse,
-): NetworkMetaResponse {
+export function deserializeNetworkMeta(meta: NetworkMetaWireResponse): NetworkMetaResponse {
   return {
     ...meta,
     slot: BigInt(meta.slot),
-    total_active_stake:
-      meta.total_active_stake == null
-        ? null
-        : BigInt(meta.total_active_stake),
+    total_active_stake: meta.total_active_stake == null ? null : BigInt(meta.total_active_stake),
   };
 }
 export type VoterSummaryResponse = {
-  network: string; snapshot_slot: number; voting_wallet: string;
+  network: string;
+  snapshot_slot: number;
+  voting_wallet: string;
   stake_accounts: { active_stake: number; stake_account: string; vote_account: string }[];
   vote_accounts: { activeStake: number; voteAccount: string }[];
 };
 
 export function getVoteAccountProof(voteAccount: string, network: string, slot: bigint, ncnApiUrl?: string) {
-  return fetchNcnJson<VoteAccountProof>(`${ncnApiUrl ?? DEFAULT_NCN_API_URL}/proof/vote_account/${voteAccount}?network=${network}&slot=${slot}`, {
-    label: "vote account proof",
-    losslessIntegerFields: ["active_stake"],
-    resource: "vote-account-proof",
-  });
+  return fetchNcnJson<VoteAccountProof>(
+    `${ncnApiUrl ?? DEFAULT_NCN_API_URL}/proof/vote_account/${voteAccount}?network=${network}&slot=${slot}`,
+    {
+      label: "vote account proof",
+      losslessIntegerFields: ["active_stake"],
+      resource: "vote-account-proof",
+    },
+  );
 }
 
 export function getStakeAccountProof(stakeAccount: string, network: string, slot: bigint, ncnApiUrl?: string) {
-  return fetchNcnJson<StakeAccountProof>(`${ncnApiUrl ?? DEFAULT_NCN_API_URL}/proof/stake_account/${stakeAccount}?network=${network}&slot=${slot}`, {
-    label: "stake account proof",
-    losslessIntegerFields: ["active_stake"],
-    resource: "stake-account-proof",
-  });
+  return fetchNcnJson<StakeAccountProof>(
+    `${ncnApiUrl ?? DEFAULT_NCN_API_URL}/proof/stake_account/${stakeAccount}?network=${network}&slot=${slot}`,
+    {
+      label: "stake account proof",
+      losslessIntegerFields: ["active_stake"],
+      resource: "stake-account-proof",
+    },
+  );
 }
 
 /**
@@ -78,9 +78,7 @@ export function getStakeAccountProof(stakeAccount: string, network: string, slot
  */
 export function requireProposalSnapshotSlot(snapshotSlot: bigint): bigint {
   if (snapshotSlot <= 0n) {
-    throw new Error(
-      "Proposal has no snapshot slot; voting may not have been activated yet",
-    );
+    throw new Error("Proposal has no snapshot slot; voting may not have been activated yet");
   }
   return snapshotSlot;
 }

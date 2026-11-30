@@ -14,24 +14,24 @@ svmgov list-proposals
 
 ## Options
 
-| Option | Type | Required | Description |
-|---|---|---|---|
-| `--status` | String | No | Filter by status: `active`, `finalized`, `support` |
-| `--limit` | usize | No | Maximum number of proposals to return |
-| `--json` | flag | No | Output in JSON format instead of table |
+| Option     | Type   | Required | Description                                        |
+| ---------- | ------ | -------- | -------------------------------------------------- |
+| `--status` | String | No       | Filter by status: `active`, `finalized`, `support` |
+| `--limit`  | usize  | No       | Maximum number of proposals to return              |
+| `--json`   | flag   | No       | Output in JSON format instead of table             |
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option            | Short | Description    |
+| ----------------- | ----- | -------------- |
+| `--rpc-url <URL>` | `-r`  | Custom RPC URL |
 
 ## Status Filter Values
 
-| Value | Description |
-|---|---|
-| `active` | Proposals currently in the voting phase |
-| `support` | Proposals in the support phase (not yet voting) |
+| Value       | Description                                         |
+| ----------- | --------------------------------------------------- |
+| `active`    | Proposals currently in the voting phase             |
+| `support`   | Proposals in the support phase (not yet voting)     |
 | `finalized` | Proposals whose voting has ended and been finalized |
 
 ## Examples
@@ -58,17 +58,17 @@ svmgov list-proposals --status active --limit 5 --json
 
 ## Table Output Columns
 
-| Column | Description |
-|---|---|
-| Index | Sequential proposal number |
-| Title | Proposal title |
-| Author | Validator vote account |
-| Status | `support` / `active` / `finalized` |
-| For | Lamports voted For |
-| Against | Lamports voted Against |
-| Abstain | Lamports voted Abstain |
-| Votes | Total number of votes cast |
-| End Epoch | Epoch when voting closes |
+| Column    | Description                        |
+| --------- | ---------------------------------- |
+| Index     | Sequential proposal number         |
+| Title     | Proposal title                     |
+| Author    | Validator vote account             |
+| Status    | `support` / `active` / `finalized` |
+| For       | Lamports voted For                 |
+| Against   | Lamports voted Against             |
+| Abstain   | Lamports voted Abstain             |
+| Votes     | Total number of votes cast         |
+| End Epoch | Epoch when voting closes           |
 
 ## Related
 

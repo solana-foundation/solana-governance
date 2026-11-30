@@ -1,29 +1,23 @@
-'use client';
+"use client";
 
-import { useConnector } from '@solana/connector/react';
-import { Wallet, ChevronDown } from 'lucide-react';
+import { useConnector } from "@solana/connector/react";
+import { Wallet, ChevronDown } from "lucide-react";
 
-import { formatAddress } from '@/lib/governance/formatters';
-import { useWallet } from '@/contexts/WalletContext';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Spinner } from '@/components/ui/spinner';
-import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Spinner } from "@/components/ui/spinner";
+import { useWallet } from "@/contexts/WalletContext";
+import { formatAddress } from "@/lib/governance/formatters";
+import { cn } from "@/lib/utils";
 
-import { WalletDropdownContent } from './WalletDropdownContent';
+import { WalletDropdownContent } from "./WalletDropdownContent";
 
 interface ConnectButtonProps {
   className?: string;
 }
 
-export function ConnectButton({
-  className,
-}: ConnectButtonProps) {
+export function ConnectButton({ className }: ConnectButtonProps) {
   const { openModal } = useWallet();
   const { isConnected, isConnecting, account, connector } = useConnector();
 
@@ -33,7 +27,7 @@ export function ConnectButton({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className={cn('gap-2', className)}>
+          <Button variant="outline" size="sm" className={cn("gap-2", className)}>
             <Avatar className="size-5">
               <AvatarImage src={walletIcon} alt={connector.name} />
               <AvatarFallback>
@@ -49,11 +43,7 @@ export function ConnectButton({
           sideOffset={8}
           className="rounded-[20px] border-border bg-[#15101b] p-0 opacity-100"
         >
-          <WalletDropdownContent
-            selectedAccount={account}
-            walletIcon={walletIcon}
-            walletName={connector.name}
-          />
+          <WalletDropdownContent selectedAccount={account} walletIcon={walletIcon} walletName={connector.name} />
         </DropdownMenuContent>
       </DropdownMenu>
     );

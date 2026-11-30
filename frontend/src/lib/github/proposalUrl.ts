@@ -125,17 +125,11 @@ function repoKey(repo: GithubRepoRef): string {
   return `${repo.owner.toLowerCase()}/${repo.repo.toLowerCase()}`;
 }
 
-export function makeProposalRef(
-  number: string,
-  kind: ProposalNumberKind,
-): ProposalRef {
+export function makeProposalRef(number: string, kind: ProposalNumberKind): ProposalRef {
   return { number, kind, label: `${kind.toUpperCase()}-${number}` };
 }
 
-export function proposalRefFromFileName(
-  fileName: string,
-  config: ProposalRepoConfig,
-): ProposalRef | undefined {
+export function proposalRefFromFileName(fileName: string, config: ProposalRepoConfig): ProposalRef | undefined {
   for (const rule of config.fileRules) {
     const match = fileName.match(rule.pattern);
     if (match) return makeProposalRef(match[1], rule.kind);
@@ -144,19 +138,12 @@ export function proposalRefFromFileName(
 }
 
 /** Percent-encodes each path segment. Safe for both blob and PR-resolved fetches. */
-export function rawContentUrl(
-  repo: GithubRepoRef,
-  gitRef: string,
-  path: string,
-): string {
+export function rawContentUrl(repo: GithubRepoRef, gitRef: string, path: string): string {
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
   return `https://raw.githubusercontent.com/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/${encodeURIComponent(gitRef)}/${encodedPath}`;
 }
 
-function unsupported(
-  code: UnsupportedUrlCode,
-  reason: string,
-): ParsedProposalUrl {
+function unsupported(code: UnsupportedUrlCode, reason: string): ParsedProposalUrl {
   return { kind: "unsupported", code, reason };
 }
 
@@ -213,10 +200,7 @@ export function parseProposalUrl(rawUrl: string): ParsedProposalUrl {
   }
 
   if (kind === "tree") {
-    return unsupported(
-      "tree-or-directory",
-      "URL points at a directory listing, not a file",
-    );
+    return unsupported("tree-or-directory", "URL points at a directory listing, not a file");
   }
 
   if (kind === "pull" || kind === "pulls") {
@@ -229,17 +213,11 @@ export function parseProposalUrl(rawUrl: string): ParsedProposalUrl {
 
   return unsupported(
     "unrecognized",
-    kind
-      ? `Unrecognized GitHub URL type: /${kind}/`
-      : "URL points at a repository root, not a file",
+    kind ? `Unrecognized GitHub URL type: /${kind}/` : "URL points at a repository root, not a file",
   );
 }
 
-function blobResult(
-  repo: GithubRepoRef,
-  gitRef: string,
-  pathParts: string[],
-): ParsedProposalUrl {
+function blobResult(repo: GithubRepoRef, gitRef: string, pathParts: string[]): ParsedProposalUrl {
   const path = pathParts.join("/");
   const fileName = pathParts[pathParts.length - 1] ?? "";
   return {

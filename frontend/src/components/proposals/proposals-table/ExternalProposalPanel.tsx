@@ -1,27 +1,25 @@
 "use client";
 
-import type { MouseEvent } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { AppButton } from "@/components/ui/AppButton";
-import { GitHubIcon } from "@/components/icons/SvgIcons";
-import { Spade } from "lucide-react";
-import { useModal } from "@/contexts/ModalContext";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useConnector } from "@solana/connector/react";
+import type { Address } from "@solana/kit";
+import { Spade } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
+import { toast } from "sonner";
+
+import { GitHubIcon } from "@/components/icons/SvgIcons";
+import { AppButton } from "@/components/ui/AppButton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useModal } from "@/contexts/ModalContext";
+import { getProposalDetailPagePath } from "@/helpers/proposalPage";
+import { useChainVoteAccount, useWalletRole } from "@/hooks";
+import { getVoteModalNames } from "@/lib/governance/role-detection";
+import { ProposalRecord, ProposalStatus } from "@/types";
+
 import { ProposalDescription } from "../ProposalDescription";
 import { ProposalHeading } from "../ProposalHeading";
-import { ProposalRecord, ProposalStatus } from "@/types";
-import { useChainVoteAccount, useWalletRole } from "@/hooks";
 import { SupportButton } from "../SupportButton";
-import type { Address } from "@solana/kit";
-import { toast } from "sonner";
-import { getProposalDetailPagePath } from "@/helpers/proposalPage";
-import { getVoteModalNames } from "@/lib/governance/role-detection";
 
 const VOTE_STATE_LABEL: Record<ProposalRecord["status"], string> = {
   supporting: "Supporting",
@@ -49,16 +47,9 @@ function ProposalInfo({ proposal }: { proposal: ProposalRecord }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col justify-between gap-6">
       <div className="min-w-0 space-y-3">
-        <Link
-          href={getProposalDetailPagePath(proposal.publicKey)}
-          className="block"
-        >
+        <Link href={getProposalDetailPagePath(proposal.publicKey)} className="block">
           <h3 className="h3 whitespace-pre-wrap text-lg font-semibold tracking-tight text-white sm:text-xl hover-gradient-text transition-all duration-200">
-            <ProposalHeading
-              url={proposal.description}
-              fallback={proposal.proposalRef}
-              title={proposal.title}
-            />
+            <ProposalHeading url={proposal.description} fallback={proposal.proposalRef} title={proposal.title} />
           </h3>
         </Link>
         <ProposalDescription githubUrl={proposal.description} />
@@ -70,12 +61,7 @@ function ProposalInfo({ proposal }: { proposal: ProposalRecord }) {
         size="sm"
         className="w-fit border-white/20  text-[11px] font-medium uppercase tracking-[0.1em] text-white/70 hover:bg-white/20"
       >
-        <Link
-          href={proposal.description}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2"
-        >
+        <Link href={proposal.description} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2">
           <GitHubIcon />
           Link to proposal
         </Link>
@@ -85,12 +71,7 @@ function ProposalInfo({ proposal }: { proposal: ProposalRecord }) {
 }
 
 function LifecycleStageBar({ stage }: { stage: ProposalStatus }) {
-  const stages: ProposalStatus[] = [
-    "supporting",
-    "discussion",
-    "voting",
-    "finalized",
-  ];
+  const stages: ProposalStatus[] = ["supporting", "discussion", "voting", "finalized"];
   const activeIndex = stages.indexOf(stage);
 
   return (
@@ -122,13 +103,10 @@ function VoteActions({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
   const { isLoading: isLoadingWalletRole } = useWalletRole(publicKey);
-  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } =
-    useChainVoteAccount(publicKey);
+  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(publicKey);
 
-  const isLoadingVoteIdentity =
-    isLoadingWalletRole || isLoadingChainVoteAccount;
-  const { castModalName, modifyModalName } =
-    getVoteModalNames(chainVoteAccount);
+  const isLoadingVoteIdentity = isLoadingWalletRole || isLoadingChainVoteAccount;
+  const { castModalName, modifyModalName } = getVoteModalNames(chainVoteAccount);
 
   const isVoting = state === "voting";
 
@@ -140,9 +118,7 @@ function VoteActions({
             variant="outline"
             text="Modify Vote"
             className="w-full justify-center border-white/15 bg-white/10 text-sm font-medium text-white/75 hover:text-white"
-            disabled={
-              disabled || consensusResult === undefined || isLoadingVoteIdentity
-            }
+            disabled={disabled || consensusResult === undefined || isLoadingVoteIdentity}
             onClick={() => {
               if (consensusResult && proposalId) {
                 openModal(modifyModalName, { proposalId, consensusResult });
@@ -157,9 +133,7 @@ function VoteActions({
             variant="gradient"
             text="Cast Vote"
             className="w-full justify-center text-sm font-semibold text-foreground"
-            disabled={
-              disabled || consensusResult === undefined || isLoadingVoteIdentity
-            }
+            disabled={disabled || consensusResult === undefined || isLoadingVoteIdentity}
             onClick={() => {
               if (consensusResult && proposalId) {
                 openModal(castModalName, { proposalId, consensusResult });
@@ -172,11 +146,7 @@ function VoteActions({
           />
         </>
       )}
-      <SupportButton
-        proposalStatus={state}
-        proposalId={proposalId}
-        disabled={disabled}
-      />
+      <SupportButton proposalStatus={state} proposalId={proposalId} disabled={disabled} />
     </div>
   );
 }
@@ -194,9 +164,7 @@ function DiscussionMessage({ proposalId }: { proposalId: string }) {
         variant="outline"
         className="w-full justify-center border-white/15 bg-white/10 text-sm font-medium text-white/75 hover:text-white"
       >
-        <Link href={getProposalDetailPagePath(proposalId)}>
-          View Details
-        </Link>
+        <Link href={getProposalDetailPagePath(proposalId)}>View Details</Link>
       </AppButton>
     </div>
   );
@@ -216,9 +184,7 @@ function VotingPanel({ proposal }: { proposal: ProposalRecord }) {
           {getHeaderLabel(proposal)}
         </span>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-lg font-semibold text-white">
-            {getVoteStateLabel(proposal)}
-          </span>
+          <span className="text-lg font-semibold text-white">{getVoteStateLabel(proposal)}</span>
           <div className="w-20">
             <LifecycleStageBar stage={proposal.status} />
           </div>
@@ -240,16 +206,11 @@ function VotingPanel({ proposal }: { proposal: ProposalRecord }) {
       ) : (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span>
-              {(isSupporting || isVoting) && (
-                <VoteActions state={proposal.status} disabled />
-              )}
-            </span>
+            <span>{(isSupporting || isVoting) && <VoteActions state={proposal.status} disabled />}</span>
           </TooltipTrigger>
           <TooltipContent side="bottom">
             <p className="text-sm text-red-500/80">
-              Wallet not connected, please connect your wallet to be able to
-              perform these actions
+              Wallet not connected, please connect your wallet to be able to perform these actions
             </p>
           </TooltipContent>
         </Tooltip>
@@ -263,9 +224,7 @@ type ExternalProposalPanelProps = {
   proposal: ProposalRecord;
 };
 
-export default function ExternalProposalPanel({
-  proposal,
-}: ExternalProposalPanelProps) {
+export default function ExternalProposalPanel({ proposal }: ExternalProposalPanelProps) {
   const router = useRouter();
 
   // Whole-card click navigation is a mouse convenience; keyboard and
@@ -284,16 +243,10 @@ export default function ExternalProposalPanel({
     }
     // Disabled buttons have pointer-events: none, so their clicks land on
     // whatever is behind them; hit-test them by position instead.
-    const disabledButtons =
-      e.currentTarget.querySelectorAll<HTMLElement>("button:disabled");
-    const hitDisabledButton = Array.from(disabledButtons).some((button) => {
+    const disabledButtons = e.currentTarget.querySelectorAll<HTMLElement>("button:disabled");
+    const hitDisabledButton = Array.from(disabledButtons).some(button => {
       const rect = button.getBoundingClientRect();
-      return (
-        e.clientX >= rect.left &&
-        e.clientX <= rect.right &&
-        e.clientY >= rect.top &&
-        e.clientY <= rect.bottom
-      );
+      return e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
     });
     if (hitDisabledButton) {
       return;

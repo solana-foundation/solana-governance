@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+
 import { cn } from "@/lib/utils";
 
 function ValidatorLogoSkeleton() {
@@ -17,10 +18,7 @@ interface ValidatorLetterAvatarProps {
   accentColor: string;
 }
 
-function ValidatorLetterAvatar({
-  validatorName,
-  accentColor,
-}: ValidatorLetterAvatarProps) {
+function ValidatorLetterAvatar({ validatorName, accentColor }: ValidatorLetterAvatarProps) {
   return (
     <div
       className="flex size-8 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold uppercase text-white shadow-lg"
@@ -38,21 +36,12 @@ interface ValidatorLogoImageProps {
   accentColor: string;
 }
 
-function ValidatorLogoImage({
-  validatorImage,
-  validatorName,
-  accentColor,
-}: ValidatorLogoImageProps) {
+function ValidatorLogoImage({ validatorImage, validatorName, accentColor }: ValidatorLogoImageProps) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   if (failed) {
-    return (
-      <ValidatorLetterAvatar
-        validatorName={validatorName}
-        accentColor={accentColor}
-      />
-    );
+    return <ValidatorLetterAvatar validatorName={validatorName} accentColor={accentColor} />;
   }
 
   return (
@@ -79,18 +68,9 @@ interface ValidatorLogoProps {
   accentColor: string;
 }
 
-export function ValidatorLogo({
-  validatorName,
-  validatorImage,
-  accentColor,
-}: ValidatorLogoProps) {
+export function ValidatorLogo({ validatorName, validatorImage, accentColor }: ValidatorLogoProps) {
   if (!validatorImage) {
-    return (
-      <ValidatorLetterAvatar
-        validatorName={validatorName}
-        accentColor={accentColor}
-      />
-    );
+    return <ValidatorLetterAvatar validatorName={validatorName} accentColor={accentColor} />;
   }
 
   return (

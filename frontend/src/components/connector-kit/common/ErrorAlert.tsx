@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { X } from "lucide-react";
 
 export function ErrorAlert({ message, onDismiss }: { message: string; onDismiss: () => void }) {
   return (

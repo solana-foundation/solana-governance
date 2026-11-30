@@ -1,12 +1,10 @@
-import { useEndpoint } from "@/contexts/EndpointContext";
-import { GET_WALLET_VOTE_OVERRIDE_ACCOUNTS } from "@/helpers";
 import { useQuery } from "@tanstack/react-query";
-import { getValidatorVoteAccounts } from "@/data";
 
-export const useValidatorVoteAccounts = (
-  userPubKey: string | undefined,
-  enabled = true
-) => {
+import { useEndpoint } from "@/contexts/EndpointContext";
+import { getValidatorVoteAccounts } from "@/data";
+import { GET_WALLET_VOTE_OVERRIDE_ACCOUNTS } from "@/helpers";
+
+export const useValidatorVoteAccounts = (userPubKey: string | undefined, enabled = true) => {
   const { endpointUrl: endpoint } = useEndpoint();
 
   return useQuery({

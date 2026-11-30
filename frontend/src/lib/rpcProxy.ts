@@ -19,8 +19,7 @@ export const RPC_METHODS = [
 
 export type AllowedRpcMethod = (typeof RPC_METHODS)[number];
 export type JsonRpcId = string | number | null;
-export type JsonValue =
-  null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
+export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export interface JsonRpcRequest {
   jsonrpc: "2.0";
@@ -80,43 +79,30 @@ export function isWriteRpcMethod(method: AllowedRpcMethod): boolean {
   return method === "sendTransaction" || method === "simulateTransaction";
 }
 
-export function getRpcCachePolicy(
-  method: AllowedRpcMethod,
-): RpcCachePolicy | undefined {
+export function getRpcCachePolicy(method: AllowedRpcMethod): RpcCachePolicy | undefined {
   return CACHE_POLICIES[method];
 }
 
 function isJsonValue(value: unknown, depth = 0): value is JsonValue {
   if (depth > 12) return false;
-  if (
-    value === null ||
-    typeof value === "string" ||
-    typeof value === "boolean"
-  ) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") {
     return true;
   }
   if (typeof value === "number") return Number.isFinite(value);
   if (Array.isArray(value)) {
-    return value.every((item) => isJsonValue(item, depth + 1));
+    return value.every(item => isJsonValue(item, depth + 1));
   }
   if (typeof value === "object") {
-    return Object.values(value).every((item) => isJsonValue(item, depth + 1));
+    return Object.values(value).every(item => isJsonValue(item, depth + 1));
   }
   return false;
 }
 
-function validateMethodParams(
-  method: AllowedRpcMethod,
-  params: JsonValue[],
-): void {
+function validateMethodParams(method: AllowedRpcMethod, params: JsonValue[]): void {
   if (method === "getProgramAccounts") {
     const programId = params[0];
     if (typeof programId !== "string" || !ALLOWED_PROGRAM_IDS.has(programId)) {
-      throw new RpcRequestError(
-        "getProgramAccounts is restricted to application program IDs",
-        -32602,
-        403,
-      );
+      throw new RpcRequestError("getProgramAccounts is restricted to application program IDs", -32602, 403);
     }
 
     const config = params[1];
@@ -128,14 +114,11 @@ function validateMethodParams(
     }
 
     if (programId === STAKE_PROGRAM_ID) {
-      const filters =
-        config && !Array.isArray(config) && typeof config === "object"
-          ? config.filters
-          : undefined;
+      const filters = config && !Array.isArray(config) && typeof config === "object" ? config.filters : undefined;
       const hasDataSizeFilter =
         Array.isArray(filters) &&
         filters.some(
-          (filter) =>
+          filter =>
             filter !== null &&
             !Array.isArray(filter) &&
             typeof filter === "object" &&
@@ -143,12 +126,8 @@ function validateMethodParams(
         );
       const hasRecognizedMemcmpFilter =
         Array.isArray(filters) &&
-        filters.some((filter) => {
-          if (
-            filter === null ||
-            Array.isArray(filter) ||
-            typeof filter !== "object"
-          ) {
+        filters.some(filter => {
+          if (filter === null || Array.isArray(filter) || typeof filter !== "object") {
             return false;
           }
 
@@ -177,11 +156,7 @@ function validateMethodParams(
   if (isWriteRpcMethod(method)) {
     const transaction = params[0];
     if (typeof transaction !== "string" || transaction.length > 4096) {
-      throw new RpcRequestError(
-        "A base64 transaction of at most 4096 characters is required",
-        -32602,
-        400,
-      );
+      throw new RpcRequestError("A base64 transaction of at most 4096 characters is required", -32602, 400);
     }
   }
 }
@@ -198,11 +173,7 @@ export function parseJsonRpcRequest(value: unknown): JsonRpcRequest {
   if (request.jsonrpc !== "2.0") {
     throw new RpcRequestError("jsonrpc must be 2.0", -32600, 400);
   }
-  if (
-    request.id !== null &&
-    typeof request.id !== "string" &&
-    typeof request.id !== "number"
-  ) {
+  if (request.id !== null && typeof request.id !== "string" && typeof request.id !== "number") {
     throw new RpcRequestError("A JSON-RPC id is required", -32600, 400);
   }
   if (typeof request.method !== "string" || !METHOD_SET.has(request.method)) {

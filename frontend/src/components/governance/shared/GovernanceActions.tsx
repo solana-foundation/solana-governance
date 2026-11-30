@@ -1,21 +1,13 @@
 "use client";
 
-import { AppButton } from "@/components/ui/AppButton";
-import { ViewType } from "@/types/governance";
-import {
-  PencilLine,
-  PlusCircle,
-  ThumbsUp,
-  MapPinCheckInside,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useModal } from "@/contexts/ModalContext";
 import { useConnector } from "@solana/connector/react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { PencilLine, PlusCircle, ThumbsUp, MapPinCheckInside } from "lucide-react";
+
+import { AppButton } from "@/components/ui/AppButton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useModal } from "@/contexts/ModalContext";
+import { cn } from "@/lib/utils";
+import { ViewType } from "@/types/governance";
 
 interface GovernanceActionsProps {
   variant: ViewType;
@@ -45,7 +37,7 @@ interface ActionGridProps {
 function ActionGrid({ actions, gridClassName, isLoading }: ActionGridProps) {
   return (
     <div className={gridClassName}>
-      {actions.map((action) => (
+      {actions.map(action => (
         <AppButton
           key={action.label}
           text={action.label}
@@ -63,14 +55,10 @@ function ActionGrid({ actions, gridClassName, isLoading }: ActionGridProps) {
   );
 }
 
-function getValidatorConfig(
-  openModal: ReturnType<typeof useModal>["openModal"],
-  disabled?: boolean
-) {
+function getValidatorConfig(openModal: ReturnType<typeof useModal>["openModal"], disabled?: boolean) {
   return {
     title: "Governance Actions",
-    description:
-      "Note: To create a proposal, you must use the validator's identity keypair when executing commands.",
+    description: "Note: To create a proposal, you must use the validator's identity keypair when executing commands.",
     wrapperClassName: "glass-card p-6 space-y-4",
     descriptionClassName: "text-sm text-white/60",
     gridClassName: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
@@ -111,14 +99,10 @@ function getValidatorConfig(
   };
 }
 
-function getStakerConfig(
-  openModal: ReturnType<typeof useModal>["openModal"],
-  disabled?: boolean
-) {
+function getStakerConfig(openModal: ReturnType<typeof useModal>["openModal"], disabled?: boolean) {
   return {
     title: "Governance Actions",
-    description:
-      "As a staker, you can participate in governance by voting on proposals.",
+    description: "As a staker, you can participate in governance by voting on proposals.",
     wrapperClassName: "glass-card p-6 space-y-4 h-full",
     descriptionClassName: "text-sm text-white/60",
     gridClassName: "grid grid-cols-1 sm:grid-cols-2 gap-4",
@@ -155,46 +139,30 @@ export function GovernanceActions({
   const { openModal } = useModal();
   const { isConnected: connected } = useConnector();
   const config =
-    variant === "validator"
-      ? getValidatorConfig(openModal, !connected)
-      : getStakerConfig(openModal, !connected);
+    variant === "validator" ? getValidatorConfig(openModal, !connected) : getStakerConfig(openModal, !connected);
   const resolvedTitle = title ?? config.title;
-  const resolvedDescription =
-    description === undefined ? config.description : description;
-  const resolvedWrapperClassName = cn(
-    wrapperClassName ?? config.wrapperClassName,
-    className
-  );
+  const resolvedDescription = description === undefined ? config.description : description;
+  const resolvedWrapperClassName = cn(wrapperClassName ?? config.wrapperClassName, className);
   const resolvedGridClassName = gridClassName ?? config.gridClassName;
 
   return (
     <div className={resolvedWrapperClassName}>
       <div className="space-y-2">
         <h3 className="h3 font-semibold">{resolvedTitle}</h3>
-        {resolvedDescription && (
-          <p className={config.descriptionClassName}>{resolvedDescription}</p>
-        )}
+        {resolvedDescription && <p className={config.descriptionClassName}>{resolvedDescription}</p>}
       </div>
       {connected ? (
-        <ActionGrid
-          actions={config.actions}
-          gridClassName={resolvedGridClassName}
-          isLoading={isLoading}
-        />
+        <ActionGrid actions={config.actions} gridClassName={resolvedGridClassName} isLoading={isLoading} />
       ) : (
         <Tooltip>
           <TooltipTrigger asChild>
             <span>
-              <ActionGrid
-                actions={config.actions}
-                gridClassName={resolvedGridClassName}
-              />
+              <ActionGrid actions={config.actions} gridClassName={resolvedGridClassName} />
             </span>
           </TooltipTrigger>
           <TooltipContent side="bottom">
             <p className="text-sm text-red-500/80">
-              Wallet not connected, please connect your wallet to be able to
-              perform these actions
+              Wallet not connected, please connect your wallet to be able to perform these actions
             </p>
           </TooltipContent>
         </Tooltip>

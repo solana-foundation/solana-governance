@@ -1,16 +1,11 @@
 import { ProposalStatus } from "@/types";
-import type {
-  PhaseState,
-  ConnectorVariant,
-  PhaseKey,
-  PhaseDefinition,
-  VisibleNode,
-} from "./types";
+
+import type { PhaseState, ConnectorVariant, PhaseKey, PhaseDefinition, VisibleNode } from "./types";
 
 export function resolvePhaseState(
   phaseIndex: number,
   currentPhaseIndex: number,
-  proposalStatus?: ProposalStatus
+  proposalStatus?: ProposalStatus,
 ): PhaseState {
   if (proposalStatus === "failed") {
     if (phaseIndex === 0) {
@@ -34,10 +29,7 @@ export function resolvePhaseState(
   return "upcoming";
 }
 
-export function resolveConnectorVariant(
-  leftState: PhaseState,
-  rightState: PhaseState
-): ConnectorVariant {
+export function resolveConnectorVariant(leftState: PhaseState, rightState: PhaseState): ConnectorVariant {
   if (leftState === "passed" && rightState === "passed") {
     return "complete";
   }
@@ -66,7 +58,7 @@ export function shouldAnimateConnector(
   phaseIndex: number,
   currentPhase: PhaseKey,
   isFinalized: boolean,
-  currentPhaseIndex: number
+  currentPhaseIndex: number,
 ): boolean {
   if (variant === "upcoming") {
     return false;
@@ -128,46 +120,24 @@ export function calculateMobileVisibleNodes({
   if (currentPhaseIndex === 0) {
     nodes.push(createCreatedNode("left"));
   } else {
-    const prevState = resolvePhaseState(
-      currentPhaseIndex - 1,
-      currentPhaseIndex,
-      proposalStatus
-    );
-    nodes.push(
-      createPhaseNode(phases[currentPhaseIndex - 1], prevState, "left")
-    );
+    const prevState = resolvePhaseState(currentPhaseIndex - 1, currentPhaseIndex, proposalStatus);
+    nodes.push(createPhaseNode(phases[currentPhaseIndex - 1], prevState, "left"));
   }
 
   // Center: current phase
-  const currentState = resolvePhaseState(
-    currentPhaseIndex,
-    currentPhaseIndex,
-    proposalStatus
-  );
-  nodes.push(
-    createPhaseNode(phases[currentPhaseIndex], currentState, "center")
-  );
+  const currentState = resolvePhaseState(currentPhaseIndex, currentPhaseIndex, proposalStatus);
+  nodes.push(createPhaseNode(phases[currentPhaseIndex], currentState, "center"));
 
   // Right: next phase (if exists)
   if (currentPhaseIndex < lastPhaseIndex) {
-    const nextState = resolvePhaseState(
-      currentPhaseIndex + 1,
-      currentPhaseIndex,
-      proposalStatus
-    );
-    nodes.push(
-      createPhaseNode(phases[currentPhaseIndex + 1], nextState, "right")
-    );
+    const nextState = resolvePhaseState(currentPhaseIndex + 1, currentPhaseIndex, proposalStatus);
+    nodes.push(createPhaseNode(phases[currentPhaseIndex + 1], nextState, "right"));
   }
 
   return nodes;
 }
 
-function createPhaseNode(
-  phase: PhaseDefinition,
-  state: PhaseState,
-  position: VisibleNode["position"]
-): VisibleNode {
+function createPhaseNode(phase: PhaseDefinition, state: PhaseState, position: VisibleNode["position"]): VisibleNode {
   return { type: "phase", phase, state, position };
 }
 
@@ -186,7 +156,7 @@ export function shouldShowEdgeConnectors(
   currentPhaseIndex: number,
   isFailed: boolean,
   isFinalized: boolean,
-  visibleNodesCount: number
+  visibleNodesCount: number,
 ): { left: boolean; right: boolean } {
   const lastPhaseIndex = phases.length - 1;
 
@@ -206,8 +176,7 @@ export function shouldShowEdgeConnectors(
     rightmostPhaseIndex = Math.min(currentPhaseIndex + 1, lastPhaseIndex);
   }
 
-  const showRight =
-    visibleNodesCount === 3 && rightmostPhaseIndex < lastPhaseIndex;
+  const showRight = visibleNodesCount === 3 && rightmostPhaseIndex < lastPhaseIndex;
 
   return { left: showLeft, right: showRight };
 }

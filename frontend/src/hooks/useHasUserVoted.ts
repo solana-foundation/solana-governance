@@ -1,19 +1,21 @@
+import { useConnector } from "@solana/connector/react";
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getUserHasVoted, GetVoteOverrideFilters } from "@/data";
 import { GET_USER_HAS_VOTED } from "@/helpers";
-import { useConnector } from "@solana/connector/react";
-import { useQuery } from "@tanstack/react-query";
+import { WalletRole } from "@/types";
+
+import { useValidatorProposalVoteAccount } from "./useValidatorProposalVoteAccount";
 import { useVoteOverrideAccounts } from "./useVoteOverrideAccounts";
 import { useWalletRole } from "./useWalletRole";
-import { WalletRole } from "@/types";
-import { useValidatorProposalVoteAccount } from "./useValidatorProposalVoteAccount";
 
 /**
  * Builds vote override filters for a specific proposal and delegator
  */
 function buildVoteOverrideFilters(
   proposalPublicKey: string | undefined,
-  delegatorPublicKey: string | null | undefined
+  delegatorPublicKey: string | null | undefined,
 ): GetVoteOverrideFilters {
   const filters: GetVoteOverrideFilters = [];
 
@@ -34,10 +36,7 @@ function buildVoteOverrideFilters(
   return filters;
 }
 
-export const useHasUserVoted = (
-  proposalPublicKey: string | undefined,
-  enabledProp = true
-) => {
+export const useHasUserVoted = (proposalPublicKey: string | undefined, enabledProp = true) => {
   const { endpointUrl: endpoint } = useEndpoint();
   const { account, isConnected: connected } = useConnector();
   const publicKey = account ?? undefined;
@@ -50,24 +49,19 @@ export const useHasUserVoted = (
 
   const fetchVoteAccountsEnabled = isBoth || isValidator;
 
-  const voteOverrideFilters = buildVoteOverrideFilters(
-    proposalPublicKey,
-    publicKey
+  const voteOverrideFilters = buildVoteOverrideFilters(proposalPublicKey, publicKey);
+
+  const fetchVoteOverrideEnabled = (isBoth || isStaker) && voteOverrideFilters.length > 0; // at least one filter is required
+
+  const { data: voteOverrideAccounts = [], isLoading: isLoadingVoteOverrideAccounts } = useVoteOverrideAccounts(
+    voteOverrideFilters,
+    fetchVoteOverrideEnabled,
   );
 
-  const fetchVoteOverrideEnabled =
-    (isBoth || isStaker) && voteOverrideFilters.length > 0; // at least one filter is required
-
-  const {
-    data: voteOverrideAccounts = [],
-    isLoading: isLoadingVoteOverrideAccounts,
-  } = useVoteOverrideAccounts(voteOverrideFilters, fetchVoteOverrideEnabled);
-
-  const { data: voteAccount, isLoading: isLoadingVoteAccount } =
-    useValidatorProposalVoteAccount(
-      proposalPublicKey,
-      fetchVoteAccountsEnabled
-    );
+  const { data: voteAccount, isLoading: isLoadingVoteAccount } = useValidatorProposalVoteAccount(
+    proposalPublicKey,
+    fetchVoteAccountsEnabled,
+  );
 
   const enabled =
     connected &&
@@ -78,13 +72,7 @@ export const useHasUserVoted = (
     !isLoadingVoteAccount;
 
   const query = useQuery({
-    queryKey: [
-      GET_USER_HAS_VOTED,
-      endpoint,
-      proposalPublicKey,
-      voteOverrideAccounts.length,
-      !!voteAccount,
-    ],
+    queryKey: [GET_USER_HAS_VOTED, endpoint, proposalPublicKey, voteOverrideAccounts.length, !!voteAccount],
     enabled,
     staleTime: 1000 * 120, // 2 minutes
     queryFn: () => getUserHasVoted(voteOverrideAccounts, voteAccount),

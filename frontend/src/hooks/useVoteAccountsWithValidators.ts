@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useGetValidators } from "./useGetValidators";
+
 import { Validator, OldVoteAccountData } from "@/types";
+
+import { useGetValidators } from "./useGetValidators";
 import { useVoteAccounts } from "./useVoteAccounts";
 
 export type VoteValidatorEntry = {
@@ -24,21 +26,18 @@ export interface VoteAccountsWithValidators {
 }
 
 export const useVoteAccountsWithValidators = () => {
-  const { data: validators, isLoading: isLoadingValidators } =
-    useGetValidators();
+  const { data: validators, isLoading: isLoadingValidators } = useGetValidators();
 
   const { data: votes, isLoading: isLoadingVotes } = useVoteAccounts();
 
-  const enabled =
-    !!validators && !isLoadingValidators && !!votes && !isLoadingVotes;
+  const enabled = !!validators && !isLoadingValidators && !!votes && !isLoadingVotes;
 
   const isLoadingSubqueries = isLoadingVotes || isLoadingValidators;
 
   const query = useQuery({
     queryKey: ["vote-accounts-with-validators"],
     queryFn: async (): Promise<VoteAccountsWithValidators> => {
-      if (validators === undefined)
-        throw new Error("Unable to get validators info");
+      if (validators === undefined) throw new Error("Unable to get validators info");
       if (votes === undefined) throw new Error("Unable to get votes info");
 
       if (validators.length === 0) throw new Error("No validators found");

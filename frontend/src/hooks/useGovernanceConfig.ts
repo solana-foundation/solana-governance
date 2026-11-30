@@ -1,11 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { useEndpoint } from "@/contexts/EndpointContext";
+import { GET_GOVERNANCE_CONFIG } from "@/helpers";
 import {
   governanceConfigFromJson,
   type GovernanceConfigDto,
   type GovernanceConfigJson,
 } from "@/lib/getGovernanceConfig";
-import { useQuery } from "@tanstack/react-query";
-import { GET_GOVERNANCE_CONFIG } from "@/helpers";
-import { useEndpoint } from "@/contexts/EndpointContext";
 
 const GOVERNANCE_CONFIG_STALE_MS = 60 * 60 * 1000; // 1 hour (matches API revalidate)
 
@@ -25,14 +26,10 @@ export function useGovernanceConfig() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        const message =
-          (body as { error?: string })?.error ??
-          `Failed to fetch config (${res.status})`;
+        const message = (body as { error?: string })?.error ?? `Failed to fetch config (${res.status})`;
         throw new Error(message);
       }
-      return governanceConfigFromJson(
-        (await res.json()) as GovernanceConfigJson,
-      );
+      return governanceConfigFromJson((await res.json()) as GovernanceConfigJson);
     },
     staleTime: GOVERNANCE_CONFIG_STALE_MS,
     gcTime: GOVERNANCE_CONFIG_STALE_MS,

@@ -1,14 +1,10 @@
-import {
-  parseInitMetaMerkleProofInstruction,
-  NCN_SNAPSHOT_PROGRAM_ADDRESS,
-} from "@solana/ncn-snapshot";
-import { address, type TransactionModifyingSigner } from "@solana/kit";
 import { webcrypto } from "node:crypto";
+
+import { address, type TransactionModifyingSigner } from "@solana/kit";
+import { parseInitMetaMerkleProofInstruction, NCN_SNAPSHOT_PROGRAM_ADDRESS } from "@solana/ncn-snapshot";
 import { parseCastVoteInstruction } from "@solana/svmgov";
-import {
-  buildCastVoteInstruction,
-  buildInitializeMetaMerkleProofInstruction,
-} from "../transactions";
+
+import { buildCastVoteInstruction, buildInitializeMetaMerkleProofInstruction } from "../transactions";
 
 const SIGNER = {
   address: address("11111111111111111111111111111111"),
@@ -46,9 +42,7 @@ describe("MetaMerkleProof initialization", () => {
     expect(instruction.programAddress).toBe(NCN_SNAPSHOT_PROGRAM_ADDRESS);
     expect(parsed.data.closeTimestamp).toBe(1234n);
     expect(parsed.data.metaMerkleLeaf.activeStake).toBe(42n);
-    expect(parsed.data.metaMerkleLeaf.voteAccount).toBe(
-      "SysvarC1ock11111111111111111111111111111111",
-    );
+    expect(parsed.data.metaMerkleLeaf.voteAccount).toBe("SysvarC1ock11111111111111111111111111111111");
     expect(parsed.data.metaMerkleProof).toHaveLength(1);
   });
 });
@@ -71,8 +65,6 @@ describe("vote distribution", () => {
     });
     const { data } = parseCastVoteInstruction(instruction);
 
-    expect([data.forVotesBp, data.againstVotesBp, data.abstainVotesBp]).toEqual(
-      [3334n, 6666n, 0n],
-    );
+    expect([data.forVotesBp, data.againstVotesBp, data.abstainVotesBp]).toEqual([3334n, 6666n, 0n]);
   });
 });

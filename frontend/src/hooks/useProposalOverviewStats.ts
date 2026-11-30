@@ -1,6 +1,7 @@
 import { useMemo } from "react";
-import { useProposals } from "./useProposals";
+
 import { useGetValidators } from "./useGetValidators";
+import { useProposals } from "./useProposals";
 
 export type Stat = {
   id: string;
@@ -17,19 +18,12 @@ export interface Stats {
 export const useProposalOverviewStats = (): Stats => {
   const { data: proposals, isLoading: isLoadingProposals } = useProposals();
 
-  const { data: validators, isLoading: isLoadingValidators } =
-    useGetValidators();
+  const { data: validators, isLoading: isLoadingValidators } = useGetValidators();
 
   const isLoading = isLoadingProposals || isLoadingValidators;
 
-  const activeProposals = useMemo(
-    () => proposals?.filter((p) => p.status === "voting").length || 0,
-    [proposals]
-  );
-  const supportingProposals = useMemo(
-    () => proposals?.filter((p) => p.status === "supporting").length || 0,
-    [proposals]
-  );
+  const activeProposals = useMemo(() => proposals?.filter(p => p.status === "voting").length || 0, [proposals]);
+  const supportingProposals = useMemo(() => proposals?.filter(p => p.status === "supporting").length || 0, [proposals]);
 
   // Undefined rather than 0 when the validator query has not resolved, so the
   // card can show "-" instead of a count that looks real.

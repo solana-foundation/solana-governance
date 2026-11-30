@@ -8,8 +8,7 @@ import {
   type Rpc,
 } from "@solana/kit";
 
-const STAKE_PROGRAM_ADDRESS =
-  "Stake11111111111111111111111111111111111111" as Address;
+const STAKE_PROGRAM_ADDRESS = "Stake11111111111111111111111111111111111111" as Address;
 const STAKE_ACCOUNT_SIZE = 200n;
 const AUTHORIZED_WITHDRAWER_OFFSET = 44n;
 const PERMANENT_DELEGATION_EPOCH = 18_446_744_073_709_551_615n;
@@ -65,8 +64,7 @@ export function decodeWalletStakeAccount(
   const variant = view.getUint32(0, true);
   if (variant !== STATE_INITIALIZED && variant !== STATE_STAKE) return null;
 
-  const readAddress = (offset: number) =>
-    getAddressDecoder().decode(data, offset);
+  const readAddress = (offset: number) => getAddressDecoder().decode(data, offset);
   const authorities = {
     address,
     staker: readAddress(STAKER_OFFSET),
@@ -80,11 +78,7 @@ export function decodeWalletStakeAccount(
   return {
     ...authorities,
     activeStakeLamports: delegatedStake,
-    state: getStakeAccountStatus(
-      delegatedStake,
-      view.getBigUint64(DEACTIVATION_EPOCH_OFFSET, true),
-      currentEpoch,
-    ),
+    state: getStakeAccountStatus(delegatedStake, view.getBigUint64(DEACTIVATION_EPOCH_OFFSET, true), currentEpoch),
     voter: readAddress(VOTER_OFFSET),
   };
 }
@@ -103,10 +97,7 @@ export async function fetchStakeAccounts(
     rpc
       .getProgramAccounts(STAKE_PROGRAM_ADDRESS, {
         encoding: "base64",
-        filters: [
-          { dataSize: STAKE_ACCOUNT_SIZE },
-          addressMemcmp(AUTHORIZED_WITHDRAWER_OFFSET, owner),
-        ],
+        filters: [{ dataSize: STAKE_ACCOUNT_SIZE }, addressMemcmp(AUTHORIZED_WITHDRAWER_OFFSET, owner)],
       })
       .send(),
   ]);

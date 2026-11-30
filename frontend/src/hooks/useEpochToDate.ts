@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { epochToDate } from "@/helpers/date";
+
 import { useEpochInfo } from "./useEpochInfo";
 
 /** How often the projection is redone to pick up a changed slot rate. */
@@ -16,20 +18,10 @@ export function useEpochToDate(epoch: bigint | undefined) {
   const { data: epochData, isLoading: isLoadingEpochInfo } = useEpochInfo();
 
   return useQuery({
-    queryKey: [
-      "epochToDate",
-      epoch?.toString(),
-      endpointUrl,
-      epochData?.epochInfo.epoch.toString(),
-    ],
+    queryKey: ["epochToDate", epoch?.toString(), endpointUrl, epochData?.epochInfo.epoch.toString()],
     queryFn: async () => {
       if (epoch === undefined || !epochData) return null;
-      return epochToDate(
-        epoch,
-        epochData.epochInfo,
-        epochData.epochSchedule,
-        endpointUrl,
-      );
+      return epochToDate(epoch, epochData.epochInfo, epochData.epochSchedule, endpointUrl);
     },
     enabled: epoch !== undefined && !isLoadingEpochInfo && !!epochData,
     staleTime: EPOCH_TO_DATE_REFRESH_MS,

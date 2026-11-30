@@ -1,5 +1,5 @@
-import { ProposalRecord } from "@/types/proposals";
 import { VoteOverrideAccountData } from "@/types";
+import { ProposalRecord } from "@/types/proposals";
 
 export interface VoteProposalData {
   voteAccount: VoteOverrideAccountData;
@@ -9,12 +9,10 @@ export interface VoteProposalData {
 
 export const getVoteProposals = (
   voteAccounts: VoteOverrideAccountData[],
-  proposals: ProposalRecord[]
+  proposals: ProposalRecord[],
 ): VoteProposalData[] => {
   // Create a map of proposal public keys to proposal data
-  const proposalMap = new Map(
-    proposals.map((proposal) => [proposal.publicKey, proposal])
-  );
+  const proposalMap = new Map(proposals.map(proposal => [proposal.publicKey, proposal]));
 
   // Combine vote and proposal data
   const result: VoteProposalData[] = [];

@@ -1,7 +1,8 @@
 import { createSolanaRpc } from "@solana/kit";
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { fetchVotes } from "@/lib/governance/programAccounts";
-import { useQuery } from "@tanstack/react-query";
 
 export const useVotes = () => {
   const { endpointUrl: endpoint } = useEndpoint();
@@ -9,7 +10,7 @@ export const useVotes = () => {
   return useQuery({
     queryKey: ["proposalsVotes", endpoint],
     queryFn: () => getAllVotes(endpoint),
-    select: (data) => data || [],
+    select: data => data || [],
   });
 };
 

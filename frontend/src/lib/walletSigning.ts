@@ -1,9 +1,4 @@
-import {
-  getPublicKeyFromAddress,
-  verifySignature,
-  type Address,
-  type Transaction,
-} from "@solana/kit";
+import { getPublicKeyFromAddress, verifySignature, type Address, type Transaction } from "@solana/kit";
 
 /** User-facing message for a wallet approval the user chose not to complete. */
 export const WALLET_SIGNING_CANCELLED_MESSAGE = "Transaction approval cancelled";
@@ -45,20 +40,12 @@ export function isWalletSigningCancellation(error: unknown): boolean {
   for (let depth = 0; depth < MAX_ERROR_CHAIN_DEPTH; depth += 1) {
     if (typeof current !== "object" || current === null) return false;
 
-    const { cause, code, message, name, originalError } = current as Record<
-      string,
-      unknown
-    >;
+    const { cause, code, message, name, originalError } = current as Record<string, unknown>;
     if (code === 4001 || code === "4001") return true;
 
     const isSigningError =
-      wrappedBySigningFailure ||
-      (typeof name === "string" && WALLET_SIGNING_ERROR_NAMES.has(name));
-    if (
-      isSigningError &&
-      typeof message === "string" &&
-      WALLET_CANCELLATION_MESSAGE.test(message)
-    ) {
+      wrappedBySigningFailure || (typeof name === "string" && WALLET_SIGNING_ERROR_NAMES.has(name));
+    if (isSigningError && typeof message === "string" && WALLET_CANCELLATION_MESSAGE.test(message)) {
       return true;
     }
 
@@ -79,10 +66,7 @@ export function isWalletSigningCancellation(error: unknown): boolean {
  *
  * @throws {WalletSigningError} If the signature is missing or was not made by `signer`.
  */
-export async function assertSignedByAccount(
-  transaction: Transaction,
-  signer: Address,
-): Promise<void> {
+export async function assertSignedByAccount(transaction: Transaction, signer: Address): Promise<void> {
   const signature = transaction.signatures[signer];
   if (!signature) {
     throw new WalletSigningError(
@@ -93,11 +77,7 @@ export async function assertSignedByAccount(
   let isValid: boolean;
   try {
     const publicKey = await getPublicKeyFromAddress(signer);
-    isValid = await verifySignature(
-      publicKey,
-      signature,
-      transaction.messageBytes,
-    );
+    isValid = await verifySignature(publicKey, signature, transaction.messageBytes);
   } catch {
     return;
   }

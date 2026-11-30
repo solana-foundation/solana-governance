@@ -1,17 +1,10 @@
-import { useEndpoint } from "@/contexts/EndpointContext";
-import {
-  useGetValidators,
-  useValidatorVotingPower,
-  useWalletStakeAccounts,
-} from "@/hooks";
-import { useSnapshotMeta } from "@/hooks/useSnapshotMeta";
-import {
-  formatLamportsDisplay,
-  formatOptionalCount,
-  formatOptionalSlot,
-} from "@/lib/governance/formatters";
-import type { ViewType } from "@/types/governance";
 import { useConnector } from "@solana/connector/react";
+
+import { useEndpoint } from "@/contexts/EndpointContext";
+import { useGetValidators, useValidatorVotingPower, useWalletStakeAccounts } from "@/hooks";
+import { useSnapshotMeta } from "@/hooks/useSnapshotMeta";
+import { formatLamportsDisplay, formatOptionalCount, formatOptionalSlot } from "@/lib/governance/formatters";
+import type { ViewType } from "@/types/governance";
 
 interface DashboardStatsProps {
   currentView: ViewType;
@@ -27,46 +20,29 @@ type StatEntry = {
   isLoading: boolean;
 };
 
-export function DashboardStats({
-  currentView,
-  isLoading: isLoadingProps,
-}: DashboardStatsProps) {
+export function DashboardStats({ currentView, isLoading: isLoadingProps }: DashboardStatsProps) {
   const { network } = useEndpoint();
-  const {
-    data: snapshotMeta,
-    isLoading: isLoadingSnapshotMeta,
-    isError: isErrorSnapshotMeta,
-  } = useSnapshotMeta();
+  const { data: snapshotMeta, isLoading: isLoadingSnapshotMeta, isError: isErrorSnapshotMeta } = useSnapshotMeta();
 
-  const { data: validators, isLoading: isLoadingValidators } =
-    useGetValidators();
+  const { data: validators, isLoading: isLoadingValidators } = useGetValidators();
 
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: stakeAccounts, isLoading: isLoadingStakeAccounts } =
-    useWalletStakeAccounts(publicKey);
+  const { data: stakeAccounts, isLoading: isLoadingStakeAccounts } = useWalletStakeAccounts(publicKey);
 
-  const { votingPower, isLoading: isLoadingVotingPower } =
-    useValidatorVotingPower(publicKey);
+  const { votingPower, isLoading: isLoadingVotingPower } = useValidatorVotingPower(publicKey);
 
-  const isLoading =
-    isLoadingSnapshotMeta ||
-    isLoadingValidators ||
-    isLoadingStakeAccounts ||
-    isLoadingProps;
+  const isLoading = isLoadingSnapshotMeta || isLoadingValidators || isLoadingStakeAccounts || isLoadingProps;
 
   const snapshotSlot = snapshotMeta?.slot;
   // "-" reads as a legitimate value; say so explicitly when the NCN API could not be reached.
-  const snapshotSlotValue = isErrorSnapshotMeta
-    ? "Unavailable"
-    : formatOptionalSlot(snapshotSlot);
+  const snapshotSlotValue = isErrorSnapshotMeta ? "Unavailable" : formatOptionalSlot(snapshotSlot);
   const delegationsReceived = votingPower;
   // TODO: clarify what this number is exactly
   const voteAccountsCount = 321;
 
-  const totalStaked =
-    stakeAccounts?.reduce((acc, curr) => acc + curr.activeStake, 0n) || 0n;
+  const totalStaked = stakeAccounts?.reduce((acc, curr) => acc + curr.activeStake, 0n) || 0n;
   // Left undefined when the validator query has not resolved; formatOptionalCount
   // renders "-" rather than a "0" that reads as a real count.
   const activeValidators = validators?.length;
@@ -138,16 +114,11 @@ export function DashboardStats({
           ) : (
             <div>
               <p className="text-foreground text-base sm:text-lg lg:text-xl font-medium">
-                <span className="sm:hidden">
-                  {stat.mobileValue ?? stat.value}
-                </span>
+                <span className="sm:hidden">{stat.mobileValue ?? stat.value}</span>
                 <span className="hidden sm:inline">{stat.value}</span>
               </p>
               {stat.showRaw && stat.rawValue && (
-                <p
-                  className="text-white/50 text-[10px] mt-0.5 truncate"
-                  title={stat.rawValue}
-                >
+                <p className="text-white/50 text-[10px] mt-0.5 truncate" title={stat.rawValue}>
                   {stat.rawValue}
                 </p>
               )}

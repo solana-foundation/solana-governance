@@ -115,7 +115,10 @@ pub fn run(network_filter: Option<String>) {
         // Uses the same NCN_PROGRAM_ID for both.
         for net in NETWORKS {
             if let Err(e) = compare_with_chain(&log_path, net) {
-                eprintln!("[ncn-meta-cron] First compare failed (network={}): {}", net, e);
+                eprintln!(
+                    "[ncn-meta-cron] First compare failed (network={}): {}",
+                    net, e
+                );
             }
         }
     }
@@ -124,7 +127,10 @@ pub fn run(network_filter: Option<String>) {
     let schedule = match CRON_EVERY_2_HOURS.parse() {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("[ncn-meta-cron] Invalid cron expression {:?}: {}", CRON_EVERY_2_HOURS, e);
+            eprintln!(
+                "[ncn-meta-cron] Invalid cron expression {:?}: {}",
+                CRON_EVERY_2_HOURS, e
+            );
             std::process::exit(1);
         }
     };
@@ -144,7 +150,10 @@ pub fn run(network_filter: Option<String>) {
             } else {
                 for net in NETWORKS {
                     if let Err(e) = compare_with_chain(&log_path_cl, net) {
-                        eprintln!("[ncn-meta-cron] Compare job failed (network={}): {}", net, e);
+                        eprintln!(
+                            "[ncn-meta-cron] Compare job failed (network={}): {}",
+                            net, e
+                        );
                     }
                 }
             }
@@ -165,9 +174,7 @@ fn run_meta_job(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let config = load_config(config_path)?;
 
-    let client = Client::builder()
-        .timeout(Duration::from_secs(15))
-        .build()?;
+    let client = Client::builder().timeout(Duration::from_secs(15)).build()?;
 
     let file = std::fs::File::create(Path::new(log_path))?;
     let mut log_file = std::io::LineWriter::new(file);
@@ -201,10 +208,7 @@ fn run_meta_job(
     Ok(())
 }
 
-fn compare_with_chain(
-    log_path: &str,
-    network: &str,
-) -> Result<(), Box<dyn std::error::Error>> {
+fn compare_with_chain(log_path: &str, network: &str) -> Result<(), Box<dyn std::error::Error>> {
     let contents = fs::read_to_string(Path::new(log_path))?;
 
     let mut entries: Vec<LogEntry> = Vec::new();
@@ -221,7 +225,10 @@ fn compare_with_chain(
     }
 
     if entries.is_empty() {
-        eprintln!("[ncn-meta-cron] No {} entries found in {}", network, log_path);
+        eprintln!(
+            "[ncn-meta-cron] No {} entries found in {}",
+            network, log_path
+        );
         return Ok(());
     }
 
@@ -287,7 +294,11 @@ fn compare_with_chain(
                     network,
                     entry.name,
                     if merkle_match { "matched" } else { "mismatch" },
-                    if snapshot_match { "matched" } else { "mismatch" },
+                    if snapshot_match {
+                        "matched"
+                    } else {
+                        "mismatch"
+                    },
                     entry.domain
                 );
 
@@ -342,11 +353,7 @@ fn compare_with_chain(
         chosen_slot
     } else {
         // Fallback to max slot seen in log entries (even if none were fully ok).
-        entries
-            .iter()
-            .map(|e| e.slot)
-            .max()
-            .unwrap_or_default()
+        entries.iter().map(|e| e.slot).max().unwrap_or_default()
     };
 
     // Before de-duplication, so an origin that is stale on one row cannot be
@@ -377,9 +384,7 @@ fn compare_with_chain(
             .unwrap_or_else(|_| "ncn_whitelist.mainnet.json".to_string()),
     };
 
-    if let Err(e) =
-        std::fs::write(&whitelist_path, serde_json::to_string_pretty(&whitelist)?)
-    {
+    if let Err(e) = std::fs::write(&whitelist_path, serde_json::to_string_pretty(&whitelist)?) {
         eprintln!(
             "[ncn-meta-cron] Failed to write whitelist file {}: {}",
             whitelist_path, e
@@ -759,10 +764,7 @@ mod tests {
         assert_eq!(deduped[0].domain, "http://dup");
         assert_eq!(deduped[1].domain, "http://other");
         assert_eq!(
-            deduped
-                .iter()
-                .filter(|v| v.domain == "http://dup")
-                .count(),
+            deduped.iter().filter(|v| v.domain == "http://dup").count(),
             1
         );
     }

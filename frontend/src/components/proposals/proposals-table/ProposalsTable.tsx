@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ColumnFiltersState,
   ExpandedState,
@@ -12,17 +11,12 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getProposalColumns } from "./Columns";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { AppButton } from "@/components/ui/AppButton";
+import { Pagination } from "@/components/ui/AppPagniation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,20 +24,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Pagination } from "@/components/ui/AppPagniation";
-import { AppButton } from "@/components/ui/AppButton";
-import ExternalProposalPanel from "./ExternalProposalPanel";
-import { ProposalStatus } from "@/types";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useProposals } from "@/hooks";
 import { useSnapshotMetas } from "@/hooks/useSnapshotMeta";
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { ProposalStatus } from "@/types";
+
+import { getProposalColumns } from "./Columns";
+import ExternalProposalPanel from "./ExternalProposalPanel";
 
 type StatusFilter = "all" | ProposalStatus;
 
@@ -56,17 +43,9 @@ const STATUS_FILTER_LABELS: Record<StatusFilter, string> = {
   failed: "Failed",
 };
 
-const filterOptions: StatusFilter[] = [
-  "all",
-  "supporting",
-  "discussion",
-  "voting",
-  "finalized",
-  "failed",
-];
+const filterOptions: StatusFilter[] = ["all", "supporting", "discussion", "voting", "finalized", "failed"];
 
-const getIsExpanded = (state: ExpandedState, rowId: string) =>
-  Boolean((state as Record<string, boolean>)[rowId]);
+const getIsExpanded = (state: ExpandedState, rowId: string) => Boolean((state as Record<string, boolean>)[rowId]);
 
 export default function ProposalsTable({ title }: { title: string }) {
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -81,12 +60,8 @@ export default function ProposalsTable({ title }: { title: string }) {
 
   // Each proposal votes against its own snapshot, so every row needs the
   // metadata for its own slot.
-  const snapshotSlots = useMemo(
-    () => data.map((proposal) => proposal.snapshotSlot),
-    [data],
-  );
-  const { bySlot: snapshotMetasBySlot, isLoading: isLoadingSnapshotMeta } =
-    useSnapshotMetas(snapshotSlots);
+  const snapshotSlots = useMemo(() => data.map(proposal => proposal.snapshotSlot), [data]);
+  const { bySlot: snapshotMetasBySlot, isLoading: isLoadingSnapshotMeta } = useSnapshotMetas(snapshotSlots);
 
   const tableColumns = useMemo(
     () => getProposalColumns({ snapshotMetasBySlot, isLoadingSnapshotMeta }),
@@ -95,7 +70,7 @@ export default function ProposalsTable({ title }: { title: string }) {
 
   // Rows expand independently: opening one leaves the others as they are.
   const handleRowToggle = useCallback((rowId: string) => {
-    setExpanded((previous) => ({
+    setExpanded(previous => ({
       ...(previous as Record<string, boolean>),
       [rowId]: !getIsExpanded(previous, rowId),
     }));
@@ -135,7 +110,7 @@ export default function ProposalsTable({ title }: { title: string }) {
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onExpandedChange: setExpanded,
-    getRowId: (row) => row.publicKey,
+    getRowId: row => row.publicKey,
     initialState: {
       pagination: {
         pageSize: 5,
@@ -172,7 +147,7 @@ export default function ProposalsTable({ title }: { title: string }) {
               <input
                 type="checkbox"
                 checked={showEligibleOnly}
-                onChange={(e) => setShowEligibleOnly(e.target.checked)}
+                onChange={e => setShowEligibleOnly(e.target.checked)}
                 className="peer size-full appearance-none rounded border border-white/20 bg-transparent transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 checked:border-primary/80 checked:bg-primary/90"
               />
               <Check
@@ -188,7 +163,7 @@ export default function ProposalsTable({ title }: { title: string }) {
             <Pagination
               page={table.getState().pagination.pageIndex + 1}
               totalPages={table.getPageCount()}
-              onPageChange={(page) => table.setPageIndex(page - 1)}
+              onPageChange={page => table.setPageIndex(page - 1)}
             />
           </div>
           <DropdownMenu>
@@ -208,47 +183,30 @@ export default function ProposalsTable({ title }: { title: string }) {
             >
               <DropdownMenuRadioGroup
                 value={statusFilter}
-                onValueChange={(value) =>
-                  setStatusFilter(value as StatusFilter)
-                }
+                onValueChange={value => setStatusFilter(value as StatusFilter)}
               >
-                {filterOptions.map((option) => (
-                  <DropdownMenuRadioItem
-                    key={option}
-                    value={option}
-                    className="text-white/80"
-                  >
+                {filterOptions.map(option => (
+                  <DropdownMenuRadioItem key={option} value={option} className="text-white/80">
                     {STATUS_FILTER_LABELS[option]}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <AppButton
-            variant="outline"
-            size="sm"
-            text="Reset"
-            onClick={handleReset}
-            className="text-xs"
-          />
+          <AppButton variant="outline" size="sm" text="Reset" onClick={handleReset} className="text-xs" />
         </div>
       </div>
       <div className="overflow-hidden rounded-2xl border border-white/10 glass-card">
         <Table>
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
+            {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                {headerGroup.headers.map((header) => (
+                {headerGroup.headers.map(header => (
                   <TableHead
                     key={header.id}
                     className="text-xs font-semibold uppercase tracking-wide text-white/50 text-center"
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
+                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
               </TableRow>
@@ -260,15 +218,9 @@ export default function ProposalsTable({ title }: { title: string }) {
                 return (
                   <>
                     {[...Array(4)].map((_, i) => (
-                      <TableRow
-                        key={`skeleton-${i}`}
-                        className="animate-pulse hover:bg-transparent"
-                      >
-                        {table.getAllColumns().map((col) => (
-                          <TableCell
-                            key={col.id}
-                            className="py-5 px-6 text-center"
-                          >
+                      <TableRow key={`skeleton-${i}`} className="animate-pulse hover:bg-transparent">
+                        {table.getAllColumns().map(col => (
+                          <TableCell key={col.id} className="py-5 px-6 text-center">
                             <div className="mx-auto h-4 w-3/4 rounded bg-white/10" />
                           </TableCell>
                         ))}
@@ -291,13 +243,13 @@ export default function ProposalsTable({ title }: { title: string }) {
                 );
               }
 
-              return table.getRowModel().rows.map((row) => (
+              return table.getRowModel().rows.map(row => (
                 <Fragment key={row.id}>
                   <TableRow
                     data-state={row.getIsExpanded() ? "open" : undefined}
                     className="cursor-pointer select-none transition hover:bg-white/3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     onClick={() => handleRowToggle(row.id)}
-                    onKeyDown={(event) => {
+                    onKeyDown={event => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
                         handleRowToggle(row.id);
@@ -305,32 +257,19 @@ export default function ProposalsTable({ title }: { title: string }) {
                     }}
                     tabIndex={0}
                   >
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getVisibleCells().map(cell => (
                       <TableCell
                         key={cell.id}
-                        className={`px-4 py-5 ${
-                          cell.column.id === "proposalRef"
-                            ? "text-left"
-                            : "text-center"
-                        }`}
+                        className={`px-4 py-5 ${cell.column.id === "proposalRef" ? "text-left" : "text-center"}`}
                       >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}
                   </TableRow>
                   <AnimatePresence initial={false} mode="wait">
                     {row.getIsExpanded() && (
-                      <TableRow
-                        key={`expanded-${row.id}`}
-                        className="hover:bg-transparent"
-                      >
-                        <TableCell
-                          colSpan={row.getVisibleCells().length}
-                          className="p-0 bg-black/5 whitespace-normal"
-                        >
+                      <TableRow key={`expanded-${row.id}`} className="hover:bg-transparent">
+                        <TableCell colSpan={row.getVisibleCells().length} className="p-0 bg-black/5 whitespace-normal">
                           <motion.div
                             initial={{ height: 0, opacity: 0 }}
                             animate={{

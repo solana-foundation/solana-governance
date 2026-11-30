@@ -1,4 +1,4 @@
-import nextra from 'nextra';
+import nextra from "nextra";
 
 // Set up Nextra with its configuration
 const withNextra = nextra({
@@ -7,7 +7,7 @@ const withNextra = nextra({
 
 // Export the final Next.js config with Nextra included
 export default withNextra({
-  output: 'export',
+  output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
 });

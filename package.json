@@ -1,19 +1,22 @@
 {
   "name": "solana-governance",
   "private": true,
-  "packageManager": "pnpm@9.0.6",
   "workspaces": [
     "svmgov",
     "ncn"
   ],
+  "type": "module",
   "scripts": {
     "generate:codama-idl": "pnpm -r --if-present run generate:codama-idl",
-    "generate:clients": "pnpm -r --if-present run generate:clients"
+    "generate:clients": "pnpm -r --if-present run generate:clients",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "devDependencies": {
     "@solana-config/oxc": "^0.1.1",
     "oxfmt": "^0.65.0"
   },
+  "packageManager": "pnpm@9.0.6",
   "pnpm": {
     "overrides": {
       "protobufjs": "^7.5.5",

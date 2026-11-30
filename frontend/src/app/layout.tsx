@@ -1,13 +1,15 @@
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Suspense } from "react";
+
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner";
-import Providers from "./providers";
 import { ModalProvider } from "@/contexts/ModalContext";
-import { Analytics } from "@vercel/analytics/next";
+
+import Providers from "./providers";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -36,9 +38,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} antialiased`}
-      >
+      <body className={`${inter.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} antialiased`}>
         <Providers>
           <ModalProvider>
             <Suspense fallback={null}>

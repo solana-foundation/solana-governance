@@ -1,5 +1,5 @@
-import type { VoterSummaryResponse } from "@/lib/ncnProofs";
 import { DEFAULT_NCN_API_URL, fetchNcnJson } from "@/lib/ncnApi";
+import type { VoterSummaryResponse } from "@/lib/ncnProofs";
 import type { RpcNetwork } from "@/types";
 
 export const getVoterWalletSummary = async (

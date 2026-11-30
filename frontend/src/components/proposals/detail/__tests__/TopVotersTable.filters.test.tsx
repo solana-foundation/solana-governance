@@ -1,7 +1,9 @@
-import type { PropsWithChildren } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { PropsWithChildren } from "react";
+
 import { useProposalVotes } from "@/hooks/useProposalVotes";
 import type { TopVoterRecord } from "@/types";
+
 import TopVotersTable from "../TopVotersTable";
 
 jest.mock("@/hooks/useProposalVotes", () => ({
@@ -22,24 +24,17 @@ jest.mock("@/components/ui/select", () => ({
     value: string;
     onValueChange: (value: string) => void;
   }>) => (
-    <select value={value} onChange={(e) => onValueChange(e.target.value)}>
+    <select value={value} onChange={e => onValueChange(e.target.value)}>
       {children}
     </select>
   ),
   SelectTrigger: () => null,
   SelectValue: () => null,
   SelectContent: ({ children }: PropsWithChildren) => <>{children}</>,
-  SelectItem: ({ value, children }: PropsWithChildren<{ value: string }>) => (
-    <option value={value}>{children}</option>
-  ),
+  SelectItem: ({ value, children }: PropsWithChildren<{ value: string }>) => <option value={value}>{children}</option>,
 }));
 
-const voter = (
-  name: string,
-  forBp: number,
-  againstBp: number,
-  abstainBp: number,
-): TopVoterRecord => ({
+const voter = (name: string, forBp: number, againstBp: number, abstainBp: number): TopVoterRecord => ({
   id: name,
   validatorName: name,
   validatorIdentity: `${name} identity`,
@@ -63,10 +58,7 @@ const voters = [
   voter("Abstain Validator", 0, 0, 10_000),
 ];
 
-const override = (
-  validator: TopVoterRecord,
-  stakeAccount: string,
-): TopVoterRecord => ({
+const override = (validator: TopVoterRecord, stakeAccount: string): TopVoterRecord => ({
   ...validator,
   stakeAccount,
   walletType: "staker",
@@ -79,8 +71,7 @@ const overrides = [
   override(noValidator, "stake-c"),
 ];
 
-const selectWithOption = (name: string) =>
-  screen.getByRole("option", { name }).parentElement as HTMLSelectElement;
+const selectWithOption = (name: string) => screen.getByRole("option", { name }).parentElement as HTMLSelectElement;
 
 const voteFilterSelect = () => selectWithOption("All votes");
 
@@ -88,23 +79,19 @@ const shownVoters = () =>
   screen
     .getAllByRole("row")
     .slice(1)
-    .map(
-      (row) =>
-        voters.find((v) => row.textContent?.includes(v.validatorName))
-          ?.validatorName,
-    );
+    .map(row => voters.find(v => row.textContent?.includes(v.validatorName))?.validatorName);
 
-const STAKE_ACCOUNTS = overrides.map((o) => o.stakeAccount);
+const STAKE_ACCOUNTS = overrides.map(o => o.stakeAccount);
 
 // Overrides render their stake account under "Voted as"; validators don't.
 const shownRows = () =>
   screen
     .getAllByRole("row")
     .slice(1)
-    .map((row) => {
+    .map(row => {
       const text = row.textContent ?? "";
-      const name = voters.find((v) => text.includes(v.validatorName));
-      const stake = STAKE_ACCOUNTS.find((s) => s && text.includes(s));
+      const name = voters.find(v => text.includes(v.validatorName));
+      const stake = STAKE_ACCOUNTS.find(s => s && text.includes(s));
       return stake ? `${name?.validatorName} / ${stake}` : name?.validatorName;
     })
     .sort();
@@ -127,10 +114,7 @@ describe("TopVotersTable vote filter", () => {
 
     expect(shownFor("for")).toEqual(["Split Validator", "Yes Validator"]);
     expect(shownFor("against")).toEqual(["No Validator", "Split Validator"]);
-    expect(shownFor("abstain")).toEqual([
-      "Abstain Validator",
-      "Split Validator",
-    ]);
+    expect(shownFor("abstain")).toEqual(["Abstain Validator", "Split Validator"]);
   });
 
   it("clears the vote filter on reset", () => {
@@ -139,10 +123,7 @@ describe("TopVotersTable vote filter", () => {
     fireEvent.change(voteFilterSelect(), {
       target: { value: "abstain" },
     });
-    expect(shownVoters().sort()).toEqual([
-      "Abstain Validator",
-      "Split Validator",
-    ]);
+    expect(shownVoters().sort()).toEqual(["Abstain Validator", "Split Validator"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(shownVoters()).toHaveLength(4);
@@ -153,20 +134,10 @@ describe("TopVotersTable vote filter", () => {
     const header = screen.getByRole("button", { name: /voter split/i });
 
     fireEvent.click(header);
-    expect(shownVoters()).toEqual([
-      "Abstain Validator",
-      "No Validator",
-      "Split Validator",
-      "Yes Validator",
-    ]);
+    expect(shownVoters()).toEqual(["Abstain Validator", "No Validator", "Split Validator", "Yes Validator"]);
 
     fireEvent.click(header);
-    expect(shownVoters()).toEqual([
-      "Yes Validator",
-      "Split Validator",
-      "No Validator",
-      "Abstain Validator",
-    ]);
+    expect(shownVoters()).toEqual(["Yes Validator", "Split Validator", "No Validator", "Abstain Validator"]);
   });
 });
 
@@ -178,14 +149,10 @@ describe("TopVotersTable override filters", () => {
     const voterTypeSelect = selectWithOption("All voters");
 
     fireEvent.change(voterTypeSelect, { target: { value: "staker" } });
-    expect(shownRows()).toEqual([
-      "No Validator / stake-c",
-      "Yes Validator / stake-a",
-      "Yes Validator / stake-b",
-    ]);
+    expect(shownRows()).toEqual(["No Validator / stake-c", "Yes Validator / stake-a", "Yes Validator / stake-b"]);
 
     fireEvent.change(voterTypeSelect, { target: { value: "validator" } });
-    expect(shownRows()).toEqual(voters.map((v) => v.validatorName).sort());
+    expect(shownRows()).toEqual(voters.map(v => v.validatorName).sort());
   });
 
   it("shows one validator's vote alongside only its own overrides", () => {
@@ -193,20 +160,12 @@ describe("TopVotersTable override filters", () => {
 
     // jsdom applies no CSS, so both the phone copy (in the Voter cell) and the
     // desktop copy (in the Voted as column) of each override button render.
-    expect(screen.getAllByRole("button", { name: "1 override" })).toHaveLength(
-      2,
-    );
+    expect(screen.getAllByRole("button", { name: "1 override" })).toHaveLength(2);
     fireEvent.click(screen.getAllByRole("button", { name: "2 overrides" })[0]);
 
-    expect(shownRows()).toEqual([
-      "Yes Validator",
-      "Yes Validator / stake-a",
-      "Yes Validator / stake-b",
-    ]);
+    expect(shownRows()).toEqual(["Yes Validator", "Yes Validator / stake-a", "Yes Validator / stake-b"]);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Show all validators" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Show all validators" }));
     expect(shownRows()).toHaveLength(voters.length + overrides.length);
   });
 });

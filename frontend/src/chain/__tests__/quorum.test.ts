@@ -11,10 +11,7 @@ const NETWORK_STAKE = 400_000_000n * 1_000_000_000n;
 const ONE_THIRD = NETWORK_STAKE / 3n;
 const ONE_SOL = 1_000_000_000n;
 
-function quorumOf(
-  totalActiveStake: bigint | undefined,
-  votes: Partial<{ f: bigint; a: bigint; ab: bigint }> = {},
-) {
+function quorumOf(totalActiveStake: bigint | undefined, votes: Partial<{ f: bigint; a: bigint; ab: bigint }> = {}) {
   return computeQuorum({
     forLamports: votes.f ?? 0n,
     againstLamports: votes.a ?? 0n,
@@ -160,9 +157,7 @@ describe("resolveQuorumDenominator", () => {
   });
 
   it("handles a total that was never recorded, and absent meta", () => {
-    expect(
-      resolveQuorumDenominator({ slot: 500n, total_active_stake: null }, 500n),
-    ).toBeUndefined();
+    expect(resolveQuorumDenominator({ slot: 500n, total_active_stake: null }, 500n)).toBeUndefined();
     expect(resolveQuorumDenominator({ slot: 500n }, 500n)).toBeUndefined();
     expect(resolveQuorumDenominator(undefined, 500n)).toBeUndefined();
   });

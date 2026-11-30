@@ -15,27 +15,27 @@ describe("computeSupportStats", () => {
     // 9% of stake against a 15% threshold is 60% of the way there.
     const stats = computeSupportStats({
       ...base,
-      currentSupportLamports: TOTAL * 9n / 100n,
+      currentSupportLamports: (TOTAL * 9n) / 100n,
     });
     expect(stats.progressPercent).toBeCloseTo(60, 10);
     expect(stats.supportPercentOfTotal).toBeCloseTo(9, 10);
     expect(stats.isThresholdMet).toBe(false);
-    expect(stats.remainingLamports).toBe(TOTAL * 6n / 100n);
+    expect(stats.remainingLamports).toBe((TOTAL * 6n) / 100n);
   });
 
   it("meets the threshold exactly at the configured percentage", () => {
     const stats = computeSupportStats({
       ...base,
-      currentSupportLamports: TOTAL * 15n / 100n,
+      currentSupportLamports: (TOTAL * 15n) / 100n,
     });
     expect(stats.isThresholdMet).toBe(true);
     expect(stats.remainingLamports).toBe(0n);
   });
 
   it.each([
-    ["5", TOTAL * 5n / 100n],
-    ["0.5", TOTAL * 5n / 1_000n],
-    ["12.25", TOTAL * 1_225n / 10_000n],
+    ["5", (TOTAL * 5n) / 100n],
+    ["0.5", (TOTAL * 5n) / 1_000n],
+    ["12.25", (TOTAL * 1_225n) / 10_000n],
   ])("requires %s%% of total stake", (thresholdPercent, required) => {
     // Regression: single-digit and fractional thresholds were read as ten
     // times their value ("5" as 50%, "0.5" as 5%).
@@ -108,7 +108,7 @@ describe("computeSupportStats", () => {
   it("allows progress to exceed 100% once the threshold is passed", () => {
     const stats = computeSupportStats({
       ...base,
-      currentSupportLamports: TOTAL * 3n / 10n,
+      currentSupportLamports: (TOTAL * 3n) / 10n,
     });
     expect(stats.progressPercent).toBeCloseTo(200, 10);
     expect(stats.isThresholdMet).toBe(true);
@@ -122,7 +122,7 @@ describe("computeSupportStats", () => {
       // with tens of thousands of SOL "missing".
       const stats = computeSupportStats({
         ...base,
-        currentSupportLamports: TOTAL * 1499n / 10_000n,
+        currentSupportLamports: (TOTAL * 1499n) / 10_000n,
         thresholdCrossed: true,
       });
       expect(stats.isThresholdMet).toBe(true);
@@ -145,7 +145,7 @@ describe("computeSupportStats", () => {
     it("does not cap live progress that already exceeds 100%", () => {
       const stats = computeSupportStats({
         ...base,
-        currentSupportLamports: TOTAL * 3n / 10n,
+        currentSupportLamports: (TOTAL * 3n) / 10n,
         thresholdCrossed: true,
       });
       expect(stats.progressPercent).toBeCloseTo(200, 10);
@@ -154,7 +154,7 @@ describe("computeSupportStats", () => {
     it("changes nothing while the proposal has not crossed", () => {
       const stats = computeSupportStats({
         ...base,
-        currentSupportLamports: TOTAL * 1499n / 10_000n,
+        currentSupportLamports: (TOTAL * 1499n) / 10_000n,
         thresholdCrossed: false,
       });
       expect(stats.isThresholdMet).toBe(false);

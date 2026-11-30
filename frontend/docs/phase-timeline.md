@@ -125,12 +125,7 @@ export const PHASES: PhaseDefinition[] = [
 1. Add icon key to `PhaseIconKey` type in `types.ts`:
 
 ```typescript
-export type PhaseIconKey =
-  | "voting"
-  | "clock"
-  | "flame"
-  | "discussion"
-  | "newicon";
+export type PhaseIconKey = "voting" | "clock" | "flame" | "discussion" | "newicon";
 ```
 
 2. Add case in `phase-icon.tsx`:

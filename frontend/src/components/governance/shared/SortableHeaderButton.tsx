@@ -19,10 +19,7 @@ export function SortableHeaderButton<TData, TValue>({
   const sorted = column.getIsSorted();
 
   return (
-    <button
-      className={className}
-      onClick={() => column.toggleSorting(sorted === "asc")}
-    >
+    <button className={className} onClick={() => column.toggleSorting(sorted === "asc")}>
       {uppercase ? label.toUpperCase() : label}
       {sorted === "asc" ? (
         <ArrowUp className="size-3.5" strokeWidth={3} />

@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
+
 import { AppButton } from "@/components/ui/AppButton";
-import { Switch } from "@/components/ui/switch";
-import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +11,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -57,12 +58,7 @@ const defaultFilters: FilterState = {
   minimumSOL: 0,
 };
 
-export function ProposalFilterModal({
-  isOpen,
-  onClose,
-  onApply,
-  initialFilters,
-}: FilterModalProps) {
+export function ProposalFilterModal({ isOpen, onClose, onApply, initialFilters }: FilterModalProps) {
   const [filters, setFilters] = React.useState<FilterState>(initialFilters);
 
   React.useEffect(() => {
@@ -87,7 +83,7 @@ export function ProposalFilterModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -95,40 +91,30 @@ export function ProposalFilterModal({
             <div className="app-modal-handle" />
 
             <DialogHeader>
-              <DialogTitle className="text-foreground font-bold">
-                Filter Proposals
-              </DialogTitle>
-              <DialogDescription className="sr-only">
-                Filter and customize the proposal list view
-              </DialogDescription>
+              <DialogTitle className="text-foreground font-bold">Filter Proposals</DialogTitle>
+              <DialogDescription className="sr-only">Filter and customize the proposal list view</DialogDescription>
             </DialogHeader>
 
             {/* Content */}
             <div className="space-y-6">
               {/* Eligibility Toggle */}
               <div className="flex items-center justify-between">
-                <p className="text-sm text-white/80">
-                  Only show proposals I am eligible to vote on
-                </p>
+                <p className="text-sm text-white/80">Only show proposals I am eligible to vote on</p>
                 <Switch
                   checked={filters.onlyEligible}
-                  onCheckedChange={(checked) =>
-                    setFilters((prev) => ({ ...prev, onlyEligible: checked }))
-                  }
+                  onCheckedChange={checked => setFilters(prev => ({ ...prev, onlyEligible: checked }))}
                 />
               </div>
 
               {/* Status Filter */}
               <div className="space-y-3">
-                <p className="text-sm font-semibold tracking-wide text-white/60">
-                  Status
-                </p>
+                <p className="text-sm font-semibold tracking-wide text-white/60">Status</p>
                 <div className="grid grid-cols-4 gap-2">
-                  {FILTER_OPTIONS.status.map((option) => (
+                  {FILTER_OPTIONS.status.map(option => (
                     <button
                       key={option.value}
                       onClick={() =>
-                        setFilters((prev) => ({
+                        setFilters(prev => ({
                           ...prev,
                           status: option.value,
                         }))
@@ -137,7 +123,7 @@ export function ProposalFilterModal({
                         "px-3 py-3 rounded-full text-xs font-medium transition-colors whitespace-nowrap min-w-0",
                         filters.status === option.value
                           ? "bg-gradient-to-r from-primary to-secondary text-foreground"
-                          : "bg-white/10 text-white/70 hover:bg-white/20"
+                          : "bg-white/10 text-white/70 hover:bg-white/20",
                       )}
                     >
                       {option.label}
@@ -148,15 +134,13 @@ export function ProposalFilterModal({
 
               {/* Lifecycle Filter */}
               <div className="space-y-3">
-                <p className="text-sm font-semibold tracking-wide text-white/60">
-                  Lifecycle
-                </p>
+                <p className="text-sm font-semibold tracking-wide text-white/60">Lifecycle</p>
                 <div className="grid grid-cols-4 gap-2">
-                  {FILTER_OPTIONS.lifecycle.map((option) => (
+                  {FILTER_OPTIONS.lifecycle.map(option => (
                     <button
                       key={option.value}
                       onClick={() =>
-                        setFilters((prev) => ({
+                        setFilters(prev => ({
                           ...prev,
                           lifecycle: option.value,
                         }))
@@ -165,7 +149,7 @@ export function ProposalFilterModal({
                         "px-3 py-3 rounded-full text-xs font-medium transition-colors whitespace-nowrap min-w-0",
                         filters.lifecycle === option.value
                           ? "bg-gradient-to-r from-primary to-secondary text-foreground"
-                          : "bg-white/10 text-white/70 hover:bg-white/20"
+                          : "bg-white/10 text-white/70 hover:bg-white/20",
                       )}
                     >
                       {option.label}
@@ -176,15 +160,13 @@ export function ProposalFilterModal({
 
               {/* Time Window Filter */}
               <div className="space-y-3">
-                <p className="text-sm font-semibold tracking-wide text-white/60">
-                  Time Window
-                </p>
+                <p className="text-sm font-semibold tracking-wide text-white/60">Time Window</p>
                 <div className="grid grid-cols-2 gap-x-2 gap-y-3">
-                  {FILTER_OPTIONS.timeWindow.map((option) => (
+                  {FILTER_OPTIONS.timeWindow.map(option => (
                     <button
                       key={option.value}
                       onClick={() =>
-                        setFilters((prev) => ({
+                        setFilters(prev => ({
                           ...prev,
                           timeWindow: option.value,
                         }))
@@ -193,7 +175,7 @@ export function ProposalFilterModal({
                         "px-3 py-3 rounded-full text-xs font-medium transition-colors whitespace-nowrap min-w-0",
                         filters.timeWindow === option.value
                           ? "bg-gradient-to-r from-primary to-secondary text-foreground"
-                          : "bg-white/10 text-white/70 hover:bg-white/20"
+                          : "bg-white/10 text-white/70 hover:bg-white/20",
                       )}
                     >
                       {option.label}
@@ -204,10 +186,7 @@ export function ProposalFilterModal({
 
               {/* Advanced - Minimum SOL */}
               <div className="space-y-2">
-                <label
-                  htmlFor="minimum-sol"
-                  className="text-sm font-semibold tracking-wide text-white/60"
-                >
+                <label htmlFor="minimum-sol" className="text-sm font-semibold tracking-wide text-white/60">
                   Minimum SOL Required
                 </label>
                 <input
@@ -216,9 +195,9 @@ export function ProposalFilterModal({
                   min="0"
                   step="0.1"
                   value={filters.minimumSOL === 0 ? "" : filters.minimumSOL}
-                  onChange={(e) => {
+                  onChange={e => {
                     const value = e.target.value;
-                    setFilters((prev) => ({
+                    setFilters(prev => ({
                       ...prev,
                       minimumSOL: value === "" ? 0 : parseFloat(value) || 0,
                     }));
@@ -226,33 +205,19 @@ export function ProposalFilterModal({
                   className={cn(
                     "input",
                     "w-full rounded-md border border-white/10 bg-white/5 px-3 py-1.5 mt-2",
-                    "placeholder:text-sm placeholder:text-white/80"
+                    "placeholder:text-sm placeholder:text-white/80",
                   )}
                   placeholder="0.0"
                 />
-                <p className="text-xs text-white/50">
-                  Only show proposals requiring at least this amount of SOL
-                </p>
+                <p className="text-xs text-white/50">Only show proposals requiring at least this amount of SOL</p>
               </div>
             </div>
           </div>
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Reset"
-            size="lg"
-            onClick={handleReset}
-            className="font-semibold"
-          />
-          <AppButton
-            variant="gradient"
-            text="Apply"
-            size="lg"
-            onClick={handleApply}
-            className="font-semibold"
-          />
+          <AppButton variant="outline" text="Reset" size="lg" onClick={handleReset} className="font-semibold" />
+          <AppButton variant="gradient" text="Apply" size="lg" onClick={handleApply} className="font-semibold" />
         </DialogFooter>
       </DialogContent>
     </Dialog>

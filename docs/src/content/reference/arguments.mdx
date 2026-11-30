@@ -4,15 +4,15 @@ Complete reference for all `svmgov` CLI command-line arguments and configuration
 
 ## Global Arguments (All Commands)
 
-| Option | Short | Env Var | Description |
-|---|---|---|---|
-| `--keypair <PATH>` | `-k` | `SVMGOV_KEY` | Signer keypair JSON file or Ledger URI |
-| `--rpc-url <URL>` | `-r` | `SVMGOV_RPC` | Solana RPC endpoint |
-| `--network <NETWORK>` | `-n` | — | Network for verifier/proof fetching; overrides config |
-| `--squads <PUBKEY>` | — | — | Squads vault address for supported transactions; multisig state addresses are also accepted |
-| `--squads-vault-index <U8>` | — | — | Squads vault index; defaults to `0` and must match the supplied vault |
-| `--squads-memo <TEXT>` | — | — | Optional memo for the Squads vault transaction |
-| `--squads-program-id <PUBKEY>` | — | — | Override the canonical Squads program ID |
+| Option                         | Short | Env Var      | Description                                                                                 |
+| ------------------------------ | ----- | ------------ | ------------------------------------------------------------------------------------------- |
+| `--keypair <PATH>`             | `-k`  | `SVMGOV_KEY` | Signer keypair JSON file or Ledger URI                                                      |
+| `--rpc-url <URL>`              | `-r`  | `SVMGOV_RPC` | Solana RPC endpoint                                                                         |
+| `--network <NETWORK>`          | `-n`  | —            | Network for verifier/proof fetching; overrides config                                       |
+| `--squads <PUBKEY>`            | —     | —            | Squads vault address for supported transactions; multisig state addresses are also accepted |
+| `--squads-vault-index <U8>`    | —     | —            | Squads vault index; defaults to `0` and must match the supplied vault                       |
+| `--squads-memo <TEXT>`         | —     | —            | Optional memo for the Squads vault transaction                                              |
+| `--squads-program-id <PUBKEY>` | —     | —            | Override the canonical Squads program ID                                                    |
 
 **Resolution order:** explicit flags → env vars → config file → built-in defaults
 
@@ -76,25 +76,25 @@ svmgov config set <key> <value>                 # Set one value
 
 ### Settable Keys
 
-| Key | Description |
-|---|---|
-| `network` | Default network (`mainnet`, `testnet`, `devnet`) |
-| `rpc-url` | Default Solana RPC URL |
+| Key                | Description                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `network`          | Default network (`mainnet`, `testnet`, `devnet`)                                                                                                                               |
+| `rpc-url`          | Default Solana RPC URL                                                                                                                                                         |
 | `operator-api-url` | Verifier service or router URL for proof fetching. Defaults to the main NCN router, `https://ncn-governance.solana.com`; override only if you run a different verifier/router. |
-| `identity-keypair` | Validator identity keypair path |
-| `staker-keypair` | Staker keypair path |
+| `identity-keypair` | Validator identity keypair path                                                                                                                                                |
+| `staker-keypair`   | Staker keypair path                                                                                                                                                            |
 
 ## Basis Points
 
 All vote allocations use basis points (bp):
 
 | Basis Points | Percentage |
-|---|---|
-| `10,000` | 100% |
-| `7,000` | 70% |
-| `5,000` | 50% |
-| `1,000` | 10% |
-| `1` | 0.01% |
+| ------------ | ---------- |
+| `10,000`     | 100%       |
+| `7,000`      | 70%        |
+| `5,000`      | 50%        |
+| `1,000`      | 10%        |
+| `1`          | 0.01%      |
 
 When voting, `for_votes + against_votes + abstain_votes` must equal exactly **10,000**.
 
@@ -102,90 +102,90 @@ When voting, `for_votes + against_votes + abstain_votes` must equal exactly **10
 
 ### `create-proposal`
 
-| Argument | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `--title` | String | Yes | — | Proposal title; byte length must be ≤ configured `max_title_length` and ≤ 200 |
-| `--description` | String | Yes | — | Full-commit-SHA `blob` URL to one `.md` file in `solana-governance-proposals`; byte length must be ≤ configured `max_description_length` and ≤ 500 |
-| `--network` | String | No | Config value | Network for proof fetching |
-| `--seed` | u64 | No | Random | PDA derivation seed |
+| Argument        | Type   | Required | Default      | Description                                                                                                                                        |
+| --------------- | ------ | -------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--title`       | String | Yes      | —            | Proposal title; byte length must be ≤ configured `max_title_length` and ≤ 200                                                                      |
+| `--description` | String | Yes      | —            | Full-commit-SHA `blob` URL to one `.md` file in `solana-governance-proposals`; byte length must be ≤ configured `max_description_length` and ≤ 500 |
+| `--network`     | String | No       | Config value | Network for proof fetching                                                                                                                         |
+| `--seed`        | u64    | No       | Random       | PDA derivation seed                                                                                                                                |
 
 ### `update-proposal-description`
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | Yes | Proposal PDA (base58) |
-| `--description` | String | Yes | Replacement commit-pinned Markdown `blob` URL |
-| `--skip-link-check` | flag | No | Skip only the CLI's GitHub/frontmatter preflight |
+| Argument            | Type   | Required | Description                                      |
+| ------------------- | ------ | -------- | ------------------------------------------------ |
+| `--proposal-id`     | String | Yes      | Proposal PDA (base58)                            |
+| `--description`     | String | Yes      | Replacement commit-pinned Markdown `blob` URL    |
+| `--skip-link-check` | flag   | No       | Skip only the CLI's GitHub/frontmatter preflight |
 
 ### `support-proposal`
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | Yes | Proposal PDA (base58) |
-| `--network` | String | No | Network override |
+| Argument        | Type   | Required | Description           |
+| --------------- | ------ | -------- | --------------------- |
+| `--proposal-id` | String | Yes      | Proposal PDA (base58) |
+| `--network`     | String | No       | Network override      |
 
 ### `cast-vote` / `modify-vote`
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | Yes | Proposal PDA (base58) |
-| `--for-votes` | u64 | Yes | Basis points For (0–10,000) |
-| `--against-votes` | u64 | Yes | Basis points Against (0–10,000) |
-| `--abstain-votes` | u64 | Yes | Basis points Abstain (0–10,000) |
-| `--network` | String | No | Network override |
-| `--close-timestamp` | i64 | No | _(`cast-vote` only)_ Unix timestamp after which the `MetaMerkleProof` PDA may be closed permissionlessly. Defaults to the proposal's vote-expiry time |
+| Argument            | Type   | Required | Description                                                                                                                                           |
+| ------------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--proposal-id`     | String | Yes      | Proposal PDA (base58)                                                                                                                                 |
+| `--for-votes`       | u64    | Yes      | Basis points For (0–10,000)                                                                                                                           |
+| `--against-votes`   | u64    | Yes      | Basis points Against (0–10,000)                                                                                                                       |
+| `--abstain-votes`   | u64    | Yes      | Basis points Abstain (0–10,000)                                                                                                                       |
+| `--network`         | String | No       | Network override                                                                                                                                      |
+| `--close-timestamp` | i64    | No       | _(`cast-vote` only)_ Unix timestamp after which the `MetaMerkleProof` PDA may be closed permissionlessly. Defaults to the proposal's vote-expiry time |
 
 ### `finalize-proposal`
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | Yes | Proposal PDA (base58) |
+| Argument        | Type   | Required | Description           |
+| --------------- | ------ | -------- | --------------------- |
+| `--proposal-id` | String | Yes      | Proposal PDA (base58) |
 
 ### `list-proposals`
 
-| Argument | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `--status` | String | No | — | Filter: `active`, `support`, `finalized` |
-| `--limit` | usize | No | — | Max results |
-| `--json` | flag | No | false | Output JSON |
+| Argument   | Type   | Required | Default | Description                              |
+| ---------- | ------ | -------- | ------- | ---------------------------------------- |
+| `--status` | String | No       | —       | Filter: `active`, `support`, `finalized` |
+| `--limit`  | usize  | No       | —       | Max results                              |
+| `--json`   | flag   | No       | false   | Output JSON                              |
 
 ### `proposal`
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `<PROPOSAL_ID>` | String | Yes | Proposal PDA (base58, positional) |
+| Argument        | Type   | Required | Description                       |
+| --------------- | ------ | -------- | --------------------------------- |
+| `<PROPOSAL_ID>` | String | Yes      | Proposal PDA (base58, positional) |
 
 ## Staker Command Arguments
 
 ### `cast-vote-override` / `modify-vote-override`
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | Yes | Proposal PDA (base58) |
-| `--for-votes` | u64 | Yes | Basis points For (0–10,000) |
-| `--against-votes` | u64 | Yes | Basis points Against (0–10,000) |
-| `--abstain-votes` | u64 | Yes | Basis points Abstain (0–10,000) |
-| `--stake-account` | String | Yes | Stake account pubkey (base58) |
-| `--vote-account` | String | Yes | Validator vote account pubkey (base58) |
-| `--network` | String | No | Network override |
-| `--staker-keypair` | String | Yes | Staker keypair JSON file or Ledger URI |
-| `--close-timestamp` | i64 | No | _(`cast-vote-override` only)_ Unix timestamp after which the `MetaMerkleProof` PDA may be closed permissionlessly. Defaults to the proposal's vote-expiry time |
+| Argument            | Type   | Required | Description                                                                                                                                                    |
+| ------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--proposal-id`     | String | Yes      | Proposal PDA (base58)                                                                                                                                          |
+| `--for-votes`       | u64    | Yes      | Basis points For (0–10,000)                                                                                                                                    |
+| `--against-votes`   | u64    | Yes      | Basis points Against (0–10,000)                                                                                                                                |
+| `--abstain-votes`   | u64    | Yes      | Basis points Abstain (0–10,000)                                                                                                                                |
+| `--stake-account`   | String | Yes      | Stake account pubkey (base58)                                                                                                                                  |
+| `--vote-account`    | String | Yes      | Validator vote account pubkey (base58)                                                                                                                         |
+| `--network`         | String | No       | Network override                                                                                                                                               |
+| `--staker-keypair`  | String | Yes      | Staker keypair JSON file or Ledger URI                                                                                                                         |
+| `--close-timestamp` | i64    | No       | _(`cast-vote-override` only)_ Unix timestamp after which the `MetaMerkleProof` PDA may be closed permissionlessly. Defaults to the proposal's vote-expiry time |
 
 ## Admin Command Arguments
 
 ### `init-global-config`
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--max-title-length` | u16 | Yes | Maximum proposal title bytes |
-| `--max-description-length` | u16 | Yes | Maximum proposal description bytes |
-| `--max-support-epochs` | u64 | Yes | Maximum support phase epochs |
-| `--min-proposal-stake-lamports` | u64 | Yes | Minimum stake required to create a proposal |
-| `--cluster-support-pct-min-bps` | u64 | Yes | Support threshold in basis points |
-| `--discussion-epochs` | u64 | Yes | Discussion phase epochs |
-| `--voting-epochs` | u64 | Yes | Voting phase epochs |
-| `--snapshot-epoch-extension` | u64 | Yes | Epoch extension used when computing the snapshot slot |
-| `--snapshot-slot-offset` | i64 | Yes | Slot offset from the target epoch start slot |
+| Argument                        | Type | Required | Description                                           |
+| ------------------------------- | ---- | -------- | ----------------------------------------------------- |
+| `--max-title-length`            | u16  | Yes      | Maximum proposal title bytes                          |
+| `--max-description-length`      | u16  | Yes      | Maximum proposal description bytes                    |
+| `--max-support-epochs`          | u64  | Yes      | Maximum support phase epochs                          |
+| `--min-proposal-stake-lamports` | u64  | Yes      | Minimum stake required to create a proposal           |
+| `--cluster-support-pct-min-bps` | u64  | Yes      | Support threshold in basis points                     |
+| `--discussion-epochs`           | u64  | Yes      | Discussion phase epochs                               |
+| `--voting-epochs`               | u64  | Yes      | Voting phase epochs                                   |
+| `--snapshot-epoch-extension`    | u64  | Yes      | Epoch extension used when computing the snapshot slot |
+| `--snapshot-slot-offset`        | i64  | Yes      | Slot offset from the target epoch start slot          |
 
 ### `update-global-config`
 
@@ -193,7 +193,7 @@ Same fields as `init-global-config`, but every field is optional and only suppli
 
 ### `nominate-admin` / `accept-admin`
 
-| Command | Argument | Required | Description |
-|---|---|---|---|
-| `nominate-admin` | `--new-admin <PUBKEY>` | Yes | Pending admin that must later accept |
-| `accept-admin` | — | — | Must be signed by the pending admin |
+| Command          | Argument               | Required | Description                          |
+| ---------------- | ---------------------- | -------- | ------------------------------------ |
+| `nominate-admin` | `--new-admin <PUBKEY>` | Yes      | Pending admin that must later accept |
+| `accept-admin`   | —                      | —        | Must be signed by the pending admin  |

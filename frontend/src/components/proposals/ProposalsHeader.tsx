@@ -5,10 +5,7 @@ type ProposalsHeaderProps = {
   subtitle?: string;
 };
 
-export default function ProposalsHeader({
-  title,
-  subtitle,
-}: ProposalsHeaderProps) {
+export default function ProposalsHeader({ title, subtitle }: ProposalsHeaderProps) {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">

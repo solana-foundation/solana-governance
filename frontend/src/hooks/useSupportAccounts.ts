@@ -1,14 +1,15 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getSupportAccounts, GetSupportFilters } from "@/data";
 import { GET_WALLET_SUPPORT_ACCOUNTS } from "@/helpers";
-import { useQuery } from "@tanstack/react-query";
 
 /**
  * Builds support filters for a specific proposal and validator
  */
 export function buildSupportFilters(
   proposalPublicKey: string | undefined,
-  validatorPublicKey: string | null | undefined
+  validatorPublicKey: string | null | undefined,
 ): GetSupportFilters {
   const filters: GetSupportFilters = [];
 
@@ -29,10 +30,7 @@ export function buildSupportFilters(
   return filters;
 }
 
-export const useSupportAccounts = (
-  filters: GetSupportFilters,
-  enabled = true
-) => {
+export const useSupportAccounts = (filters: GetSupportFilters, enabled = true) => {
   const { endpointUrl: endpoint } = useEndpoint();
 
   return useQuery({

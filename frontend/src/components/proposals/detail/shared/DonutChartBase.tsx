@@ -30,9 +30,7 @@ export function DonutChartBase({
   className,
 }: DonutChartBaseProps) {
   return (
-    <div
-      className={className ?? "relative w-full max-w-[220px] sm:max-w-[240px]"}
-    >
+    <div className={className ?? "relative w-full max-w-[220px] sm:max-w-[240px]"}>
       <svg viewBox={DONUT_CONFIG.viewBox} className="h-full w-full">
         {gradients && <defs>{gradients}</defs>}
 
@@ -47,11 +45,7 @@ export function DonutChartBase({
         />
 
         {/* Arcs container - rotated to start from top */}
-        <g
-          transform={`rotate(-90 ${DONUT_CONFIG.center.x} ${DONUT_CONFIG.center.y})`}
-        >
-          {children}
-        </g>
+        <g transform={`rotate(-90 ${DONUT_CONFIG.center.x} ${DONUT_CONFIG.center.y})`}>{children}</g>
 
         {/* Overlay elements (markers, etc.) - not rotated */}
         {overlay}

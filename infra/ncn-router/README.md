@@ -6,11 +6,11 @@ deploys an immutable container digest with a separate service account.
 
 ## Trust boundaries
 
-| Identity | Scope | Access |
-|---|---|---|
-| `ncn-router-terraform` | Infrastructure CI only | APIs, Compute Engine, Artifact Registry administration, service-account administration/use, project IAM, and state objects |
-| `ncn-router-deployer` | Application deployment CI only | Write the `ncn-router` repository, SSH through IAP on TCP 22, OS Admin Login, manage the existing `ncn-router` VM, and use its runtime service account |
-| `ncn-router-runtime` | VM only; created by Terraform | Read the `ncn-router` repository and write Cloud Logging entries |
+| Identity               | Scope                          | Access                                                                                                                                                 |
+| ---------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ncn-router-terraform` | Infrastructure CI only         | APIs, Compute Engine, Artifact Registry administration, service-account administration/use, project IAM, and state objects                             |
+| `ncn-router-deployer`  | Application deployment CI only | Write the `ncn-router` repository, SSH through IAP on TCP 22, OS Admin Login, manage the existing `ncn-router` VM, and use its runtime service account |
+| `ncn-router-runtime`   | VM only; created by Terraform  | Read the `ncn-router` repository and write Cloud Logging entries                                                                                       |
 
 Never grant these identities `roles/editor`, `roles/owner`, or `roles/iap.admin`. Terraform
 applies deployer access at the lowest supported resource:
@@ -67,14 +67,14 @@ remove local copies. Key rotation requires updating Doppler before disabling the
 
 Use the existing `solana-governance` Doppler project with two production configurations:
 
-| Config | Secret |
-|---|---|
-| `prd_infra` | `NCN_ROUTER_TERRAFORM_SERVICE_ACCOUNT_KEY` |
-| `prd_ncn_router` | `NCN_ROUTER_DEPLOY_SERVICE_ACCOUNT_KEY` |
-| `prd_ncn_router` | `CLOUDFLARE_ORIGIN_CA_CERTIFICATE` |
-| `prd_ncn_router` | `CLOUDFLARE_ORIGIN_CA_PRIVATE_KEY` |
-| `prd_ncn_router` | `SOLANA_RPC_URL_MAINNET` |
-| `prd_ncn_router` | `SOLANA_RPC_URL_TESTNET` |
+| Config           | Secret                                     |
+| ---------------- | ------------------------------------------ |
+| `prd_infra`      | `NCN_ROUTER_TERRAFORM_SERVICE_ACCOUNT_KEY` |
+| `prd_ncn_router` | `NCN_ROUTER_DEPLOY_SERVICE_ACCOUNT_KEY`    |
+| `prd_ncn_router` | `CLOUDFLARE_ORIGIN_CA_CERTIFICATE`         |
+| `prd_ncn_router` | `CLOUDFLARE_ORIGIN_CA_PRIVATE_KEY`         |
+| `prd_ncn_router` | `SOLANA_RPC_URL_MAINNET`                   |
+| `prd_ncn_router` | `SOLANA_RPC_URL_TESTNET`                   |
 
 Configure a Doppler service identity to trust GitHub OIDC for this repository. Add its
 non-secret identity ID as the GitHub Actions variable `DOPPLER_SERVICE_IDENTITY_ID`. Do not add
@@ -210,6 +210,7 @@ nginx. No frontend deployment is required.
 
    Watch the returned run with `gh run watch RUN_ID`. The workflow applies Terraform,
    provisions nginx, builds the image, and deploys its immutable digest.
+
 4. Verify the public redirect without following it:
 
    ```bash
@@ -230,6 +231,7 @@ nginx. No frontend deployment is required.
    ```
 
    Expect HTTP 204, the wildcard origin, and allowed methods `GET, OPTIONS`.
+
 5. Reload `/proposals` in the affected browser with DevTools open. Check the previously
    failing pinned slot if it is still retained. Every redirect and final response must
    permit CORS. Review new Sentry events. If a verifier response fails after the router's

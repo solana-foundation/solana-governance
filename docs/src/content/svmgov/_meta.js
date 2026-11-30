@@ -1,20 +1,20 @@
 export default {
   index: {
-    title: 'Overview',
+    title: "Overview",
   },
   terminology: {
-    title: 'Terminology',
+    title: "Terminology",
   },
   program: {
-    title: 'Program Reference',
+    title: "Program Reference",
   },
   admin: {
-    title: 'Administration',
+    title: "Administration",
   },
   validators: {
-    title: 'For Validators',
+    title: "For Validators",
   },
   stakers: {
-    title: 'For Stakers',
+    title: "For Stakers",
   },
 };

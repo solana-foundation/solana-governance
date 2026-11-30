@@ -4,11 +4,7 @@ import type { ErrorEvent as SentryErrorEvent, Exception } from "@sentry/nextjs";
  * Filenames the browser stack parser emits when a frame has no real source location. They
  * carry no attribution either way, so they are skipped rather than counted as third party.
  */
-const UNATTRIBUTABLE_FILENAMES = new Set([
-  "<anonymous>",
-  "[native code]",
-  "native",
-]);
+const UNATTRIBUTABLE_FILENAMES = new Set(["<anonymous>", "[native code]", "native"]);
 
 /**
  * Filename patterns that can only come from code we did not ship.
@@ -43,7 +39,7 @@ const isThirdPartyFilename = (filename: string): boolean => {
   // would otherwise fall through and treat the frame as ours.
   const path = filename.replace(/[?#].*$/, "");
 
-  return THIRD_PARTY_FILENAME_PATTERNS.some((pattern) => pattern.test(path));
+  return THIRD_PARTY_FILENAME_PATTERNS.some(pattern => pattern.test(path));
 };
 
 /**
@@ -65,12 +61,9 @@ const getRootException = (event: SentryErrorEvent): Exception | undefined => {
 /** Every frame filename across the whole chain that identifies some real script. */
 const attributableFilenames = (event: SentryErrorEvent): string[] =>
   (event.exception?.values ?? [])
-    .flatMap((value) => value.stacktrace?.frames ?? [])
-    .map((frame) => frame.filename)
-    .filter(
-      (filename): filename is string =>
-        !!filename && !UNATTRIBUTABLE_FILENAMES.has(filename)
-    );
+    .flatMap(value => value.stacktrace?.frames ?? [])
+    .map(frame => frame.filename)
+    .filter((filename): filename is string => !!filename && !UNATTRIBUTABLE_FILENAMES.has(filename));
 
 /**
  * Whether an event is a crash inside a third-party script injected into the page rather than a

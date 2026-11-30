@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -10,33 +9,18 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { Download, Search, X } from "lucide-react";
+import * as React from "react";
 
-import { useProposalVotes } from "@/hooks/useProposalVotes";
-import { createTopVoterColumns } from "./TopVotersColumns";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TablePaginationDesktop, TablePaginationMobile } from "@/components/governance/shared/TablePagination";
 import { AppButton } from "@/components/ui/AppButton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-import {
-  TablePaginationDesktop,
-  TablePaginationMobile,
-} from "@/components/governance/shared/TablePagination";
-import { cn } from "@/lib/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useProposalVotes } from "@/hooks/useProposalVotes";
 import { createTopVotersCsv } from "@/lib/governance/topVotersCsv";
+import { cn } from "@/lib/utils";
 import type { ProposalRecord, TopVoterRecord } from "@/types";
+
+import { createTopVoterColumns } from "./TopVotersColumns";
 
 const DEFAULT_SORTING: SortingState = [{ id: "stakedLamports", desc: true }];
 
@@ -77,12 +61,7 @@ interface FocusedValidator {
 // type, stake, and overrides);
 // the remaining columns appear from md up rather than forcing a
 // sideways-scrolling table.
-const MOBILE_HIDDEN_COLUMNS = new Set([
-  "walletType",
-  "stakedLamports",
-  "votePercentage",
-  "voteTimestamp",
-]);
+const MOBILE_HIDDEN_COLUMNS = new Set(["walletType", "stakedLamports", "votePercentage", "voteTimestamp"]);
 
 interface TopVotersTableProps {
   proposal: ProposalRecord | undefined;
@@ -91,13 +70,9 @@ interface TopVotersTableProps {
 export default function TopVotersTable({ proposal }: TopVotersTableProps) {
   const [searchValue, setSearchValue] = React.useState("");
   const [voteFilter, setVoteFilter] = React.useState<VoteFilter>("all");
-  const [voterTypeFilter, setVoterTypeFilter] =
-    React.useState<VoterTypeFilter>("all");
-  const [focusedValidator, setFocusedValidator] =
-    React.useState<FocusedValidator | null>(null);
-  const [sorting, setSorting] = React.useState<SortingState>(() => [
-    ...DEFAULT_SORTING,
-  ]);
+  const [voterTypeFilter, setVoterTypeFilter] = React.useState<VoterTypeFilter>("all");
+  const [focusedValidator, setFocusedValidator] = React.useState<FocusedValidator | null>(null);
+  const [sorting, setSorting] = React.useState<SortingState>(() => [...DEFAULT_SORTING]);
 
   const {
     data: topVoters = [],
@@ -116,10 +91,7 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
   }, [topVoters]);
 
   const hasActiveFilters =
-    searchValue.trim().length > 0 ||
-    voteFilter !== "all" ||
-    voterTypeFilter !== "all" ||
-    focusedValidator !== null;
+    searchValue.trim().length > 0 || voteFilter !== "all" || voterTypeFilter !== "all" || focusedValidator !== null;
 
   const filteredData = React.useMemo(() => {
     const searchTerm = searchValue.trim().toLowerCase();
@@ -127,17 +99,14 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
       return topVoters;
     }
 
-    return topVoters.filter((voter) => {
+    return topVoters.filter(voter => {
       if (!matchesVoteFilter(voter.voteData, voteFilter)) {
         return false;
       }
       if (voterTypeFilter !== "all" && voter.walletType !== voterTypeFilter) {
         return false;
       }
-      if (
-        focusedValidator &&
-        voter.validatorVoteAddress !== focusedValidator.validatorVoteAddress
-      ) {
+      if (focusedValidator && voter.validatorVoteAddress !== focusedValidator.validatorVoteAddress) {
         return false;
       }
 
@@ -145,20 +114,9 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
       const identity = voter.validatorIdentity.toLowerCase();
       const stakeAccount = voter.stakeAccount?.toLowerCase() ?? "";
 
-      return (
-        name.includes(searchTerm) ||
-        identity.includes(searchTerm) ||
-        stakeAccount.includes(searchTerm)
-      );
+      return name.includes(searchTerm) || identity.includes(searchTerm) || stakeAccount.includes(searchTerm);
     });
-  }, [
-    searchValue,
-    voteFilter,
-    voterTypeFilter,
-    focusedValidator,
-    hasActiveFilters,
-    topVoters,
-  ]);
+  }, [searchValue, voteFilter, voterTypeFilter, focusedValidator, hasActiveFilters, topVoters]);
 
   const columns = React.useMemo(
     () =>
@@ -182,7 +140,7 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    getRowId: (row) => row.id + (row.stakeAccount || row.walletType),
+    getRowId: row => row.id + (row.stakeAccount || row.walletType),
     initialState: {
       pagination: {
         pageSize: 10,
@@ -202,9 +160,7 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
   };
 
   const handleDownload = () => {
-    const voters = table
-      .getPrePaginationRowModel()
-      .rows.map((row) => row.original);
+    const voters = table.getPrePaginationRowModel().rows.map(row => row.original);
     if (voters.length === 0) return;
 
     const blob = new Blob([createTopVotersCsv(voters)], {
@@ -230,7 +186,7 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
             <input
               placeholder="Search voters..."
               value={searchValue}
-              onChange={(e) => {
+              onChange={e => {
                 setSearchValue(e.target.value);
                 table.setPageIndex(0);
               }}
@@ -239,24 +195,17 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
           </div>
           <Select
             value={voteFilter}
-            onValueChange={(value) => {
+            onValueChange={value => {
               setVoteFilter(value as VoteFilter);
               table.setPageIndex(0);
             }}
           >
-            <SelectTrigger
-              className="w-full sm:w-[140px] text-white/60"
-              aria-label="Filter by vote"
-            >
+            <SelectTrigger className="w-full sm:w-[140px] text-white/60" aria-label="Filter by vote">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="select-background">
-              {VOTE_FILTER_OPTIONS.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  className="text-foreground"
-                >
+              {VOTE_FILTER_OPTIONS.map(option => (
+                <SelectItem key={option.value} value={option.value} className="text-foreground">
                   {option.label}
                 </SelectItem>
               ))}
@@ -264,35 +213,24 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
           </Select>
           <Select
             value={voterTypeFilter}
-            onValueChange={(value) => {
+            onValueChange={value => {
               setVoterTypeFilter(value as VoterTypeFilter);
               table.setPageIndex(0);
             }}
           >
-            <SelectTrigger
-              className="w-full sm:w-[170px] text-white/60"
-              aria-label="Filter by voter type"
-            >
+            <SelectTrigger className="w-full sm:w-[170px] text-white/60" aria-label="Filter by voter type">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="select-background">
-              {VOTER_TYPE_FILTER_OPTIONS.map((option) => (
-                <SelectItem
-                  key={option.value}
-                  value={option.value}
-                  className="text-foreground"
-                >
+              {VOTER_TYPE_FILTER_OPTIONS.map(option => (
+                <SelectItem key={option.value} value={option.value} className="text-foreground">
                   {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <div className="flex gap-3 w-full sm:w-auto">
-            <AppButton
-              variant="outline"
-              onClick={handleReset}
-              className="bg-transparent text-white"
-            >
+            <AppButton variant="outline" onClick={handleReset} className="bg-transparent text-white">
               Reset
             </AppButton>
           </div>
@@ -302,10 +240,7 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
             className="hidden lg:flex bg-transparent text-white"
             aria-label="Download top voters"
             onClick={handleDownload}
-            disabled={
-              isFetchingVotes ||
-              table.getPrePaginationRowModel().rows.length === 0
-            }
+            disabled={isFetchingVotes || table.getPrePaginationRowModel().rows.length === 0}
           >
             <Download className="size-4" />
           </AppButton>
@@ -315,11 +250,8 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
       {focusedValidator && (
         <div className="flex items-center justify-between gap-3 border-b border-white/10 px-6 py-3 text-sm text-white/60">
           <span>
-            Showing the vote of{" "}
-            <span className="font-medium text-white">
-              {focusedValidator.validatorName}
-            </span>{" "}
-            and its staker overrides
+            Showing the vote of <span className="font-medium text-white">{focusedValidator.validatorName}</span> and its
+            staker overrides
           </span>
           <button
             type="button"
@@ -339,31 +271,20 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
       <div className="overflow-x-auto">
         <Table className="w-full md:min-w-[720px]">
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow
-                key={headerGroup.id}
-                className="border-b border-white/10 hover:bg-transparent"
-              >
-                {headerGroup.headers.map((header) => {
+            {table.getHeaderGroups().map(headerGroup => (
+              <TableRow key={headerGroup.id} className="border-b border-white/10 hover:bg-transparent">
+                {headerGroup.headers.map(header => {
                   const columnId = header.column.id;
                   return (
                     <TableHead
                       key={header.id}
                       className={cn(
                         "px-3 py-4 text-xs font-semibold uppercase tracking-wider text-white/50 md:px-6",
-                        columnId === "validatorName"
-                          ? "text-left"
-                          : "text-center",
-                        MOBILE_HIDDEN_COLUMNS.has(columnId) &&
-                          "hidden md:table-cell",
+                        columnId === "validatorName" ? "text-left" : "text-center",
+                        MOBILE_HIDDEN_COLUMNS.has(columnId) && "hidden md:table-cell",
                       )}
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   );
                 })}
@@ -373,48 +294,31 @@ export default function TopVotersTable({ proposal }: TopVotersTableProps) {
           <TableBody>
             {isLoadingVotes ? (
               <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-28 text-center text-sm text-white/60"
-                >
+                <TableCell colSpan={columns.length} className="h-28 text-center text-sm text-white/60">
                   Loading votes...
                 </TableCell>
               </TableRow>
             ) : table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="border-b border-white/5 bg-transparent hover:bg-transparent"
-                >
-                  {row.getVisibleCells().map((cell) => (
+              table.getRowModel().rows.map(row => (
+                <TableRow key={row.id} className="border-b border-white/5 bg-transparent hover:bg-transparent">
+                  {row.getVisibleCells().map(cell => (
                     <TableCell
                       key={cell.id}
                       className={cn(
                         "px-3 py-5 text-sm whitespace-normal md:px-6 md:whitespace-nowrap",
-                        cell.column.id === "validatorName"
-                          ? "text-left"
-                          : "text-center",
-                        MOBILE_HIDDEN_COLUMNS.has(cell.column.id) &&
-                          "hidden md:table-cell",
+                        cell.column.id === "validatorName" ? "text-left" : "text-center",
+                        MOBILE_HIDDEN_COLUMNS.has(cell.column.id) && "hidden md:table-cell",
                       )}
                     >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-28 text-center text-sm text-white/60"
-                >
-                  {hasActiveFilters
-                    ? "No voters match your filters."
-                    : "No votes found for this proposal."}
+                <TableCell colSpan={columns.length} className="h-28 text-center text-sm text-white/60">
+                  {hasActiveFilters ? "No voters match your filters." : "No votes found for this proposal."}
                 </TableCell>
               </TableRow>
             )}

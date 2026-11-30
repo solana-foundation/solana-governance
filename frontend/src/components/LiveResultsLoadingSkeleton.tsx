@@ -8,9 +8,7 @@ export const LiveResultsLoadingSkeleton = () => {
 
   return (
     <div>
-      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">
-        LIVE RESULTS
-      </div>
+      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">LIVE RESULTS</div>
 
       <div className="flex flex-col gap-y-4 md:mb-4">
         {/* Yes Vote */}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import {
   Dialog,
   DialogContent,
@@ -8,12 +10,12 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-import { AppButton } from "../ui/AppButton";
-import { useEffect, useState } from "react";
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { useNcnApi } from "@/contexts/NcnApiContext";
+import { cn } from "@/lib/utils";
 import { RpcNetwork } from "@/types";
+
+import { AppButton } from "../ui/AppButton";
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -67,7 +69,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const canSave = ncnApiUrlInput && isValidUrl(ncnApiUrlInput);
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -76,18 +78,14 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
             <DialogHeader>
               <DialogTitle className="text-foreground">Settings</DialogTitle>
-              <DialogDescription className="sr-only">
-                Configure your RPC endpoint settings
-              </DialogDescription>
+              <DialogDescription className="sr-only">Configure your RPC endpoint settings</DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
               <div className="space-y-3">
-                <label className="text-sm font-medium text-white/80">
-                  RPC Endpoint
-                </label>
+                <label className="text-sm font-medium text-white/80">RPC Endpoint</label>
 
-                {ENDPOINTS.map((endpoint) => (
+                {ENDPOINTS.map(endpoint => (
                   <label
                     key={endpoint}
                     className={cn(
@@ -102,27 +100,21 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                       name="rpc-endpoint"
                       value={endpoint}
                       checked={selectedEndpoint === endpoint}
-                      onChange={() =>
-                        setSelectedEndpoint(endpoint as RpcNetwork)
-                      }
+                      onChange={() => setSelectedEndpoint(endpoint as RpcNetwork)}
                       className="size-3 accent-primary"
                     />
-                    <span className="text-sm text-white/80 capitalize">
-                      {endpoint}
-                    </span>
+                    <span className="text-sm text-white/80 capitalize">{endpoint}</span>
                   </label>
                 ))}
               </div>
 
               <div className="flex flex-col gap-3">
-                <label className="text-sm font-medium text-white/80">
-                  NCN API Url
-                </label>
+                <label className="text-sm font-medium text-white/80">NCN API Url</label>
                 <input
                   id="ncn-api-url"
                   type="url"
                   value={ncnApiUrlInput}
-                  onChange={(e) => setNcnApiUrlInput(e.target.value)}
+                  onChange={e => setNcnApiUrlInput(e.target.value)}
                   placeholder="NCN API Url"
                   className={cn(
                     "input",
@@ -137,19 +129,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Cancel"
-            size="lg"
-            onClick={handleClose}
-          />
-          <AppButton
-            size="lg"
-            disabled={!canSave}
-            onClick={handleSave}
-            variant="gradient"
-            text="Save"
-          />
+          <AppButton variant="outline" text="Cancel" size="lg" onClick={handleClose} />
+          <AppButton size="lg" disabled={!canSave} onClick={handleSave} variant="gradient" text="Save" />
         </DialogFooter>
       </DialogContent>
     </Dialog>

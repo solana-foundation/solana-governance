@@ -1,10 +1,8 @@
-import { useEndpoint } from "@/contexts/EndpointContext";
-import {
-  fetchRawVoteAccounts,
-  type RawVoteAccountsData,
-} from "@/lib/rpcVoteAccounts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+
+import { useEndpoint } from "@/contexts/EndpointContext";
 import { GET_VOTE_ACCOUNTS } from "@/helpers";
+import { fetchRawVoteAccounts, type RawVoteAccountsData } from "@/lib/rpcVoteAccounts";
 
 export type { RawVoteAccountsData } from "@/lib/rpcVoteAccounts";
 

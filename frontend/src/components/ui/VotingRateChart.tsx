@@ -1,6 +1,7 @@
 "use client";
 
 import { useLabelCollisions } from "@/hooks";
+
 import { ToPassIcon } from "./ToPassIcon";
 
 interface VotingRateProps {
@@ -78,11 +79,7 @@ export const VotingRateChart = ({
           </div>
         </div>
         {/* No label - positioned at start of No section */}
-        <div
-          ref={movingRefs[1]}
-          className="absolute"
-          style={{ left: `${yesPercentage}%` }}
-        >
+        <div ref={movingRefs[1]} className="absolute" style={{ left: `${yesPercentage}%` }}>
           <div className="flex flex-col">
             <span className="">{noPercentage}%</span>
           </div>
@@ -93,11 +90,7 @@ export const VotingRateChart = ({
         </div>
 
         {/* Abstain label - positioned at start of Abstain section */}
-        <div
-          ref={movingRefs[2]}
-          className="absolute "
-          style={{ left: `${yesPercentage + noPercentage}%` }}
-        >
+        <div ref={movingRefs[2]} className="absolute " style={{ left: `${yesPercentage + noPercentage}%` }}>
           <div className="flex flex-col">
             <span className="">{abstainPercentage}%</span>
           </div>

@@ -1,26 +1,20 @@
-import { GovernanceDashboard } from '@/components/governance/GovernanceDashboard'
-import Link from 'next/link'
+import Link from "next/link";
 
-const SGP_REPO_URL =
-  'https://github.com/solana-foundation/solana-governance-proposals'
+import { GovernanceDashboard } from "@/components/governance/GovernanceDashboard";
+
+const SGP_REPO_URL = "https://github.com/solana-foundation/solana-governance-proposals";
 
 function GovernanceProcessCard() {
   return (
     <section className="glass-card flex flex-col gap-3 rounded-2xl border border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="text-sm font-semibold text-white">
-          New to Solana governance?
-        </h2>
+        <h2 className="text-sm font-semibold text-white">New to Solana governance?</h2>
         <p className="mt-1 text-sm text-white/60">
-          Learn how proposals move from idea to on-chain vote — phases,
-          thresholds, and how your stake counts.
+          Learn how proposals move from idea to on-chain vote — phases, thresholds, and how your stake counts.
         </p>
       </div>
       <div className="flex shrink-0 gap-4 text-sm font-medium">
-        <Link
-          href="/faq"
-          className="text-primary transition-colors hover:text-white"
-        >
+        <Link href="/faq" className="text-primary transition-colors hover:text-white">
           Read the FAQ
         </Link>
         <a
@@ -33,7 +27,7 @@ function GovernanceProcessCard() {
         </a>
       </div>
     </section>
-  )
+  );
 }
 
 export default function DashboardPage() {
@@ -42,5 +36,5 @@ export default function DashboardPage() {
       <GovernanceProcessCard />
       <GovernanceDashboard />
     </main>
-  )
+  );
 }

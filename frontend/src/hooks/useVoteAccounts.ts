@@ -1,7 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getVoteAccounts } from "@/data";
 import { GET_DEPRECATED_VOTE_ACCOUNTS } from "@/helpers";
-import { useQuery } from "@tanstack/react-query";
 
 /**
  * @deprecated cant fetch ALL vote accounts at once.

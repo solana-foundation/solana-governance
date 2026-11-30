@@ -32,9 +32,7 @@ describe("parseJsonRpcRequest", () => {
   });
 
   it("rejects JSON-RPC batches", () => {
-    expect(() => parseJsonRpcRequest([])).toThrow(
-      "Batch requests are not supported",
-    );
+    expect(() => parseJsonRpcRequest([])).toThrow("Batch requests are not supported");
   });
 
   it("restricts getProgramAccounts to application programs", () => {
@@ -58,10 +56,7 @@ describe("parseJsonRpcRequest", () => {
           STAKE_PROGRAM_ID,
           {
             encoding: "jsonParsed",
-            filters: [
-              { dataSize: 200 },
-              { memcmp: { offset: 44, bytes: PUBLIC_KEY } },
-            ],
+            filters: [{ dataSize: 200 }, { memcmp: { offset: 44, bytes: PUBLIC_KEY } }],
           },
         ],
       }),
@@ -78,10 +73,7 @@ describe("parseJsonRpcRequest", () => {
           STAKE_PROGRAM_ID,
           {
             encoding: "base64",
-            filters: [
-              { dataSize: 200 },
-              { memcmp: { offset: 44, bytes: PUBLIC_KEY, encoding: "base58" } },
-            ],
+            filters: [{ dataSize: 200 }, { memcmp: { offset: 44, bytes: PUBLIC_KEY, encoding: "base58" } }],
           },
         ],
       }),
@@ -119,10 +111,7 @@ describe("parseJsonRpcRequest", () => {
         params: [
           STAKE_PROGRAM_ID,
           {
-            filters: [
-              { dataSize: 200 },
-              { memcmp: { offset: 0, bytes: PUBLIC_KEY } },
-            ],
+            filters: [{ dataSize: 200 }, { memcmp: { offset: 0, bytes: PUBLIC_KEY } }],
           },
         ],
       }),

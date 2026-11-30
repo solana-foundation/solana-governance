@@ -1,7 +1,4 @@
-import {
-  pickProposalFile,
-  type PullRequestFile,
-} from "./pickProposalFile";
+import { pickProposalFile, type PullRequestFile } from "./pickProposalFile";
 import { hasNonEmptyFrontmatter, parseProposalMarkdown } from "./proposalMarkdown";
 import {
   parseProposalUrl,
@@ -92,12 +89,7 @@ export async function fetchProposalDocument(
   }
 
   const config = resolveRepoConfig(parsed.repo);
-  const files = await listPullRequestFiles(
-    parsed.repo,
-    parsed.pullNumber,
-    doFetch,
-    options.signal,
-  );
+  const files = await listPullRequestFiles(parsed.repo, parsed.pullNumber, doFetch, options.signal);
 
   if (!files) {
     return {
@@ -124,11 +116,7 @@ export async function fetchProposalDocument(
 
   // The head may live on a fork, but GitHub serves fork commits from the base repo's object
   // network, so the base repo path at the head SHA resolves for both cases.
-  const sourceUrl = rawContentUrl(
-    parsed.repo,
-    picked.file.headSha,
-    picked.file.path,
-  );
+  const sourceUrl = rawContentUrl(parsed.repo, picked.file.headSha, picked.file.path);
   const text = await fetchRawMarkdown(sourceUrl, doFetch, options.signal);
   if (text === undefined) {
     return {
@@ -139,11 +127,7 @@ export async function fetchProposalDocument(
   return buildDocument(text, picked.file.ref, sourceUrl);
 }
 
-function buildDocument(
-  text: string,
-  fallbackRef: ProposalRef | undefined,
-  sourceUrl: string,
-): ProposalDocumentResult {
+function buildDocument(text: string, fallbackRef: ProposalRef | undefined, sourceUrl: string): ProposalDocumentResult {
   const { ref, summary } = parseProposalMarkdown(text, fallbackRef);
   return {
     status: "ok",
@@ -166,9 +150,7 @@ async function fetchRawMarkdown(
   const response = await doFetch(sourceUrl, { signal });
   if (response.status === 404) return undefined;
   if (!response.ok) {
-    throw new Error(
-      `Failed to fetch ${sourceUrl}: ${response.status} ${response.statusText}`,
-    );
+    throw new Error(`Failed to fetch ${sourceUrl}: ${response.status} ${response.statusText}`);
   }
   return response.text();
 }
@@ -210,10 +192,7 @@ async function listPullRequestFiles(
   return files;
 }
 
-function errorForApiResponse(
-  response: Response,
-  pullNumber: number,
-): GithubApiError {
+function errorForApiResponse(response: Response, pullNumber: number): GithubApiError {
   const { status } = response;
   const remaining = response.headers.get("x-ratelimit-remaining");
   const retryAfter = response.headers.get("retry-after");
@@ -229,11 +208,7 @@ function errorForApiResponse(
   // A secondary (abuse) rate limit also answers 403, but reports remaining quota and a
   // Retry-After instead — so it has to be recognized separately or it would be retried.
   if (status === 403 && retryAfter) {
-    return new GithubApiError(
-      status,
-      `GitHub secondary rate limit reached; retry after ${retryAfter}s`,
-      false,
-    );
+    return new GithubApiError(status, `GitHub secondary rate limit reached; retry after ${retryAfter}s`, false);
   }
 
   if (status === 403 || status === 404) {

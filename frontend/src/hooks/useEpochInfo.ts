@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { createSolanaRpc } from "@solana/kit";
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { GET_EPOCH_INFO } from "@/helpers";
 
@@ -26,10 +27,7 @@ export function useEpochInfo() {
     queryKey: [GET_EPOCH_INFO, endpointUrl],
     queryFn: async () => {
       const rpc = createSolanaRpc(endpointUrl);
-      const [epochInfo, epochSchedule] = await Promise.all([
-        rpc.getEpochInfo().send(),
-        rpc.getEpochSchedule().send(),
-      ]);
+      const [epochInfo, epochSchedule] = await Promise.all([rpc.getEpochInfo().send(), rpc.getEpochSchedule().send()]);
       return { epochInfo, epochSchedule };
     },
     staleTime: 5 * 60 * 1000, // 5 minutes - epoch info doesn't change frequently

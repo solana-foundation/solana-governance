@@ -19,6 +19,7 @@ Next.js web interface for the Solana Validator Governance System. Provides a das
 ## Getting Started
 
 1. Copy the environment template:
+
    ```bash
    cp .env.example .env.local
    ```
@@ -28,11 +29,13 @@ Next.js web interface for the Solana Validator Governance System. Provides a das
    allowlisted `/api/rpc` proxy.
 
 3. Install dependencies:
+
    ```bash
    pnpm install
    ```
 
 4. Start the development server:
+
    ```bash
    pnpm dev
    ```

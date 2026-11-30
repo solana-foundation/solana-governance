@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { AppButton } from "@/components/ui/AppButton";
 import { Settings, Menu } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
+
+import { ConnectButton } from "@/components/connector-kit/prebuilt";
+import { AppButton } from "@/components/ui/AppButton";
 import {
   Drawer,
   DrawerClose,
@@ -16,7 +18,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { useModal } from "@/contexts/ModalContext";
-import { ConnectButton } from "@/components/connector-kit/prebuilt";
 
 type NavLink = {
   href: string;
@@ -36,9 +37,7 @@ const navLinks: NavLink[] = [
 ];
 
 const navLinkClassName = (isActive: boolean) =>
-  `text-sm font-medium transition-colors ${
-    isActive ? "text-white" : "text-muted hover:text-white"
-  }`;
+  `text-sm font-medium transition-colors ${isActive ? "text-white" : "text-muted hover:text-white"}`;
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -54,12 +53,7 @@ export default function Navbar() {
     return (
       <li key={href}>
         {external ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={navLinkClassName(isActive)}
-          >
+          <a href={href} target="_blank" rel="noopener noreferrer" className={navLinkClassName(isActive)}>
             {label}
           </a>
         ) : (
@@ -86,10 +80,7 @@ export default function Navbar() {
                   className="text-muted rounded-full bg-transparent"
                 />
               </DrawerTrigger>
-              <DrawerContent
-                className="h-full w-72 rounded-none border-r border-white/10 bg-background"
-                tabIndex={0}
-              >
+              <DrawerContent className="h-full w-72 rounded-none border-r border-white/10 bg-background" tabIndex={0}>
                 <DrawerHeader className="border-b border-white/10 px-4">
                   <DrawerTitle>
                     <Link href="/proposals" className="flex items-center gap-3">
@@ -101,33 +92,22 @@ export default function Navbar() {
                         className="shrink-0"
                         style={{ width: "24px", height: "auto" }}
                       />
-                      <span className="text-lg font-bold text-foreground">
-                        Validator Governance
-                      </span>
+                      <span className="text-lg font-bold text-foreground">Validator Governance</span>
                     </Link>
                   </DrawerTitle>
-                  <DrawerDescription className="sr-only">
-                    Navigation menu
-                  </DrawerDescription>
+                  <DrawerDescription className="sr-only">Navigation menu</DrawerDescription>
                 </DrawerHeader>
 
                 <nav className="flex flex-col gap-2 p-4">
-                  {navLinks.map((link) => {
+                  {navLinks.map(link => {
                     const isActive = !link.external && pathname === link.href;
                     const className = `px-4 py-3 rounded-lg text-base font-medium transition-all ${
-                      isActive
-                        ? "bg-white/5 text-white"
-                        : "text-muted hover:text-white hover:bg-white/5"
+                      isActive ? "bg-white/5 text-white" : "text-muted hover:text-white hover:bg-white/5"
                     }`;
                     return (
                       <DrawerClose asChild key={link.href}>
                         {link.external ? (
-                          <a
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={className}
-                          >
+                          <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
                             {link.label}
                           </a>
                         ) : (
@@ -173,9 +153,7 @@ export default function Navbar() {
             </Link>
           </div>
           <nav className="hidden lg:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
-            <ul className="flex items-center gap-8 list-none">
-              {navLinks.map((link) => renderNavLinks(link))}
-            </ul>
+            <ul className="flex items-center gap-8 list-none">{navLinks.map(link => renderNavLinks(link))}</ul>
           </nav>
           <div className="flex items-center gap-4">
             <AppButton

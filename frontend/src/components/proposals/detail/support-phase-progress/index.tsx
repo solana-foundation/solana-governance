@@ -1,26 +1,23 @@
 "use client";
 
 import { useMemo } from "react";
-import { formatSOL } from "@/lib/governance/formatters";
-import { ProposalRecord } from "@/types";
-import {
-  buildSupportFilters,
-  useGetValidators,
-  useSupportAccounts,
-  useEpochToDate,
-} from "@/hooks";
+
 import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
+import { buildSupportFilters, useGetValidators, useSupportAccounts, useEpochToDate } from "@/hooks";
+import { formatSOL } from "@/lib/governance/formatters";
 import {
   epochConstantsFromGovernanceConfig,
   getProposalPhaseEpochs,
   supportThresholdPercentFromConfig,
 } from "@/lib/proposals";
+import { ProposalRecord } from "@/types";
+
 import { NotificationButton } from "./NotificationButton";
 import { PhaseStatusBadge } from "./PhaseStatusBadge";
-import { SupportDonut } from "./SupportDonut";
 import { StatBadge, StatCard } from "./StatCard";
-import { TimeRemainingCarousel } from "./TimeRemainingCarousel";
 import { computeSupportStats } from "./stats";
+import { SupportDonut } from "./SupportDonut";
+import { TimeRemainingCarousel } from "./TimeRemainingCarousel";
 
 /** Mock total active staked SOL across the network (in lamports) */
 // const MOCK_TOTAL_STAKED_LAMPORTS = 316_010_000 * LAMPORTS_PER_SOL; // 316.01M SOL
@@ -37,8 +34,7 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
   const epochs = governanceConfigQuery.data
     ? epochConstantsFromGovernanceConfig(governanceConfigQuery.data)
     : undefined;
-  const hasEnded =
-    proposal.status === "failed" || proposal.status === "finalized";
+  const hasEnded = proposal.status === "failed" || proposal.status === "finalized";
 
   const phaseEpochs =
     epochs !== undefined
@@ -48,24 +44,22 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
         })
       : undefined;
 
-  const { data: supportEndsAt, isLoading: isLoadingEpochDate } =
-    useEpochToDate(phaseEpochs?.supportEndEpoch);
+  const { data: supportEndsAt, isLoading: isLoadingEpochDate } = useEpochToDate(phaseEpochs?.supportEndEpoch);
 
-  const { data: discussionEndsAt, isLoading: isLoadingDiscussionEpochDate } =
-    useEpochToDate(phaseEpochs?.discussionEndEpoch);
-
-  const supportFilters = buildSupportFilters(
-    proposal.publicKey,
-    null,
+  const { data: discussionEndsAt, isLoading: isLoadingDiscussionEpochDate } = useEpochToDate(
+    phaseEpochs?.discussionEndEpoch,
   );
+
+  const supportFilters = buildSupportFilters(proposal.publicKey, null);
 
   const fetchSupportAccountsEnabled = supportFilters.length > 0; // at least one filter is required
 
-  const { data: supportAccounts = [], isLoading: isLoadingSupportAccounts } =
-    useSupportAccounts(supportFilters, fetchSupportAccountsEnabled);
+  const { data: supportAccounts = [], isLoading: isLoadingSupportAccounts } = useSupportAccounts(
+    supportFilters,
+    fetchSupportAccountsEnabled,
+  );
 
-  const { data: validators, isLoading: isLoadingValidators } =
-    useGetValidators();
+  const { data: validators, isLoading: isLoadingValidators } = useGetValidators();
 
   const numOfValidators = useMemo(() => validators?.length || 0, [validators]);
   const validatorsStake = useMemo(
@@ -115,9 +109,7 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
   const showBanner = stats.progressPercent >= 80 || stats.isThresholdMet;
   const bannerMessage = stats.isThresholdMet
     ? "Support threshold reached! Proposal advancing to next phase."
-    : `This proposal is nearing its support threshold. Only ${formatSOL(
-      stats.remainingLamports,
-    )} SOL needed!`;
+    : `This proposal is nearing its support threshold. Only ${formatSOL(stats.remainingLamports)} SOL needed!`;
 
   return (
     <div className="glass-card flex h-full flex-col p-6 md:p-6 lg:p-8">
@@ -126,16 +118,10 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Desktop: title + notification button together */}
         <div className="flex items-center gap-3">
-          <h3 className="text-lg font-semibold text-foreground">
-            Support Phase Progress
-          </h3>
+          <h3 className="text-lg font-semibold text-foreground">Support Phase Progress</h3>
           {/* Notification button - hidden on mobile, shown on desktop */}
           <div className="hidden sm:block">
-            <NotificationButton
-              isVisible={showBanner}
-              isThresholdMet={stats.isThresholdMet}
-              message={bannerMessage}
-            />
+            <NotificationButton isVisible={showBanner} isThresholdMet={stats.isThresholdMet} message={bannerMessage} />
           </div>
         </div>
         {/* Mobile: status left, icon right / Desktop: status only */}
@@ -143,11 +129,7 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
           <PhaseStatusBadge status={proposal.status} />
           {/* Notification button - shown on mobile only */}
           <div className="sm:hidden">
-            <NotificationButton
-              isVisible={showBanner}
-              isThresholdMet={stats.isThresholdMet}
-              message={bannerMessage}
-            />
+            <NotificationButton isVisible={showBanner} isThresholdMet={stats.isThresholdMet} message={bannerMessage} />
           </div>
         </div>
       </div>
@@ -180,9 +162,7 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
                 isLoading ? (
                   <div className="my-1 w-10 h-4 animate-pulse bg-white/10 rounded-full" />
                 ) : (
-                  <StatBadge variant="primary">
-                    {stats.supportPercentOfTotal.toFixed(2)}%
-                  </StatBadge>
+                  <StatBadge variant="primary">{stats.supportPercentOfTotal.toFixed(2)}%</StatBadge>
                 )
               }
               progressBar={{
@@ -205,9 +185,7 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
                 isLoading ? (
                   <div className="my-1 w-10 h-4 animate-pulse bg-white/10 rounded-full" />
                 ) : (
-                  <StatBadge variant="purple">
-                    {stats.thresholdPercent}%
-                  </StatBadge>
+                  <StatBadge variant="purple">{stats.thresholdPercent}%</StatBadge>
                 )
               }
               secondaryText={
@@ -220,13 +198,14 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
             />
 
             {/* Time Remaining Carousel */}
-            {supportEndsAt &&
-              discussionEndsAt && <TimeRemainingCarousel
+            {supportEndsAt && discussionEndsAt && (
+              <TimeRemainingCarousel
                 lifecycleStage={proposal.status}
                 supportToDiscussionEnd={supportEndsAt}
                 discussionToVotingEnd={discussionEndsAt}
                 hasEnded={hasEnded}
-              />}
+              />
+            )}
 
             {/* Validator Participation */}
             <StatCard
@@ -242,18 +221,14 @@ export function SupportPhaseProgress({ proposal }: SupportPhaseProgressProps) {
                 isLoading ? (
                   <div className="my-1 w-10 h-4 animate-pulse bg-white/10 rounded-full" />
                 ) : (
-                  <StatBadge variant="primary">
-                    {stats.validatorCount} validators
-                  </StatBadge>
+                  <StatBadge variant="primary">{stats.validatorCount} validators</StatBadge>
                 )
               }
               secondaryText={
                 isLoading ? (
                   <div className="my-1 w-20 h-2 animate-pulse bg-white/10 rounded-full" />
                 ) : (
-                  `${formatSOL(
-                    stats.avgStakePerValidator,
-                  )} SOL avg per validator`
+                  `${formatSOL(stats.avgStakePerValidator)} SOL avg per validator`
                 )
               }
             />

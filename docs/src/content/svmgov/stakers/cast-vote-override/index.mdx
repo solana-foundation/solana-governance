@@ -1,4 +1,4 @@
-import { Callout } from 'nextra/components'
+import { Callout } from "nextra/components";
 
 # Cast Vote Override
 
@@ -23,23 +23,23 @@ svmgov cast-vote-override \
 
 ## Arguments
 
-| Argument | Type | Required | Description |
-|---|---|---|---|
-| `--proposal-id` | String | **Yes** | Proposal PDA address (base58) |
-| `--for-votes` | u64 | **Yes** | Basis points for For (0–10,000) |
-| `--against-votes` | u64 | **Yes** | Basis points for Against (0–10,000) |
-| `--abstain-votes` | u64 | **Yes** | Basis points for Abstain (0–10,000) |
-| `--stake-account` | String | **Yes** | Your stake account address (base58) |
-| `--vote-account` | String | **Yes** | Your validator's vote account address (base58) |
-| `--network` | String | No | Network override: `mainnet`, `testnet` |
-| `--staker-keypair` | String | **Yes** | Path to the signer's keypair JSON: the stake account's withdraw authority, or its accepted vote delegate |
-| `--close-timestamp` | i64 | No | Unix timestamp after which the `MetaMerkleProof` PDA can be closed permissionlessly. Defaults to the proposal's vote-expiry time |
+| Argument            | Type   | Required | Description                                                                                                                      |
+| ------------------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--proposal-id`     | String | **Yes**  | Proposal PDA address (base58)                                                                                                    |
+| `--for-votes`       | u64    | **Yes**  | Basis points for For (0–10,000)                                                                                                  |
+| `--against-votes`   | u64    | **Yes**  | Basis points for Against (0–10,000)                                                                                              |
+| `--abstain-votes`   | u64    | **Yes**  | Basis points for Abstain (0–10,000)                                                                                              |
+| `--stake-account`   | String | **Yes**  | Your stake account address (base58)                                                                                              |
+| `--vote-account`    | String | **Yes**  | Your validator's vote account address (base58)                                                                                   |
+| `--network`         | String | No       | Network override: `mainnet`, `testnet`                                                                                           |
+| `--staker-keypair`  | String | **Yes**  | Path to the signer's keypair JSON: the stake account's withdraw authority, or its accepted vote delegate                         |
+| `--close-timestamp` | i64    | No       | Unix timestamp after which the `MetaMerkleProof` PDA can be closed permissionlessly. Defaults to the proposal's vote-expiry time |
 
 ## Global Arguments
 
-| Option | Short | Description |
-|---|---|---|
-| `--rpc-url <URL>` | `-r` | Custom RPC URL |
+| Option            | Short | Description    |
+| ----------------- | ----- | -------------- |
+| `--rpc-url <URL>` | `-r`  | Custom RPC URL |
 
 ## Requirements
 
@@ -79,20 +79,25 @@ svmgov cast-vote-override \
 ## What Happens On-Chain
 
 The CLI fetches from the operator API:
+
 1. `/proof/vote_account/:vote_account` — MetaMerkle proof for the validator
 2. `/proof/stake_account/:stake_account` — StakeMerkle proof for your stake account
 
 Then calls `cast_vote_override` which:
+
 - Verifies your stake account is in the snapshot via two-level Merkle proof
 - **If validator has voted (Path A):** Adjusts their `Vote` PDA immediately
 - **If validator hasn't voted (Path B):** Writes to `VoteOverrideCache` PDA
 
 <Callout>
-  Multiple stake accounts delegated to the same validator can each be overridden independently. Each creates a separate `VoteOverride` PDA.
+  Multiple stake accounts delegated to the same validator can each be overridden independently. Each creates a separate
+  `VoteOverride` PDA.
 </Callout>
 
 <Callout>
-  If the validator's `MetaMerkleProof` PDA does not yet exist, the CLI creates it first and sets its `close_timestamp` to the proposal's vote-expiry time (or the `--close-timestamp` override), so it can be reclaimed permissionlessly once voting ends. You normally don't need to set this flag.
+  If the validator's `MetaMerkleProof` PDA does not yet exist, the CLI creates it first and sets its `close_timestamp`
+  to the proposal's vote-expiry time (or the `--close-timestamp` override), so it can be reclaimed permissionlessly once
+  voting ends. You normally don't need to set this flag.
 </Callout>
 
 ## Related

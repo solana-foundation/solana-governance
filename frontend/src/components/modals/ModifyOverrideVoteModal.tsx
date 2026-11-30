@@ -1,5 +1,12 @@
 "use client";
 
+import { captureException } from "@sentry/nextjs";
+import { useConnector } from "@solana/connector/react";
+import type { Address } from "@solana/kit";
+import { FormEvent, useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { AppButton } from "@/components/ui/AppButton";
 import {
   Dialog,
   DialogContent,
@@ -8,10 +15,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { AppButton } from "@/components/ui/AppButton";
+import { GetVoteOverrideFilters } from "@/data";
 import { bigintToSafeNumber } from "@/helpers/bigint";
-import ErrorMessage from "./shared/ErrorMessage";
-import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 import {
   useVoteDistribution,
   useWalletRole,
@@ -19,24 +24,15 @@ import {
   useWalletStakeAccounts,
   useVoteOverrideAccounts,
 } from "@/hooks";
-import { toast } from "sonner";
-import { WalletRole } from "@/types";
-import { useConnector } from "@solana/connector/react";
-import { FormEvent, useEffect, useState } from "react";
 import { useModifyVoteOverride } from "@/hooks";
-import { GetVoteOverrideFilters } from "@/data";
-import type { Address } from "@solana/kit";
+import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
+import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
+import { WalletRole } from "@/types";
+
 import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
-import { captureException } from "@sentry/nextjs";
-import {
-  isNcnProofNotFound,
-  NCN_PROOF_NOT_FOUND_MESSAGE,
-} from "@/lib/ncnApi";
-import {
-  isWalletSigningCancellation,
-  WALLET_SIGNING_CANCELLED_MESSAGE,
-} from "@/lib/walletSigning";
+import ErrorMessage from "./shared/ErrorMessage";
+import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 interface OverrideVoteModalProps {
   proposalId?: string;
@@ -50,7 +46,7 @@ interface OverrideVoteModalProps {
  */
 function buildVoteOverrideFilters(
   proposalPublicKey: string | undefined,
-  delegatorPublicKey: string | null
+  delegatorPublicKey: string | null,
 ): GetVoteOverrideFilters {
   const filters: GetVoteOverrideFilters = [];
 
@@ -81,15 +77,11 @@ export function ModifyOverrideVoteModal({
     id: initialProposalId,
     consensusResult,
   });
-  const [selectedStakeAccount, setSelectedStakeAccount] = useState<
-    string | undefined
-  >(undefined);
+  const [selectedStakeAccount, setSelectedStakeAccount] = useState<string | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
 
-  const [initialVoteDist, setInitialVoteDist] = useState<
-    VoteDistribution | undefined
-  >(undefined);
+  const [initialVoteDist, setInitialVoteDist] = useState<VoteDistribution | undefined>(undefined);
 
   const {
     distribution,
@@ -103,20 +95,15 @@ export function ModifyOverrideVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: stakeAccounts } = useWalletStakeAccounts(
-    publicKey
-  );
+  const { data: stakeAccounts } = useWalletStakeAccounts(publicKey);
 
   const { walletRole } = useWalletRole(publicKey);
 
-  const voteOverrideFilters = buildVoteOverrideFilters(
-    selectedProposal.id,
-    publicKey ?? null
-  );
+  const voteOverrideFilters = buildVoteOverrideFilters(selectedProposal.id, publicKey ?? null);
 
   const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(
     voteOverrideFilters,
-    voteOverrideFilters.length > 0 // at least one filter is required
+    voteOverrideFilters.length > 0, // at least one filter is required
   );
 
   const { mutate: modifyVoteOverride } = useModifyVoteOverride();
@@ -125,9 +112,7 @@ export function ModifyOverrideVoteModal({
 
   useEffect(() => {
     if (selectedStakeAccount) {
-      const selectedStakeAccountVote = voteOverrideAccounts.find(
-        (voa) => voa.stakeAccount === selectedStakeAccount
-      );
+      const selectedStakeAccountVote = voteOverrideAccounts.find(voa => voa.stakeAccount === selectedStakeAccount);
       if (selectedStakeAccountVote) {
         const voteDistribution: VoteDistribution = {
           // Form controls require numbers; protocol-bounded basis points are
@@ -150,10 +135,7 @@ export function ModifyOverrideVoteModal({
     }
   }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
 
-  const handleProposalChange = (
-    proposalId: string,
-    consensusResult: Address
-  ) => {
+  const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });
   };
 
@@ -198,11 +180,7 @@ export function ModifyOverrideVoteModal({
       return;
     }
 
-    if (
-      walletRole === WalletRole.NONE ||
-      walletRole === WalletRole.VALIDATOR ||
-      walletRole === WalletRole.BOTH
-    ) {
+    if (walletRole === WalletRole.NONE || walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
       toast.error("You are not authorized to override vote");
     } else if (walletRole === WalletRole.STAKER) {
       if (stakeAccounts === undefined) {
@@ -233,20 +211,14 @@ export function ModifyOverrideVoteModal({
         {
           onSuccess: handleSuccess,
           onError: handleError,
-        }
+        },
       );
     }
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (
-      !selectedProposal.id ||
-      !isValidDistribution ||
-      !isValidStakeAccount ||
-      isLoading
-    )
-      return;
+    if (!selectedProposal.id || !isValidDistribution || !isValidStakeAccount || isLoading) return;
 
     setIsLoading(true);
     setError(undefined);
@@ -268,7 +240,7 @@ export function ModifyOverrideVoteModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && handleClose()}>
       <DialogContent className="app-modal-content" showCloseButton={false}>
         <div className="app-modal-scroll-region">
           <div className="app-modal-body">
@@ -277,16 +249,10 @@ export function ModifyOverrideVoteModal({
 
             <DialogHeader>
               <DialogTitle className="text-foreground">Modify Vote</DialogTitle>
-              <DialogDescription className="sr-only">
-                Modify your vote on a proposal as a staker
-              </DialogDescription>
+              <DialogDescription className="sr-only">Modify your vote on a proposal as a staker</DialogDescription>
             </DialogHeader>
 
-            <form
-              id="modify-vote-staker-form"
-              onSubmit={handleSubmit}
-              className="space-y-6"
-            >
+            <form id="modify-vote-staker-form" onSubmit={handleSubmit} className="space-y-6">
               {/* Proposal ID Input */}
               <VotingProposalsDropdown
                 value={selectedProposal.id}
@@ -299,12 +265,8 @@ export function ModifyOverrideVoteModal({
               <div className="space-y-3">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <div className="flex-1">
-                    <p className="text-sm text-white/80">
-                      Select stake account
-                    </p>
-                    <p className="text-xs text-white/60">
-                      Select the stake account you want to modify the vote for
-                    </p>
+                    <p className="text-sm text-white/80">Select stake account</p>
+                    <p className="text-xs text-white/60">Select the stake account you want to modify the vote for</p>
                   </div>
                 </label>
 
@@ -313,14 +275,8 @@ export function ModifyOverrideVoteModal({
                   value={selectedStakeAccount}
                   onValueChange={setSelectedStakeAccount}
                   disabledAccounts={stakeAccounts
-                    ?.filter(
-                      (sa) =>
-                        !voteOverrideAccounts.some(
-                          (voa) =>
-                            voa.stakeAccount === sa.stakeAccount
-                        )
-                    )
-                    .map((sa) => sa.stakeAccount)}
+                    ?.filter(sa => !voteOverrideAccounts.some(voa => voa.stakeAccount === sa.stakeAccount))
+                    .map(sa => sa.stakeAccount)}
                 />
               </div>
 
@@ -341,22 +297,11 @@ export function ModifyOverrideVoteModal({
         </div>
 
         <DialogFooter className="app-modal-footer">
-          <AppButton
-            variant="outline"
-            text="Cancel"
-            size="lg"
-            onClick={handleClose}
-            disabled={isLoading}
-          />
+          <AppButton variant="outline" text="Cancel" size="lg" onClick={handleClose} disabled={isLoading} />
           <AppButton
             form="cast-vote-staker-form"
             size="lg"
-            disabled={
-              !selectedProposal.id ||
-              !isValidDistribution ||
-              !isValidStakeAccount ||
-              isLoading
-            }
+            disabled={!selectedProposal.id || !isValidDistribution || !isValidStakeAccount || isLoading}
             onClick={handleSubmit}
             variant="gradient"
             text={isLoading ? "Modifying..." : "Modify Vote"}

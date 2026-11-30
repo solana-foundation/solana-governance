@@ -75,10 +75,7 @@ export const VotingRateChartLoadingSkeleton = () => {
         </div>
 
         {/* Abstain label - positioned at start of Abstain section */}
-        <div
-          className="absolute "
-          style={{ left: `${yesPercentage + noPercentage}%` }}
-        >
+        <div className="absolute " style={{ left: `${yesPercentage + noPercentage}%` }}>
           <div className="flex items-center gap-1">
             <div className="h-4 w-6 bg-gray rounded-full" />%
           </div>

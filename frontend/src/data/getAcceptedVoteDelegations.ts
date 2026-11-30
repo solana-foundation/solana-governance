@@ -1,4 +1,5 @@
 import { address, createSolanaRpc } from "@solana/kit";
+
 import { fetchAcceptedVoteDelegations } from "@/lib/governance/voteDelegations";
 import type { VoteDelegationData } from "@/types";
 

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { motion, AnimatePresence, type PanInfo } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
+
 import { calculateVotingEndsIn } from "@/helpers";
 import { useMounted } from "@/hooks";
+import { cn } from "@/lib/utils";
 import { ProposalStatus } from "@/types";
 
 interface TimeRemainingCarouselProps {
@@ -61,8 +62,7 @@ export function TimeRemainingCarousel({
 
   const cards = lifecycleStage === "supporting" ? [allCards[0]] : allCards;
 
-  const getInitialIndex = () =>
-    lifecycleStage === "discussion" ? 1 : 0;
+  const getInitialIndex = () => (lifecycleStage === "discussion" ? 1 : 0);
 
   const [activeIndex, setActiveIndex] = useState(getInitialIndex);
   const [direction, setDirection] = useState(0);
@@ -76,7 +76,7 @@ export function TimeRemainingCarousel({
   const showCarousel = cards.length > 1;
 
   const goTo = (newIndex: number) => {
-    setActiveIndex((prev) => {
+    setActiveIndex(prev => {
       const clamped = Math.max(0, Math.min(newIndex, cards.length - 1));
       if (clamped === prev) return prev;
       setDirection(clamped > prev ? 1 : -1);
@@ -84,10 +84,7 @@ export function TimeRemainingCarousel({
     });
   };
 
-  const handleDragEnd = (
-    _: MouseEvent | TouchEvent | PointerEvent,
-    { offset }: PanInfo,
-  ) => {
+  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, { offset }: PanInfo) => {
     if (offset.x < -20 && activeIndex < cards.length - 1) {
       goTo(activeIndex + 1);
     } else if (offset.x > 20 && activeIndex > 0) {
@@ -102,24 +99,16 @@ export function TimeRemainingCarousel({
   const isCardEnded = (() => {
     if (hasEnded) return true;
     if (currentCard.endDate < now) return true;
-    if (
-      currentCard.stage === "supporting" &&
-      lifecycleStage !== "supporting"
-    ) {
+    if (currentCard.stage === "supporting" && lifecycleStage !== "supporting") {
       return true;
     }
-    if (
-      currentCard.stage === "discussion" &&
-      (lifecycleStage === "voting" || lifecycleStage === "finalized")
-    ) {
+    if (currentCard.stage === "discussion" && (lifecycleStage === "voting" || lifecycleStage === "finalized")) {
       return true;
     }
     return false;
   })();
 
-  const timeRemaining = mounted
-    ? calculateVotingEndsIn(currentCard.endDate.toISOString())
-    : null;
+  const timeRemaining = mounted ? calculateVotingEndsIn(currentCard.endDate.toISOString()) : null;
 
   const formattedEndDate = currentCard.endDate.toLocaleString("en-US", {
     month: "short",
@@ -131,8 +120,7 @@ export function TimeRemainingCarousel({
     timeZoneName: "short",
   });
 
-  const stageName =
-    currentCard.stage === "supporting" ? "Support" : "Discussion";
+  const stageName = currentCard.stage === "supporting" ? "Support" : "Discussion";
 
   const cardContent = (
     <>
@@ -144,9 +132,7 @@ export function TimeRemainingCarousel({
       </span>
       <div className="mt-auto pt-2">
         <p className="m-0 text-xs leading-[1.2] text-white/40">
-          {isCardEnded
-            ? `${stageName} ended ${formattedEndDate}`
-            : `${stageName} ends ${formattedEndDate}`}
+          {isCardEnded ? `${stageName} ended ${formattedEndDate}` : `${stageName} ends ${formattedEndDate}`}
         </p>
       </div>
     </>
@@ -194,9 +180,7 @@ export function TimeRemainingCarousel({
               <span
                 className={cn(
                   "block h-1.5 rounded-full transition-all duration-200",
-                  index === safeActiveIndex
-                    ? "w-4 bg-primary"
-                    : "w-1.5 bg-white/20 group-hover:bg-white/40",
+                  index === safeActiveIndex ? "w-4 bg-primary" : "w-1.5 bg-white/20 group-hover:bg-white/40",
                 )}
               />
             </button>

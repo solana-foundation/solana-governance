@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import { useProposalRef } from "@/hooks";
 import type { ProposalRef } from "@/lib/github";
 
@@ -20,18 +21,11 @@ interface Props {
  * renderers and `.map()` bodies, where calling a hook directly would be invalid. Every
  * instance for the same URL shares one react-query entry, so repeats cost no extra requests.
  */
-export const ProposalRefLabel = ({
-  url,
-  fallback,
-  className,
-  placeholder = "-",
-}: Props) => {
+export const ProposalRefLabel = ({ url, fallback, className, placeholder = "-" }: Props) => {
   const proposalRef = useProposalRef(url, fallback);
 
   if (!proposalRef) {
-    return placeholder === null ? null : (
-      <span className={className}>{placeholder}</span>
-    );
+    return placeholder === null ? null : <span className={className}>{placeholder}</span>;
   }
 
   return <span className={className}>{proposalRef.label}</span>;

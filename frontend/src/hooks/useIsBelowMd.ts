@@ -11,7 +11,7 @@ export function useIsBelowMd() {
   useEffect(() => {
     const checkSize = () => {
       const current = window.innerWidth < 768;
-      setIsBelowMd((prev) => {
+      setIsBelowMd(prev => {
         if (prev !== current) return current;
         return prev; // avoid unnecessary state update
       });

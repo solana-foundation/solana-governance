@@ -1,7 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { useNcnApi } from "@/contexts/NcnApiContext";
 import { getVoterWalletSummary } from "@/data";
-import { useQuery } from "@tanstack/react-query";
+
 import { useSnapshotMeta } from "./useSnapshotMeta";
 
 export const useVoterWalletSummary = (userPubKey: string | undefined) => {
@@ -19,13 +21,7 @@ export const useVoterWalletSummary = (userPubKey: string | undefined) => {
         throw new Error("Snapshot slot not loaded");
       }
 
-      return getVoterWalletSummary(
-        network,
-        userPubKey,
-        slot,
-        ncnApiUrl,
-        signal,
-      );
+      return getVoterWalletSummary(network, userPubKey, slot, ncnApiUrl, signal);
     },
   });
 };

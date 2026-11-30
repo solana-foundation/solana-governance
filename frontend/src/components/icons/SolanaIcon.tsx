@@ -1,12 +1,6 @@
 export const SolanaIcon = () => {
   return (
-    <svg
-      width="44"
-      height="40"
-      viewBox="0 0 44 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
+    <svg width="44" height="40" viewBox="0 0 44 40" fill="none" xmlns="http://www.w3.org/2000/svg">
       <g filter="url(#filter0_d_88_4410)">
         <path
           d="M14.4888 25.9409C14.6246 25.812 14.8112 25.7368 15.0092 25.7368H32.9644C33.2925 25.7368 33.4566 26.1127 33.2246 26.3328L29.6777 29.6994C29.542 29.8283 29.3553 29.9035 29.1573 29.9035H11.2021C10.874 29.9035 10.7099 29.5276 10.9419 29.3075L14.4888 25.9409Z"
@@ -41,21 +35,9 @@ export const SolanaIcon = () => {
           <feOffset />
           <feGaussianBlur stdDeviation="5" />
           <feComposite in2="hardAlpha" operator="out" />
-          <feColorMatrix
-            type="matrix"
-            values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"
-          />
-          <feBlend
-            mode="normal"
-            in2="BackgroundImageFix"
-            result="effect1_dropShadow_88_4410"
-          />
-          <feBlend
-            mode="normal"
-            in="SourceGraphic"
-            in2="effect1_dropShadow_88_4410"
-            result="shape"
-          />
+          <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0" />
+          <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_88_4410" />
+          <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_88_4410" result="shape" />
         </filter>
         <linearGradient
           id="paint0_linear_88_4410"

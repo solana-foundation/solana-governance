@@ -1,5 +1,6 @@
-import { cn } from "@/lib/utils";
 import { Vote, PenLine, MessageSquareText } from "lucide-react";
+
+import { cn } from "@/lib/utils";
 
 export const PhaseTimelineLoadingSkeleton = () => {
   return (
@@ -19,7 +20,7 @@ export const PhaseTimelineLoadingSkeleton = () => {
           <div
             className={cn(
               "absolute left-10 h-1.5 w-[calc(100%-theme(spacing.9))] border-[1px]",
-              "bg-green-dark border-green-secondary"
+              "bg-green-dark border-green-secondary",
               // "bg-black border-gray-secondary"
             )}
           />
@@ -41,7 +42,7 @@ export const PhaseTimelineLoadingSkeleton = () => {
           <div
             className={cn(
               "absolute left-10 h-1.5 w-[calc(100%-theme(spacing.9))] border-[1px]",
-              "bg-green-dark border-green-secondary"
+              "bg-green-dark border-green-secondary",
               // "bg-black border-gray-secondary"
             )}
           />

@@ -1,23 +1,19 @@
 import { address, createSolanaRpc, type Address } from "@solana/kit";
-import {
-  fetchMaybeMetaMerkleProof,
-  findMetaMerkleProofPda,
-} from "@solana/ncn-snapshot";
+import { fetchMaybeMetaMerkleProof, findMetaMerkleProofPda } from "@solana/ncn-snapshot";
 import { fetchProposal } from "@solana/svmgov";
 import { useMutation } from "@tanstack/react-query";
 import { track } from "@vercel/analytics";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { useNcnApi } from "@/contexts/NcnApiContext";
-import {
-  computeProofCloseTimestamp,
-  ensureMetaMerkleProofInitialized,
-} from "@/lib/metaMerkleProofSetup";
+import { computeProofCloseTimestamp, ensureMetaMerkleProofInitialized } from "@/lib/metaMerkleProofSetup";
 import {
   assertOverrideProofLineage,
   getStakeAccountProof,
   getVoteAccountProof,
   requireProposalSnapshotSlot,
 } from "@/lib/ncnProofs";
+import { withReadableErrors } from "@/lib/transactionErrors";
 import {
   buildCastVoteInstruction,
   buildCastVoteOverrideInstruction,
@@ -26,8 +22,8 @@ import {
   buildModifyVoteOverrideInstruction,
   type VoteDistribution,
 } from "@/lib/transactions";
+
 import { useResolveSignerVoteAccount } from "./useResolveSignerVoteAccount";
-import { withReadableErrors } from "@/lib/transactionErrors";
 import { useSignTransaction } from "./useSignTransaction";
 
 type VoteInput = VoteDistribution & { proposalId: string; consensusResult: Address; publicKey?: string };
@@ -77,9 +73,7 @@ async function buildMissingMetaMerkleProofInitialization(
     voteAccount: address(input.proof.meta_merkle_leaf.vote_account),
   });
   const existingProof = await fetchMaybeMetaMerkleProof(rpc, merkleProof);
-  return existingProof.exists
-    ? []
-    : [await buildMetaMerkleProofInitialization(rpc, input)];
+  return existingProof.exists ? [] : [await buildMetaMerkleProofInitialization(rpc, input)];
 }
 
 function useValidatorVoteTransaction(modify: boolean) {
@@ -110,7 +104,14 @@ function useValidatorVoteTransaction(modify: boolean) {
             proof,
             signer,
           }),
-          builder({ consensusResult, distribution: input, proposal: address(input.proposalId), signer, splVoteAccount, voteAccount: address(proof.meta_merkle_leaf.vote_account) }),
+          builder({
+            consensusResult,
+            distribution: input,
+            proposal: address(input.proposalId),
+            signer,
+            splVoteAccount,
+            voteAccount: address(proof.meta_merkle_leaf.vote_account),
+          }),
         ]);
         return [...initProofInstruction, voteInstruction];
       });
@@ -147,8 +148,7 @@ function useOverrideVoteTransaction(modify: boolean) {
         voteAccount: address(metaProof.meta_merkle_leaf.vote_account),
       });
       await ensureMetaMerkleProofInitialized({
-        isInitialized: async () =>
-          (await fetchMaybeMetaMerkleProof(rpc, metaMerkleProof)).exists,
+        isInitialized: async () => (await fetchMaybeMetaMerkleProof(rpc, metaMerkleProof)).exists,
         initialize: () =>
           signAndSend(async ({ signer }) => [
             await buildMetaMerkleProofInitialization(rpc, {
@@ -162,10 +162,18 @@ function useOverrideVoteTransaction(modify: boolean) {
 
       const signature = await signAndSend(async ({ signer }) => [
         await builder({
-          consensusResult, distribution: input, proposal: address(input.proposalId), signer,
+          consensusResult,
+          distribution: input,
+          proposal: address(input.proposalId),
+          signer,
           stakeAccount: address(input.stakeAccount),
-          stakeMerkleLeaf: { activeStake: BigInt(stakeProof.stake_merkle_leaf.active_stake), stakeAccount: address(stakeProof.stake_merkle_leaf.stake_account), votingWallet: address(stakeProof.stake_merkle_leaf.voting_wallet) },
-          stakeMerkleProof: stakeProof.stake_merkle_proof.map(address), voteAccount: address(stakeProof.vote_account),
+          stakeMerkleLeaf: {
+            activeStake: BigInt(stakeProof.stake_merkle_leaf.active_stake),
+            stakeAccount: address(stakeProof.stake_merkle_leaf.stake_account),
+            votingWallet: address(stakeProof.stake_merkle_leaf.voting_wallet),
+          },
+          stakeMerkleProof: stakeProof.stake_merkle_proof.map(address),
+          voteAccount: address(stakeProof.vote_account),
         }),
       ]);
       return { signature, success: true };

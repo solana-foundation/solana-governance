@@ -1,11 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
 import type { Address } from "@solana/kit";
-import { TopVoterRecord } from "@/types/topVoters";
-import { Validator } from "@/types";
-import { getProposalVotes, getProposalVoteOverrides } from "@/data";
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
-import { useGetValidators } from "./useGetValidators";
+import { getProposalVotes, getProposalVoteOverrides } from "@/data";
 import { bigintToSafeNumber, bigintPercentage } from "@/helpers/bigint";
+import { Validator } from "@/types";
+import { TopVoterRecord } from "@/types/topVoters";
+
+import { useGetValidators } from "./useGetValidators";
 
 const accentColors = [
   "linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)",
@@ -74,26 +76,20 @@ export const useProposalVotes = (proposalPublicKey: Address | undefined) => {
       }
 
       // Total stake is calculated from all validators' activated_stake
-      const totalStakedLamports = validators
-        ? validators.reduce((sum, v) => sum + v.activated_stake, 0n)
-        : 0n;
+      const totalStakedLamports = validators ? validators.reduce((sum, v) => sum + v.activated_stake, 0n) : 0n;
 
       // 5. Map to TopVoterRecord[]
-      const validatorVoters = votes.map((v) => {
+      const validatorVoters = votes.map(v => {
         const identity = v.identity ?? "unknown";
         const validator = validatorMap[identity];
         const validatorName = validator?.name || "Unknown Validator";
         const stakedLamports = v.activeStake || 0n;
         const votePercentage =
-          totalStakedLamports > 0n && stakedLamports > 0n
-            ? bigintPercentage(stakedLamports, totalStakedLamports)
-            : 0;
+          totalStakedLamports > 0n && stakedLamports > 0n ? bigintPercentage(stakedLamports, totalStakedLamports) : 0;
         // If voteTimestamp is unix/BN, convert to string
         let voteTimestamp: string;
         if (v.voteTimestamp) {
-          voteTimestamp = new Date(
-            bigintToSafeNumber(v.voteTimestamp, "vote timestamp") * 1000,
-          ).toISOString();
+          voteTimestamp = new Date(bigintToSafeNumber(v.voteTimestamp, "vote timestamp") * 1000).toISOString();
         } else {
           voteTimestamp = new Date().toISOString();
         }
@@ -117,22 +113,18 @@ export const useProposalVotes = (proposalPublicKey: Address | undefined) => {
         };
       });
 
-      const stakerVoters = voteOverrides.map((v) => {
+      const stakerVoters = voteOverrides.map(v => {
         const identity = v.identity ?? "unknown";
 
         const validator = validatorMap[identity];
         const validatorName = validator?.name || "Unknown Validator";
         const stakedLamports = v.activeStake || 0n;
         const votePercentage =
-          totalStakedLamports > 0n && stakedLamports > 0n
-            ? bigintPercentage(stakedLamports, totalStakedLamports)
-            : 0;
+          totalStakedLamports > 0n && stakedLamports > 0n ? bigintPercentage(stakedLamports, totalStakedLamports) : 0;
         // If voteTimestamp is unix/BN, convert to string
         let voteTimestamp: string;
         if (v.voteTimestamp) {
-          voteTimestamp = new Date(
-            bigintToSafeNumber(v.voteTimestamp, "vote timestamp") * 1000,
-          ).toISOString();
+          voteTimestamp = new Date(bigintToSafeNumber(v.voteTimestamp, "vote timestamp") * 1000).toISOString();
         } else {
           voteTimestamp = new Date().toISOString();
         }

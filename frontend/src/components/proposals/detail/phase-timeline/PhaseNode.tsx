@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
+
+import { NODE_GLOW_STYLES, NODE_STATE_STYLES } from "./constants";
 import { PhaseIcon } from "./PhaseIcon";
 import type { PhaseDefinition, PhaseState } from "./types";
-import { NODE_GLOW_STYLES, NODE_STATE_STYLES } from "./constants";
 
 interface PhaseNodeProps {
   phase: PhaseDefinition;
@@ -21,15 +22,9 @@ export function PhaseNode({ phase, state, isLoading }: PhaseNodeProps) {
       })}
     >
       <div className="relative flex items-center justify-center scale-75 sm:scale-85 md:scale-90 lg:scale-100">
-        {isCurrent && !isFinalized && (
-          <span className={NODE_GLOW_STYLES.currentPing} aria-hidden="true" />
-        )}
-        {isCurrent && isFinalized && (
-          <span className={NODE_GLOW_STYLES.currentStatic} aria-hidden="true" />
-        )}
-        {isFailed && (
-          <span className={NODE_GLOW_STYLES.failed} aria-hidden="true" />
-        )}
+        {isCurrent && !isFinalized && <span className={NODE_GLOW_STYLES.currentPing} aria-hidden="true" />}
+        {isCurrent && isFinalized && <span className={NODE_GLOW_STYLES.currentStatic} aria-hidden="true" />}
+        {isFailed && <span className={NODE_GLOW_STYLES.failed} aria-hidden="true" />}
 
         <span
           className={cn(
@@ -38,7 +33,7 @@ export function PhaseNode({ phase, state, isLoading }: PhaseNodeProps) {
             isCurrent && !isFinalized && NODE_STATE_STYLES.currentAnimated,
             isCurrent && isFinalized && NODE_STATE_STYLES.current,
             state === "upcoming" && NODE_STATE_STYLES.upcoming,
-            isFailed && NODE_STATE_STYLES.failed
+            isFailed && NODE_STATE_STYLES.failed,
           )}
         >
           <PhaseIcon icon={phase.icon} state={state} />
@@ -51,7 +46,7 @@ export function PhaseNode({ phase, state, isLoading }: PhaseNodeProps) {
           "whitespace-normal sm:whitespace-nowrap",
           "max-w-[80px] sm:max-w-none",
           isCurrent && "text-white font-semibold",
-          isFailed && "text-destructive font-semibold"
+          isFailed && "text-destructive font-semibold",
         )}
       >
         {isFailed ? "Support Failed" : phase.label}

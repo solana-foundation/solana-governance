@@ -1,9 +1,6 @@
 import { cn } from "@/lib/utils";
-import {
-  CONNECTOR_OPACITY,
-  CONNECTOR_CLASSES,
-  CONNECTOR_MASK_STYLE,
-} from "./constants";
+
+import { CONNECTOR_OPACITY, CONNECTOR_CLASSES, CONNECTOR_MASK_STYLE } from "./constants";
 import type { ConnectorVariant } from "./types";
 
 interface ConnectorLineProps {
@@ -13,12 +10,7 @@ interface ConnectorLineProps {
   edge?: boolean;
 }
 
-export function ConnectorLine({
-  variant,
-  animate,
-  isLoading,
-  edge = false,
-}: ConnectorLineProps) {
+export function ConnectorLine({ variant, animate, isLoading, edge = false }: ConnectorLineProps) {
   return (
     <span
       className={cn(
@@ -29,7 +21,7 @@ export function ConnectorLine({
         CONNECTOR_OPACITY[variant],
         CONNECTOR_CLASSES[variant],
         animate && "connector-line--animated",
-        { "animate-pulse": isLoading }
+        { "animate-pulse": isLoading },
       )}
       style={CONNECTOR_MASK_STYLE}
     />

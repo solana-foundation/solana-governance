@@ -1,15 +1,14 @@
 "use client";
 
-import { ProposalStatus } from "@/types";
-import { SupportButton } from "../SupportButton";
-import { AppButton } from "@/components/ui/AppButton";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
+
+import { AppButton } from "@/components/ui/AppButton";
 import { useGovernanceConfigContext } from "@/contexts/GovernanceConfigContext";
-import {
-  supportPhaseRequirementCopy,
-  supportThresholdPercentFromConfig,
-} from "@/lib/proposals";
+import { supportPhaseRequirementCopy, supportThresholdPercentFromConfig } from "@/lib/proposals";
+import { cn } from "@/lib/utils";
+import { ProposalStatus } from "@/types";
+
+import { SupportButton } from "../SupportButton";
 
 interface SupportProposalProps {
   proposalId?: string;
@@ -63,41 +62,22 @@ export default function SupportProposalSection({
   const disabledButtons = disabled || isLoading;
 
   const governanceConfigQuery = useGovernanceConfigContext();
-  const thresholdPercent = supportThresholdPercentFromConfig(
-    governanceConfigQuery.data,
-  );
-  const message =
-    variant === "support"
-      ? supportPhaseRequirementCopy(thresholdPercent)
-      : config.message;
+  const thresholdPercent = supportThresholdPercentFromConfig(governanceConfigQuery.data);
+  const message = variant === "support" ? supportPhaseRequirementCopy(thresholdPercent) : config.message;
 
   return (
-    <div
-      className={cn(
-        "glass-card flex h-full flex-col items-center justify-center p-6 md:p-6 lg:p-8",
-        className
-      )}
-    >
+    <div className={cn("glass-card flex h-full flex-col items-center justify-center p-6 md:p-6 lg:p-8", className)}>
       <div className="flex w-full max-w-md flex-col items-center text-center">
         <h4 className="h4 font-semibold">{config.title}</h4>
         <p className="mt-4 text-sm text-white/60">{message}</p>
         {config.showSupportButton && (
           <div className="mt-8 w-full">
-            <SupportButton
-              proposalId={proposalId}
-              proposalStatus={proposalStatus}
-              disabled={disabledButtons}
-            />
+            <SupportButton proposalId={proposalId} proposalStatus={proposalStatus} disabled={disabledButtons} />
           </div>
         )}
         {config.showCheckOtherButton && (
           <div className="mt-8 w-full">
-            <AppButton
-              asChild
-              variant="outline"
-              size="lg"
-              className="w-full rounded-full bg-white/3"
-            >
+            <AppButton asChild variant="outline" size="lg" className="w-full rounded-full bg-white/3">
               <Link href="/proposals">Check Other Proposals</Link>
             </AppButton>
           </div>

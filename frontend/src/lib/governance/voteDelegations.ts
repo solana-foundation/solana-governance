@@ -1,5 +1,7 @@
 import type { Address, GetProgramAccountsApi, Rpc } from "@solana/kit";
+
 import type { VoteDelegationData } from "@/types";
+
 import { fetchVoteDelegations } from "./programAccounts";
 
 /**
@@ -41,17 +43,13 @@ export async function resolveSignerVoteAccount(
   },
   signer: Address,
 ): Promise<Address> {
-  const own = voteAccounts.current.find((account) => account.nodePubkey === signer);
+  const own = voteAccounts.current.find(account => account.nodePubkey === signer);
   if (own) return own.votePubkey as Address;
 
   const votePubkeys = new Set<string>(
-    [...voteAccounts.current, ...voteAccounts.delinquent].map(
-      (account) => account.votePubkey,
-    ),
+    [...voteAccounts.current, ...voteAccounts.delinquent].map(account => account.votePubkey),
   );
-  const delegated = (await fetchAcceptedVoteDelegations(rpc, signer)).filter(
-    ({ subject }) => votePubkeys.has(subject),
-  );
+  const delegated = (await fetchAcceptedVoteDelegations(rpc, signer)).filter(({ subject }) => votePubkeys.has(subject));
   if (delegated.length === 1) return delegated[0].subject;
   if (delegated.length > 1) {
     throw new Error(

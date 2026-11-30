@@ -1,3 +1,6 @@
+import { webcrypto } from "node:crypto";
+import { setImmediate } from "node:timers";
+
 import {
   createSolanaRpc,
   generateKeyPairSigner,
@@ -9,9 +12,9 @@ import {
   type KeyPairSigner,
 } from "@solana/kit";
 import { renderHook } from "@testing-library/react";
-import { webcrypto } from "node:crypto";
-import { setImmediate } from "node:timers";
+
 import { TransactionOutcomeUnknownError } from "@/lib/confirmTransaction";
+
 import { useSignTransaction } from "../useSignTransaction";
 
 const mockUseKitTransactionSigner = jest.fn();
@@ -48,9 +51,7 @@ function useRpc(overrides: {
         value: { blockhash: "11111111111111111111111111111111", lastValidBlockHeight: 100n },
       }),
     ),
-    getSignatureStatuses: request(
-      overrides.getSignatureStatuses ?? (() => Promise.resolve(CONFIRMED)),
-    ),
+    getSignatureStatuses: request(overrides.getSignatureStatuses ?? (() => Promise.resolve(CONFIRMED))),
     sendTransaction: request(overrides.sendTransaction ?? (() => Promise.resolve("sig"))),
   };
   jest.mocked(createSolanaRpc).mockReturnValue(rpc as unknown as ReturnType<typeof createSolanaRpc>);
@@ -71,9 +72,7 @@ beforeEach(() => {
 });
 
 const signAndSend = () =>
-  renderHook(() => useSignTransaction()).result.current.signAndSend(() =>
-    Promise.resolve([INSTRUCTION]),
-  );
+  renderHook(() => useSignTransaction()).result.current.signAndSend(() => Promise.resolve([INSTRUCTION]));
 
 describe("useSignTransaction", () => {
   it("submits through the app's selected endpoint and resolves once confirmed", async () => {
@@ -96,7 +95,9 @@ describe("useSignTransaction", () => {
             code: -32002,
             data: {
               err: { InstructionError: [0, { Custom: 6012 }] },
-              logs: ["Program log: AnchorError occurred. Error Code: AlreadyVoted. Error Number: 6012. Error Message: Validator has already voted."],
+              logs: [
+                "Program log: AnchorError occurred. Error Code: AlreadyVoted. Error Number: 6012. Error Message: Validator has already voted.",
+              ],
             },
             message: "Transaction simulation failed",
           }),
@@ -117,7 +118,7 @@ describe("useSignTransaction", () => {
         address: wallet.address,
         modifyAndSignTransactions: async (transactions: { messageBytes: Uint8Array; signatures: object }[]) => {
           return Promise.all(
-            transactions.map(async (transaction) => ({
+            transactions.map(async transaction => ({
               ...transaction,
               signatures: {
                 ...transaction.signatures,
@@ -156,7 +157,7 @@ describe("useSignTransaction", () => {
       // Signing settles off the microtask queue, so wait for the first poll
       // on Node's real setImmediate before advancing the poll timers.
       while (rpc.getSignatureStatuses.mock.calls.length === 0) {
-        await new Promise((resolve) => setImmediate(resolve));
+        await new Promise(resolve => setImmediate(resolve));
       }
       await jest.advanceTimersByTimeAsync(95_000);
 

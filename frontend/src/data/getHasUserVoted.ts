@@ -1,8 +1,4 @@
-import {
-  VoteAccountData,
-  VoteOverrideAccountData,
-  SupportAccountData,
-} from "@/types";
+import { VoteAccountData, VoteOverrideAccountData, SupportAccountData } from "@/types";
 
 /**
  * Checks if a given stake account has created a vote override account for a specific proposal
@@ -14,24 +10,22 @@ import {
 export const getVoteOverrideByStakeAccount = (
   voteOverrideAccounts: VoteOverrideAccountData[],
   stakeAccount: string,
-  proposalPublicKey: string
+  proposalPublicKey: string,
 ): VoteOverrideAccountData | undefined => {
   return voteOverrideAccounts.find(
-    (voteOverrideAccount) =>
+    voteOverrideAccount =>
       voteOverrideAccount.stakeAccount.toString() === stakeAccount &&
-      voteOverrideAccount.proposal.toString() === proposalPublicKey
+      voteOverrideAccount.proposal.toString() === proposalPublicKey,
   );
 };
 
 export const getUserHasVoted = async (
   voteOverrideAccounts: VoteOverrideAccountData[],
-  voteAccount: VoteAccountData | undefined | null
+  voteAccount: VoteAccountData | undefined | null,
 ): Promise<boolean> => {
   return voteOverrideAccounts.length > 0 || !!voteAccount;
 };
 
-export const getUserHasSupported = async (
-  supportAccounts: SupportAccountData[]
-): Promise<boolean> => {
+export const getUserHasSupported = async (supportAccounts: SupportAccountData[]): Promise<boolean> => {
   return supportAccounts.length > 0;
 };

@@ -1,7 +1,9 @@
 import { Clock, VoteIcon } from "lucide-react";
-import { Cell, Pill, RealmsLink } from "./ui";
+
 import { getDaysLeft, getHoursLeft } from "@/helpers";
 import type { ProposalStatus } from "@/types";
+
+import { Cell, Pill, RealmsLink } from "./ui";
 
 interface Props {
   title: string;
@@ -31,17 +33,11 @@ export const LiveProposal = ({
 
   return (
     <div>
-      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">
-        LIVE PROPOSAL
-      </div>
+      <div className="text-xs font-medium tracking-wider text-dao-text-secondary uppercase mb-3">LIVE PROPOSAL</div>
 
-      <h1 className="text-2xl font-bold text-dao-text-primary mb-3 leading-tight">
-        {title}
-      </h1>
+      <h1 className="text-2xl font-bold text-dao-text-primary mb-3 leading-tight">{title}</h1>
 
-      <p className="text-sm text-dao-text-muted mb-2 md:mb-5 leading-relaxed">
-        {description}
-      </p>
+      <p className="text-sm text-dao-text-muted mb-2 md:mb-5 leading-relaxed">{description}</p>
 
       <div className="flex flex-wrap gap-2 mb-6 max-md:hidden">
         <Pill>{currentQuorumPct}% Quorum</Pill>

@@ -125,7 +125,10 @@ enum Commands {
         title: String,
 
         /// Link in solana-foundation/solana-governance-proposals for the proposal description.
-        #[arg(long, help = "Proposal link in https://github.com/solana-foundation/solana-governance-proposals (no .. path segments)")]
+        #[arg(
+            long,
+            help = "Proposal link in https://github.com/solana-foundation/solana-governance-proposals (no .. path segments)"
+        )]
         description: String,
 
         /// Skip the network check that the linked proposal file exists.
@@ -160,10 +163,16 @@ enum Commands {
         #[arg(long, help = "Proposal PDA address")]
         proposal_id: String,
 
-        #[arg(long, help = "Commit-pinned markdown URL in solana-governance-proposals")]
+        #[arg(
+            long,
+            help = "Commit-pinned markdown URL in solana-governance-proposals"
+        )]
         description: String,
 
-        #[arg(long, help = "Skip the network and frontmatter verification of --description")]
+        #[arg(
+            long,
+            help = "Skip the network and frontmatter verification of --description"
+        )]
         skip_link_check: bool,
     },
 
@@ -312,7 +321,10 @@ enum Commands {
     )]
     DelegateVote {
         /// Key that will vote on behalf of the subject.
-        #[arg(long, help = "Base58 pubkey that will vote for the vote account or wallet")]
+        #[arg(
+            long,
+            help = "Base58 pubkey that will vote for the vote account or wallet"
+        )]
         delegate: String,
 
         /// SPL vote account to delegate.
@@ -340,7 +352,10 @@ enum Commands {
     )]
     AcceptVoteDelegation {
         /// SPL vote account or staker wallet whose delegation is being accepted.
-        #[arg(long, help = "SPL vote account or staker wallet whose delegation to accept")]
+        #[arg(
+            long,
+            help = "SPL vote account or staker wallet whose delegation to accept"
+        )]
         subject: String,
     },
 
@@ -617,7 +632,10 @@ enum Commands {
         #[arg(long, help = "Maximum length for proposal descriptions")]
         max_description_length: u16,
 
-        #[arg(long, help = "Maximum epochs allowed for support phase (0 = same epoch as creation)")]
+        #[arg(
+            long,
+            help = "Maximum epochs allowed for support phase (0 = same epoch as creation)"
+        )]
         max_support_epochs: u64,
 
         #[arg(long, help = "Minimum stake in lamports required to create a proposal")]
@@ -635,13 +653,22 @@ enum Commands {
         #[arg(long, help = "Number of extra epochs for snapshot extension")]
         snapshot_epoch_extension: u64,
 
-        #[arg(long, help = "Slot offset from epoch start for snapshot computation (maximum 414000; can be negative)")]
+        #[arg(
+            long,
+            help = "Slot offset from epoch start for snapshot computation (maximum 414000; can be negative)"
+        )]
         snapshot_slot_offset: i64,
 
-        #[arg(long, help = "Maximum number of validators allowed to support a proposal (1-2000)")]
+        #[arg(
+            long,
+            help = "Maximum number of validators allowed to support a proposal (1-2000)"
+        )]
         max_supporters: u32,
-        
-        #[arg(long, help = "Whether new proposal creation is allowed. Set to false to pause new proposals.")]
+
+        #[arg(
+            long,
+            help = "Whether new proposal creation is allowed. Set to false to pause new proposals."
+        )]
         new_proposals_allowed: Option<bool>,
     },
 
@@ -678,13 +705,22 @@ enum Commands {
         #[arg(long, help = "Number of extra epochs for snapshot extension")]
         snapshot_epoch_extension: Option<u64>,
 
-        #[arg(long, help = "Slot offset from epoch start for snapshot computation (maximum 414000; can be negative)")]
+        #[arg(
+            long,
+            help = "Slot offset from epoch start for snapshot computation (maximum 414000; can be negative)"
+        )]
         snapshot_slot_offset: Option<i64>,
 
-        #[arg(long, help = "Maximum number of validators allowed to support a proposal (1-2000)")]
+        #[arg(
+            long,
+            help = "Maximum number of validators allowed to support a proposal (1-2000)"
+        )]
         max_supporters: Option<u32>,
 
-        #[arg(long, help = "Whether new proposal creation is allowed. Set to false to pause new proposals.")]
+        #[arg(
+            long,
+            help = "Whether new proposal creation is allowed. Set to false to pause new proposals."
+        )]
         new_proposals_allowed: Option<bool>,
     },
 
@@ -754,9 +790,7 @@ enum Commands {
 
 fn merge_cli_with_config(cli: Cli, config: &Config) -> Cli {
     // Merge keypair: CLI arg > config (based on user_type) > None
-    let keypair = cli
-        .keypair
-        .or_else(|| config.get_identity_keypair_path());
+    let keypair = cli.keypair.or_else(|| config.get_identity_keypair_path());
 
     // Merge rpc_url: CLI arg > config rpc_url > config network default > constants default
     let rpc_url = cli.rpc_url.or_else(|| {
@@ -897,13 +931,9 @@ async fn handle_command(cli: Cli) -> Result<()> {
                     .clone()
                     .unwrap_or_else(|| DEFAULT_RPC_URL.to_string()),
             );
-            let multisig = resolve_multisig(
-                &rpc,
-                address,
-                cli.squads_vault_index,
-                cli.squads_program_id,
-            )
-            .await?;
+            let multisig =
+                resolve_multisig(&rpc, address, cli.squads_vault_index, cli.squads_program_id)
+                    .await?;
             Some(SquadsCliOpts {
                 multisig,
                 vault_index: cli.squads_vault_index,
@@ -1063,12 +1093,8 @@ async fn handle_command(cli: Cli) -> Result<()> {
             instructions::show_vote_delegation(subject.clone(), cli.rpc_url, *json).await?;
         }
         Commands::FinalizeProposal { proposal_id } => {
-            instructions::finalize_proposal(
-                proposal_id.to_string(),
-                cli.keypair,
-                cli.rpc_url,
-            )
-            .await?;
+            instructions::finalize_proposal(proposal_id.to_string(), cli.keypair, cli.rpc_url)
+                .await?;
         }
         Commands::Proposal { proposal_id, json } => {
             commands::get_proposal(cli.rpc_url.clone(), proposal_id, *json).await?;
@@ -1081,14 +1107,12 @@ async fn handle_command(cli: Cli) -> Result<()> {
             limit,
             json,
         } => {
-            let json_bool = json.as_ref().map(|s| s.parse::<bool>().unwrap_or(true)).unwrap_or(false);
-            commands::list_proposals(
-                cli.rpc_url.clone(),
-                status.clone(),
-                *limit,
-                json_bool,
-            )
-            .await?;
+            let json_bool = json
+                .as_ref()
+                .map(|s| s.parse::<bool>().unwrap_or(true))
+                .unwrap_or(false);
+            commands::list_proposals(cli.rpc_url.clone(), status.clone(), *limit, json_bool)
+                .await?;
         }
         Commands::InitIndex {} => {
             instructions::initialize_index(cli.keypair, cli.rpc_url).await?;
@@ -1152,7 +1176,7 @@ async fn handle_command(cli: Cli) -> Result<()> {
             snapshot_epoch_extension,
             snapshot_slot_offset,
             max_supporters,
-            new_proposals_allowed
+            new_proposals_allowed,
         } => {
             instructions::initialize_global_config(
                 cli.keypair,
@@ -1208,18 +1232,15 @@ async fn handle_command(cli: Cli) -> Result<()> {
         }
         Commands::NominateAdmin { new_admin } => {
             instructions::nominate_admin(
-                cli.keypair, 
-                new_admin.clone(), 
-                cli.rpc_url, 
-                squads_opts.clone()
-            ).await?;
+                cli.keypair,
+                new_admin.clone(),
+                cli.rpc_url,
+                squads_opts.clone(),
+            )
+            .await?;
         }
         Commands::AcceptAdmin => {
-            instructions::accept_admin(
-                cli.keypair, 
-                cli.rpc_url, 
-                squads_opts.clone()
-            ).await?;
+            instructions::accept_admin(cli.keypair, cli.rpc_url, squads_opts.clone()).await?;
         }
         Commands::Init => {
             init::run_init().await?;

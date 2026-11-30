@@ -9,13 +9,13 @@ This guide walks an operator through provisioning an AWS EC2 instance and runnin
 
 While this guide uses AWS as the reference deployment, the verifier service runs on any Linux server meeting these minimum requirements:
 
-| Requirement | Minimum | Recommended |
-|-------------|---------|-------------|
-| CPU | 2 cores | 4+ cores |
-| RAM | 4 GB | 8 GB |
-| Storage | 40 GB SSD | 100+ GB NVMe |
-| Network | 100 Mbps | 1 Gbps |
-| OS | Ubuntu 22.04+ | Ubuntu 24.04 LTS |
+| Requirement | Minimum       | Recommended      |
+| ----------- | ------------- | ---------------- |
+| CPU         | 2 cores       | 4+ cores         |
+| RAM         | 4 GB          | 8 GB             |
+| Storage     | 40 GB SSD     | 100+ GB NVMe     |
+| Network     | 100 Mbps      | 1 Gbps           |
+| OS          | Ubuntu 22.04+ | Ubuntu 24.04 LTS |
 
 The 40 GB minimum matches the AWS gp3 sizing in step 1; provision more headroom on providers without elastic volume expansion. Storage grows with the database and retained snapshot uploads: `governance.db` reaches a few GB over months of operation, and each uploaded MetaMerkleSnapshot is up to the `UPLOAD_BODY_LIMIT` (100 MB default). Monitor `storage.free_storage_mb` via `/admin/stats`.
 
@@ -246,13 +246,13 @@ The verifier service provides these monitoring surfaces:
 
 All conditions below are derivable from the endpoints above plus container status:
 
-| Alert | Source | Condition | Severity |
-|-------|--------|-----------|----------|
-| Service down | `docker ps` / `/healthz` | Container not running or `/healthz` failing for >5 min | Critical |
-| Snapshot stale | `/meta` | Most recent snapshot slot older than ~2 epochs behind cluster tip | Warning |
-| Upload errors | `/admin/stats` `upload_total` | Error-outcome count increases across consecutive scrape intervals | Warning |
-| Low disk | `/admin/stats` `storage.free_storage_mb` | Free space below a fixed floor (e.g., < 20480 MB) | Warning |
-| DB growth | `/admin/stats` `storage.db_size_mb` | Sustained growth beyond expected snapshot retention | Info |
+| Alert          | Source                                   | Condition                                                         | Severity |
+| -------------- | ---------------------------------------- | ----------------------------------------------------------------- | -------- |
+| Service down   | `docker ps` / `/healthz`                 | Container not running or `/healthz` failing for >5 min            | Critical |
+| Snapshot stale | `/meta`                                  | Most recent snapshot slot older than ~2 epochs behind cluster tip | Warning  |
+| Upload errors  | `/admin/stats` `upload_total`            | Error-outcome count increases across consecutive scrape intervals | Warning  |
+| Low disk       | `/admin/stats` `storage.free_storage_mb` | Free space below a fixed floor (e.g., < 20480 MB)                 | Warning  |
+| DB growth      | `/admin/stats` `storage.db_size_mb`      | Sustained growth beyond expected snapshot retention               | Info     |
 
 Note: `storage.free_storage_mb` is an absolute value, not a percentage — set the threshold against your provisioned volume size. The counters are cumulative and held in process memory, so a container restart zeroes them: alert on the delta between scrapes rather than a "consecutive failures" count, which the service does not track, and treat a counter going backwards as a restart rather than an error.
 

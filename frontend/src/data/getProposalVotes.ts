@@ -1,7 +1,9 @@
 import { createSolanaRpc, type Address } from "@solana/kit";
+
 import { fetchVotes } from "@/lib/governance/programAccounts";
-import { mapVoteAccountDto } from "./getVoteAccounts";
 import { OldVoteAccountData } from "@/types";
+
+import { mapVoteAccountDto } from "./getVoteAccounts";
 
 /**
  * Fetches votes for a specific proposal

@@ -22,35 +22,41 @@
   --color-primary: var(--primary);
 
   /* Design tokens */
-  --color-dao-gradient-glass: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.04) 0%,
-      rgba(255, 255, 255, 0.03) 40%,
-      rgba(255, 255, 255, 0.01) 80%,
-      rgba(255, 255, 255, 0) 100%);
-  --color-dao-gradient-hover: linear-gradient(90deg,
-      rgba(26, 244, 157, 0.1) 0%,
-      rgba(15, 142, 91, 0.1) 100%);
+  --color-dao-gradient-glass: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.03) 40%,
+    rgba(255, 255, 255, 0.01) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  --color-dao-gradient-hover: linear-gradient(90deg, rgba(26, 244, 157, 0.1) 0%, rgba(15, 142, 91, 0.1) 100%);
   --color-dao-gradient-hover-border: rgb(49, 85, 71);
   --color-dao-color-gray: rgb(154, 163, 178);
   --color-dao-status-supporting: rgb(var(--supporting));
   --color-dao-status-discussion: rgb(var(--discussion));
   --color-dao-status-voting: rgb(var(--voting));
   --color-dao-status-finalized: rgb(var(--finalized));
-  --color-dao-gradient-vote-for: linear-gradient(90deg,
-      transparent 0%,
-      rgba(var(--voting), 0.2) 25%,
-      rgba(var(--voting), 0.6) 60%,
-      rgb(var(--voting)) 100%);
-  --color-dao-gradient-vote-against: linear-gradient(90deg,
-      transparent 0%,
-      rgba(239, 68, 68, 0.2) 25%,
-      rgba(239, 68, 68, 0.6) 60%,
-      rgba(239, 68, 68, 1) 100%);
-  --color-dao-gradient-vote-abstain: linear-gradient(90deg,
-      transparent 0%,
-      rgba(156, 163, 175, 0.2) 25%,
-      rgba(156, 163, 175, 0.6) 60%,
-      rgba(156, 163, 175, 1) 100%);
+  --color-dao-gradient-vote-for: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(var(--voting), 0.2) 25%,
+    rgba(var(--voting), 0.6) 60%,
+    rgb(var(--voting)) 100%
+  );
+  --color-dao-gradient-vote-against: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(239, 68, 68, 0.2) 25%,
+    rgba(239, 68, 68, 0.6) 60%,
+    rgba(239, 68, 68, 1) 100%
+  );
+  --color-dao-gradient-vote-abstain: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(156, 163, 175, 0.2) 25%,
+    rgba(156, 163, 175, 0.6) 60%,
+    rgba(156, 163, 175, 1) 100%
+  );
 }
 
 :root {
@@ -91,15 +97,10 @@
 
   body {
     @apply text-foreground;
-    background: radial-gradient(89.1% 103.24% at 27% 37%,
-        rgba(2, 90, 212, 0.12) 0%,
-        rgba(2, 90, 212, 0) 50%),
-      radial-gradient(111.72% 137.18% at 97% 21%,
-        rgba(190, 30, 88, 0.07) 0%,
-        rgba(190, 30, 88, 0) 50%),
-      radial-gradient(140.01% 73.54% at 52% 99%,
-        rgba(253, 58, 78, 0.1) 0%,
-        rgba(253, 58, 78, 0) 50%),
+    background:
+      radial-gradient(89.1% 103.24% at 27% 37%, rgba(2, 90, 212, 0.12) 0%, rgba(2, 90, 212, 0) 50%),
+      radial-gradient(111.72% 137.18% at 97% 21%, rgba(190, 30, 88, 0.07) 0%, rgba(190, 30, 88, 0) 50%),
+      radial-gradient(140.01% 73.54% at 52% 99%, rgba(253, 58, 78, 0.1) 0%, rgba(253, 58, 78, 0) 50%),
       linear-gradient(0deg, #0d0f17 0%, #0d0f17 100%), #0d0f17;
     min-height: 100vh;
     background-attachment: fixed;
@@ -163,10 +164,7 @@
   }
 
   .gradient-text-primary-secondary {
-    background-image: linear-gradient(90deg,
-        var(--primary) 0%,
-        var(--primary) 50%,
-        var(--secondary) 100%);
+    background-image: linear-gradient(90deg, var(--primary) 0%, var(--primary) 50%, var(--secondary) 100%);
     color: transparent;
     background-clip: text;
     -webkit-background-clip: text;
@@ -174,9 +172,7 @@
   }
 
   .hover-gradient-text {
-    background-image: linear-gradient(90deg,
-        var(--primary) 0%,
-        var(--secondary) 100%);
+    background-image: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
     background-clip: text;
     -webkit-background-clip: text;
     transition: all 0.2s ease;
@@ -323,10 +319,12 @@
   /* Unified gradient for flowing and complete states */
   .connector-line--flowing::after,
   .connector-line--complete::after {
-    background-image: linear-gradient(90deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(var(--voting), 0.4) 30%,
-        rgba(var(--voting), 0.85) 100%);
+    background-image: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(var(--voting), 0.4) 30%,
+      rgba(var(--voting), 0.85) 100%
+    );
   }
 
   /* Static complete state (no animation) */
@@ -347,7 +345,6 @@
   }
 
   @keyframes pulse-glow {
-
     0%,
     100% {
       box-shadow: 0 0 20px rgba(20, 200, 124, 0.4);
@@ -381,7 +378,6 @@
 }
 
 @layer utilities {
-
   /* Notification tooltip auto-show then fade out */
   @keyframes notification-auto-show {
     0% {

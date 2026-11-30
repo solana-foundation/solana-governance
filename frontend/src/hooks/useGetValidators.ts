@@ -1,8 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getStakeWizValidators, type StakeWizValidator } from "@/data";
 import { fetchRawVoteAccounts } from "@/lib/rpcVoteAccounts";
 import { Validator, Validators } from "@/types";
-import { useQuery } from "@tanstack/react-query";
 
 export const useGetValidators = () => {
   const { endpointUrl: endpoint } = useEndpoint();
@@ -31,9 +32,7 @@ const getValidators = async (endpoint: string): Promise<Validators> => {
   ]);
 
   if (voteAccounts.status === "rejected") {
-    throw new Error(
-      `Failed to fetch vote accounts from ${endpoint}: ${voteAccounts.reason}`,
-    );
+    throw new Error(`Failed to fetch vote accounts from ${endpoint}: ${voteAccounts.reason}`);
   }
 
   if (stakeWizValidators.status === "rejected") {
@@ -50,16 +49,13 @@ const getValidators = async (endpoint: string): Promise<Validators> => {
     }
   }
 
-  const allVotes = [
-    ...voteAccounts.value.current,
-    ...voteAccounts.value.delinquent,
-  ];
+  const allVotes = [...voteAccounts.value.current, ...voteAccounts.value.delinquent];
 
   // For each RPC vote account: votePubkey = vote account address, nodePubkey =
   // validator identity. StakeWiz vote_identity is the vote account address —
   // match to vote.votePubkey, not nodePubkey.
   let unknownCount = 0;
-  return allVotes.map((vote) => {
+  return allVotes.map(vote => {
     const metadata = metadataByVoteAccount.get(vote.votePubkey);
 
     if (metadata) {

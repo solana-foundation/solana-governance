@@ -1,9 +1,11 @@
 "use client";
 
-import { GovernanceEmptyState } from "./shared/GovernanceEmptyState";
-import { GovernanceDashboardLayout } from "@/components/governance/GovernanceDashboardLayout";
 import { useConnector } from "@solana/connector/react";
+
+import { GovernanceDashboardLayout } from "@/components/governance/GovernanceDashboardLayout";
 import { useWallet } from "@/contexts/WalletContext";
+
+import { GovernanceEmptyState } from "./shared/GovernanceEmptyState";
 
 export function GovernanceDashboard() {
   const { account, isConnected: connected } = useConnector();

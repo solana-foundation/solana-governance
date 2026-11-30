@@ -1,26 +1,25 @@
 "use client";
 
+import { useConnector } from "@solana/connector/react";
+
 import type { ProposalRecord } from "@/types";
+
+import CastVoteWrapper from "./CastVote";
+import PhaseTimeline from "./phase-timeline";
 import ProposalBreadcrumb from "./ProposalBreadcrumb";
 import ProposalDetailHeader from "./ProposalDetailHeader";
-import VoteBreakdown from "./VoteBreakdown";
-import PhaseTimeline from "./phase-timeline";
-import TopVotersTable from "./TopVotersTable";
-import TopSupportersTable from "./TopSupportersTable";
-import CastVoteWrapper from "./CastVote";
-import SupportProposalSection from "./SupportProposalSection";
-import { useConnector } from "@solana/connector/react";
 import { SupportPhaseProgress } from "./support-phase-progress";
+import SupportProposalSection from "./SupportProposalSection";
+import TopSupportersTable from "./TopSupportersTable";
+import TopVotersTable from "./TopVotersTable";
+import VoteBreakdown from "./VoteBreakdown";
 
 interface ProposalDetailViewProps {
   proposal: ProposalRecord | undefined;
   isLoading: boolean;
 }
 
-export default function ProposalDetailView({
-  proposal,
-  isLoading,
-}: ProposalDetailViewProps) {
+export default function ProposalDetailView({ proposal, isLoading }: ProposalDetailViewProps) {
   const { isConnected } = useConnector();
 
   const isSupporting = proposal?.status === "supporting";
@@ -29,9 +28,7 @@ export default function ProposalDetailView({
   const isFinalized = proposal?.status === "finalized";
 
   const isSupportPhaseView =
-    proposal?.status === "supporting" ||
-    proposal?.status === "discussion" ||
-    proposal?.status === "failed";
+    proposal?.status === "supporting" || proposal?.status === "discussion" || proposal?.status === "failed";
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -104,11 +101,7 @@ export default function ProposalDetailView({
       <PhaseTimeline proposal={proposal} isLoading={isLoading} />
       {/* Before voting activates the proposal has no votes, only support
           pledges — show the supporters instead of an empty voters table. */}
-      {isSupportPhaseView ? (
-        <TopSupportersTable proposal={proposal} />
-      ) : (
-        <TopVotersTable proposal={proposal} />
-      )}
+      {isSupportPhaseView ? <TopSupportersTable proposal={proposal} /> : <TopVotersTable proposal={proposal} />}
     </div>
   );
 }

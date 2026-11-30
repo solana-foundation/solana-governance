@@ -8,7 +8,7 @@ export default function ProposalsStatsGrid() {
 
   return (
     <div className="grid gap-4 grid-cols-1 text-center lg:grid-cols-3">
-      {stats.map((stat) => (
+      {stats.map(stat => (
         <StatsCard key={stat.id} {...stat} isLoading={isLoading} />
       ))}
     </div>

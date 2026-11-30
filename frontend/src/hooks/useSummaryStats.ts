@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+
 import { useProposals } from "./useProposals";
 
 export interface SummaryStatsData {
@@ -21,12 +22,9 @@ export const useSummaryStats = () => {
 
     const total = proposals.length;
     const active = proposals.filter(
-      (proposal) =>
-        proposal.status === "supporting" || proposal.status === "voting"
+      proposal => proposal.status === "supporting" || proposal.status === "voting",
     ).length;
-    const finalized = proposals.filter(
-      (proposal) => proposal.status === "finalized"
-    ).length;
+    const finalized = proposals.filter(proposal => proposal.status === "finalized").length;
 
     return {
       total,

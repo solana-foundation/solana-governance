@@ -1,30 +1,17 @@
 "use client";
 
-import { SupportProposalModal } from "@/components/modals/SupportProposalModal";
-import { CreateProposalModal } from "@/components/modals/CreateProposalModal";
-import { UpdateProposalDescriptionModal } from "@/components/modals/UpdateProposalDescriptionModal";
-import {
-  CastVoteModal,
-  CastVoteModalDataProps,
-} from "@/components/modals/CastVoteModal";
-import { ModifyVoteModal } from "@/components/modals/ModifyVoteModal";
-import {
-  OverrideVoteModal,
-  OverrideVoteModalDataProps,
-} from "@/components/modals/OverrideVoteModal";
-import { SettingsModal } from "@/components/modals/SettingsModal";
-import {
-  ComponentType,
-  createContext,
-  ReactNode,
-  useCallback,
-  useContext,
-  useState,
-} from "react";
-import { ModifyOverrideVoteModal } from "@/components/modals/ModifyOverrideVoteModal";
 import type { Address } from "@solana/kit";
-
 import { track } from "@vercel/analytics";
+import { ComponentType, createContext, ReactNode, useCallback, useContext, useState } from "react";
+
+import { CastVoteModal, CastVoteModalDataProps } from "@/components/modals/CastVoteModal";
+import { CreateProposalModal } from "@/components/modals/CreateProposalModal";
+import { ModifyOverrideVoteModal } from "@/components/modals/ModifyOverrideVoteModal";
+import { ModifyVoteModal } from "@/components/modals/ModifyVoteModal";
+import { OverrideVoteModal, OverrideVoteModalDataProps } from "@/components/modals/OverrideVoteModal";
+import { SettingsModal } from "@/components/modals/SettingsModal";
+import { SupportProposalModal } from "@/components/modals/SupportProposalModal";
+import { UpdateProposalDescriptionModal } from "@/components/modals/UpdateProposalDescriptionModal";
 
 export type ModalType =
   | "support-proposal"
@@ -107,13 +94,10 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     data: undefined,
   });
 
-  const openModal = useCallback(
-    <T extends ModalType>(type: T, data?: ModalDataMap[T]) => {
-      track("Open Modal", { type, proposalId: data?.proposalId || null });
-      setModalState({ type, data });
-    },
-    []
-  );
+  const openModal = useCallback(<T extends ModalType>(type: T, data?: ModalDataMap[T]) => {
+    track("Open Modal", { type, proposalId: data?.proposalId || null });
+    setModalState({ type, data });
+  }, []);
 
   const closeModal = useCallback(() => {
     setModalState({
@@ -129,24 +113,16 @@ export function ModalProvider({ children }: { children: ReactNode }) {
       }
       return modalState.type !== null;
     },
-    [modalState.type]
+    [modalState.type],
   );
 
-  const ActiveModal = modalState.type
-    ? MODAL_COMPONENTS[modalState.type]
-    : null;
+  const ActiveModal = modalState.type ? MODAL_COMPONENTS[modalState.type] : null;
 
   return (
     <ModalContext.Provider value={{ openModal, closeModal, isOpen }}>
       {children}
 
-      {ActiveModal && (
-        <ActiveModal
-          isOpen={true}
-          onClose={closeModal}
-          {...(modalState.data ?? {})}
-        />
-      )}
+      {ActiveModal && <ActiveModal isOpen={true} onClose={closeModal} {...(modalState.data ?? {})} />}
     </ModalContext.Provider>
   );
 }

@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
+
 import { fetchRawVoteAccounts } from "@/lib/rpcVoteAccounts";
+
 import { useRawVoteAccounts } from "../useRawVoteAccounts";
 import { useResolveSignerVoteAccount } from "../useResolveSignerVoteAccount";
 
@@ -26,10 +28,9 @@ describe("useResolveSignerVoteAccount", () => {
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
 
-    const { result } = renderHook(
-      () => ({ resolve: useResolveSignerVoteAccount(), page: useRawVoteAccounts() }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => ({ resolve: useResolveSignerVoteAccount(), page: useRawVoteAccounts() }), {
+      wrapper,
+    });
 
     await expect(result.current.resolve(IDENTITY)).resolves.toBe(VOTE_ACCOUNT);
     await expect(result.current.resolve(IDENTITY)).resolves.toBe(VOTE_ACCOUNT);
