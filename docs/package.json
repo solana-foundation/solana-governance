@@ -20,10 +20,5 @@
   },
   "overrides": {
     "zod": "4.3.6"
-  },
-  "pnpm": {
-    "overrides": {
-      "zod": "4.3.6"
-    }
   }
 }
