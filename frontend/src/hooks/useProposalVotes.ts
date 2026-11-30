@@ -1,5 +1,6 @@
 import type { Address } from "@solana/kit";
 import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
 
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getProposalVotes, getProposalVoteOverrides } from "@/data";
@@ -37,123 +38,137 @@ const getColorFromString = (str: string): string => {
   return accentColors[index];
 };
 
+type ProposalVotes = Awaited<ReturnType<typeof getProposalVotes>>;
+type ProposalVoteOverrides = Awaited<ReturnType<typeof getProposalVoteOverrides>>;
+
+interface RawProposalVotes {
+  votes: ProposalVotes;
+  voteOverrides: ProposalVoteOverrides;
+}
+
+const UNKNOWN_IDENTITY = "unknown";
+
+const toIsoTimestamp = (voteTimestamp: bigint | undefined): string =>
+  voteTimestamp
+    ? new Date(bigintToSafeNumber(voteTimestamp, "vote timestamp") * 1000).toISOString()
+    : new Date().toISOString();
+
+/**
+ * Joins on-chain votes and overrides with validator metadata to produce one
+ * row per voter. A validator row's stake excludes stake its delegators
+ * overrode, since that stake is shown on the staker rows. A staker row takes
+ * its validator identity from the vote record it overrides, falling back to
+ * the current validator set, and is `"unknown"` when neither resolves it.
+ */
+export const buildTopVoterRecords = (
+  { votes, voteOverrides }: RawProposalVotes,
+  validators: Validator[] | undefined,
+): TopVoterRecord[] => {
+  // A Vote records the validator's node identity, while a VoteOverride records
+  // its vote account, so index metadata by both.
+  const validatorMap = new Map<string, Validator>();
+  for (const v of validators ?? []) {
+    validatorMap.set(v.vote_identity, v);
+    if (v.identity) {
+      validatorMap.set(v.identity, v);
+    }
+  }
+
+  const identityByVoteRecord = new Map<string, string>();
+  for (const v of votes) {
+    if (v.identity) {
+      identityByVoteRecord.set(v.voter, v.identity);
+    }
+  }
+
+  const totalStakedLamports = (validators ?? []).reduce((sum, v) => sum + v.activated_stake, 0n);
+  const votePercentageOf = (stakedLamports: bigint) =>
+    totalStakedLamports > 0n && stakedLamports > 0n ? bigintPercentage(stakedLamports, totalStakedLamports) : 0;
+
+  const validatorVoters = votes.map((v): TopVoterRecord => {
+    const identity = v.identity ?? UNKNOWN_IDENTITY;
+    const validator = validatorMap.get(identity);
+    const validatorName = validator?.name || "Unknown Validator";
+    const fullStake = v.activeStake || 0n;
+    const overridden = v.overrideLamports;
+    const stakedLamports = fullStake > overridden ? fullStake - overridden : 0n;
+
+    return {
+      id: identity,
+      validatorName,
+      validatorIdentity: identity,
+      validatorImage: validator?.image ?? null,
+      validatorVoteAddress: v.voter,
+      stakedLamports,
+      votePercentage: votePercentageOf(stakedLamports),
+      voteTimestamp: toIsoTimestamp(v.voteTimestamp),
+      voteData: {
+        forVotesBp: v.forVotesBp,
+        againstVotesBp: v.againstVotesBp,
+        abstainVotesBp: v.abstainVotesBp,
+      },
+      accentColor: getColorFromString(validatorName),
+      walletType: "validator",
+    };
+  });
+
+  const stakerVoters = voteOverrides.map((v): TopVoterRecord => {
+    // `identity` on an override is the validator's vote account address.
+    const voteAccount = v.identity;
+    const validator = validatorMap.get(voteAccount);
+    const validatorName = validator?.name || "Unknown Validator";
+    const validatorIdentity =
+      identityByVoteRecord.get(v.voteAccountValidator) ?? validator?.identity ?? UNKNOWN_IDENTITY;
+    const stakedLamports = v.activeStake || 0n;
+
+    return {
+      id: voteAccount,
+      validatorName,
+      validatorIdentity,
+      validatorImage: validator?.image ?? null,
+      stakedLamports,
+      votePercentage: votePercentageOf(stakedLamports),
+      voteTimestamp: toIsoTimestamp(v.voteTimestamp),
+      stakeAccount: v.stakeAccount,
+      validatorVoteAddress: v.voteAccountValidator,
+      voteData: {
+        forVotesBp: v.forVotesBp,
+        againstVotesBp: v.againstVotesBp,
+        abstainVotesBp: v.abstainVotesBp,
+      },
+      accentColor: getColorFromString(validatorName),
+      walletType: "staker",
+    };
+  });
+
+  return [...validatorVoters, ...stakerVoters];
+};
+
+/**
+ * Fetches a proposal's votes and vote overrides and returns them as
+ * `TopVoterRecord` rows enriched with validator metadata. Rows update whenever
+ * the validator set changes, without refetching the votes.
+ */
 export const useProposalVotes = (proposalPublicKey: Address | undefined) => {
   const { endpointUrl: endpoint } = useEndpoint();
   const { data: validators } = useGetValidators();
 
+  const select = useCallback((raw: RawProposalVotes) => buildTopVoterRecords(raw, validators), [validators]);
+
   return useQuery({
-    queryKey: [
-      "proposal-votes",
-      proposalPublicKey,
-      endpoint,
-      // Refetch when validators load so we can resolve names (votes use validator identity)
-      validators === undefined ? "no-validators" : validators.length,
-    ],
+    queryKey: ["proposal-votes", proposalPublicKey, endpoint],
     staleTime: 1000 * 120, // 2 minutes
     enabled: !!proposalPublicKey,
-    queryFn: async (): Promise<TopVoterRecord[]> => {
+    queryFn: async (): Promise<RawProposalVotes> => {
       if (!proposalPublicKey) {
         throw new Error("Missing proposal public key");
       }
-
-      // 1. Fetch votes and voteOverride data from governance program
       const [votes, voteOverrides] = await Promise.all([
         getProposalVotes(proposalPublicKey, endpoint),
         getProposalVoteOverrides(proposalPublicKey, endpoint),
       ]);
-
-      // 2. Optionally fetch validator details (name, etc.)
-      // Governance votes use validator identity (withdrawal key); StakeWiz has both identity and vote_identity.
-      // Map by both so lookup works whether we have identity or vote account address.
-      const validatorMap: Record<string, Validator> = {};
-      if (validators) {
-        for (const v of validators) {
-          validatorMap[v.vote_identity] = v;
-          if (v.identity) {
-            validatorMap[v.identity] = v;
-          }
-        }
-      }
-
-      // Total stake is calculated from all validators' activated_stake
-      const totalStakedLamports = validators ? validators.reduce((sum, v) => sum + v.activated_stake, 0n) : 0n;
-
-      // 5. Map to TopVoterRecord[]
-      const validatorVoters = votes.map(v => {
-        const identity = v.identity ?? "unknown";
-        const validator = validatorMap[identity];
-        const validatorName = validator?.name || "Unknown Validator";
-        const stakedLamports = v.activeStake || 0n;
-        const votePercentage =
-          totalStakedLamports > 0n && stakedLamports > 0n ? bigintPercentage(stakedLamports, totalStakedLamports) : 0;
-        // If voteTimestamp is unix/BN, convert to string
-        let voteTimestamp: string;
-        if (v.voteTimestamp) {
-          voteTimestamp = new Date(bigintToSafeNumber(v.voteTimestamp, "vote timestamp") * 1000).toISOString();
-        } else {
-          voteTimestamp = new Date().toISOString();
-        }
-
-        return {
-          id: identity,
-          validatorName,
-          validatorIdentity: identity,
-          validatorImage: validator?.image ?? null,
-          validatorVoteAddress: v.voter,
-          stakedLamports,
-          votePercentage,
-          voteTimestamp,
-          voteData: {
-            forVotesBp: v.forVotesBp,
-            againstVotesBp: v.againstVotesBp,
-            abstainVotesBp: v.abstainVotesBp,
-          },
-          accentColor: getColorFromString(validatorName),
-          walletType: "validator" as const,
-        };
-      });
-
-      const stakerVoters = voteOverrides.map(v => {
-        const identity = v.identity ?? "unknown";
-
-        const validator = validatorMap[identity];
-        const validatorName = validator?.name || "Unknown Validator";
-        const stakedLamports = v.activeStake || 0n;
-        const votePercentage =
-          totalStakedLamports > 0n && stakedLamports > 0n ? bigintPercentage(stakedLamports, totalStakedLamports) : 0;
-        // If voteTimestamp is unix/BN, convert to string
-        let voteTimestamp: string;
-        if (v.voteTimestamp) {
-          voteTimestamp = new Date(bigintToSafeNumber(v.voteTimestamp, "vote timestamp") * 1000).toISOString();
-        } else {
-          voteTimestamp = new Date().toISOString();
-        }
-
-        return {
-          id: identity,
-          validatorName,
-          // An override records the validator's vote account, not its
-          // identity, so take the identity from the matched validator.
-          validatorIdentity: validator?.identity ?? identity,
-          validatorImage: validator?.image ?? null,
-          stakedLamports,
-          votePercentage,
-          voteTimestamp,
-          stakeAccount: v.stakeAccount,
-          validatorVoteAddress: v.voteAccountValidator,
-          voteData: {
-            forVotesBp: v.forVotesBp,
-            againstVotesBp: v.againstVotesBp,
-            abstainVotesBp: v.abstainVotesBp,
-          },
-          accentColor: getColorFromString(validatorName),
-          walletType: "staker" as const,
-        };
-      });
-
-      const topVoters = [...validatorVoters, ...stakerVoters];
-
-      return topVoters;
+      return { votes, voteOverrides };
     },
+    select,
   });
 };
