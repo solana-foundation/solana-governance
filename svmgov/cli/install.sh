@@ -32,17 +32,6 @@ else
     INSTALL_DIR="$HOME/.local/bin"
 fi
 
-# Remove existing svmgov binary
-echo -e "${YELLOW}Removing existing svmgov binary...${NC}"
-if [ -f "/usr/local/bin/svmgov" ]; then
-    rm -f "/usr/local/bin/svmgov" 2>/dev/null || sudo rm -f "/usr/local/bin/svmgov"
-    echo "  Removed /usr/local/bin/svmgov"
-fi
-if [ -f "$HOME/.local/bin/svmgov" ]; then
-    rm -f "$HOME/.local/bin/svmgov"
-    echo "  Removed $HOME/.local/bin/svmgov"
-fi
-
 # Clean target directory
 echo -e "${YELLOW}Cleaning target directory...${NC}"
 if [ -d "$SCRIPT_DIR/target" ]; then
@@ -72,10 +61,28 @@ if [ ! -d "$INSTALL_DIR" ]; then
     echo "Created directory: $INSTALL_DIR"
 fi
 
+# Remove the existing binaries only now that a replacement is built, so a
+# failed build leaves the installed CLI usable. Both locations are cleared so
+# a stale copy cannot shadow the new one on PATH.
+echo -e "${YELLOW}Removing existing svmgov binary...${NC}"
+if [ -f "/usr/local/bin/svmgov" ]; then
+    rm -f "/usr/local/bin/svmgov" 2>/dev/null || sudo rm -f "/usr/local/bin/svmgov"
+    echo "  Removed /usr/local/bin/svmgov"
+fi
+if [ -f "$HOME/.local/bin/svmgov" ]; then
+    rm -f "$HOME/.local/bin/svmgov"
+    echo "  Removed $HOME/.local/bin/svmgov"
+fi
+
 # Copy binary
 echo -e "${YELLOW}Installing binary to $INSTALL_DIR/svmgov...${NC}"
-cp "$BINARY_PATH" "$INSTALL_DIR/svmgov"
-chmod +x "$INSTALL_DIR/svmgov"
+if [ -w "$INSTALL_DIR" ]; then
+    cp "$BINARY_PATH" "$INSTALL_DIR/svmgov"
+    chmod +x "$INSTALL_DIR/svmgov"
+else
+    sudo cp "$BINARY_PATH" "$INSTALL_DIR/svmgov"
+    sudo chmod +x "$INSTALL_DIR/svmgov"
+fi
 
 # Detect shell
 SHELL_NAME=$(basename "$SHELL" 2>/dev/null || echo "bash")
