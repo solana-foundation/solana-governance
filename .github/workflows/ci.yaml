@@ -4,7 +4,8 @@ name: CI
 # programs (LiteSVM), the standalone client crates (squads-client, ncn-router),
 # and the frontend — on every pull request and on pushes to main, so build
 # breakage and test regressions are caught before a release tag is cut. No
-# binaries are uploaded here.
+# binaries are uploaded here. It also fails if the committed Anchor IDLs, Codama
+# IDLs, or generated TypeScript clients differ from a fresh `just codegen`.
 on:
   pull_request:
   push:
@@ -145,6 +146,58 @@ jobs:
       # verification depends on, so its unit tests ride along here.
       - name: Test svmgov program (LiteSVM) and merkle tree
         run: cargo test --locked -p svmgov_program -p ncn-merkle-tree
+
+  codegen:
+    name: Check generated IDLs & clients
+    # The prebuilt anchor-cli release binary links against glibc 2.39, which
+    # ubuntu-22.04 (glibc 2.35) lacks.
+    runs-on: ubuntu-24.04
+    env:
+      ANCHOR_VERSION: "0.31.1"
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Set up Just
+        uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3.1.0
+
+      - uses: actions-rust-lang/setup-rust-toolchain@46268bd060767258de96ed93c1251119784f2ab6 # v1.16.1
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          # See the note on rustflags in the build job above.
+          rustflags: ""
+
+      - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
+        with:
+          workspaces: .
+
+      # anchor-cli refuses to run without a `solana` binary on PATH and would
+      # otherwise try to install Solana 2.1.0 itself.
+      - name: Install Agave toolchain
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v${AGAVE_VERSION}/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Install Anchor CLI
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -sSfL -o "$HOME/.local/bin/anchor" \
+            "https://github.com/solana-foundation/anchor/releases/download/v${ANCHOR_VERSION}/anchor-${ANCHOR_VERSION}-x86_64-unknown-linux-gnu"
+          chmod +x "$HOME/.local/bin/anchor"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check generated IDLs and clients are up to date
+        run: just codegen-check
 
   clients:
     name: Build & test client crates

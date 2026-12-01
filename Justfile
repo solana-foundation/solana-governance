@@ -17,6 +17,29 @@ fmt-check:
 lint:
     pnpm --dir frontend run lint
 
+codegen_paths := "svmgov/cli/idls svmgov/idl svmgov/generated ncn/idl ncn/generated"
+
+# Regenerate the Anchor IDLs, Codama IDLs, and TypeScript clients from the program sources.
+codegen:
+    mkdir -p svmgov/program/target/idl ncn/target/idl
+    cd svmgov/program && anchor idl build -p svmgov_program -o "{{justfile_directory()}}/svmgov/program/target/idl/svmgov_program.json"
+    cd ncn && anchor idl build -p ncn_snapshot -o "{{justfile_directory()}}/ncn/target/idl/ncn_snapshot.json"
+    cp svmgov/program/target/idl/svmgov_program.json svmgov/cli/idls/svmgov_program.json
+    cp ncn/target/idl/ncn_snapshot.json ncn/idl/ncn_snapshot.json
+    pnpm generate:codama-idl
+    pnpm generate:clients
+
+# Fail if `just codegen` changes, adds, or removes any committed IDL or client file.
+codegen-check: codegen
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "$(git status --porcelain -- {{codegen_paths}})" ]; then
+        git status --short -- {{codegen_paths}}
+        git --no-pager diff -- {{codegen_paths}}
+        echo "Generated IDLs or clients are out of date. Run 'just codegen' and commit the result." >&2
+        exit 1
+    fi
+
 ncn_router_infra := "infra/ncn-router"
 ncn_router_bootstrap := ncn_router_infra + "/bootstrap"
 ncn_router_state_bucket := env_var_or_default("NCN_ROUTER_TF_STATE_BUCKET", "ncn-router-terraform-state")
