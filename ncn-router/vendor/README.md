@@ -9,10 +9,10 @@ and 0.25.4. Their source and licenses are retained, with the following changes:
   generation tools are not vendored.
 
 These roots can authenticate the compromised eMudhra intermediates described
-at <https://emudhra.we-have-a-problem.com/>. Solana/Anchor still pull rustls
-0.21 and these legacy root bundles, which have no upstream incident fix.
-Each off-chain workspace patches the legacy versions it uses to these copies.
-They live inside the router build context so its Docker build uses the same patches.
+at <https://emudhra.we-have-a-problem.com/>, and the legacy bundles have no
+upstream incident fix. No workspace's dependency tree uses rustls 0.21 or these
+bundles at runtime any more; the copies remain as the patched inputs of the
+router's `tls_trust` regression test.
 
 The modern paths use upstream `rustls-webpki` 0.103.16 and
 `webpki-roots`/`webpki-root-certs` 1.0.10. Keep those fixes in all four
@@ -27,8 +27,7 @@ cargo test --locked --manifest-path ncn-router/Cargo.toml --test tls_trust
 
 The fixtures come from the incident site's `chains.zip`, captured on
 20 October 2026. Tests fix the validation time inside their validity window
-so certificate expiry cannot mask a trust regression. Remove these patches
-when the upstream dependencies stop using the legacy bundles.
+so certificate expiry cannot mask a trust regression.
 
 Rebuild and redeploy the CLIs and services after updating. Rebuild containers
 with `--pull --no-cache` to refresh OS CA packages; both runtime Dockerfiles

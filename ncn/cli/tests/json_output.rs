@@ -2,10 +2,9 @@ use std::{process::Command, str::FromStr};
 
 use cli::MetaMerkleSnapshot;
 use serde_json::Value;
-use solana_sdk::{
-    bs58,
-    signature::{write_keypair_file, Keypair, Signature, Signer},
-};
+use solana_keypair::{write_keypair_file, Keypair};
+use solana_sdk::{bs58, signature::Signature};
+use solana_signer::Signer;
 
 #[test]
 fn snapshot_hash_json_is_one_document_with_a_valid_upload_signature() {

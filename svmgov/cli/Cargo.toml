@@ -2,7 +2,7 @@
 name = "svmgov"
 version = "0.6.0-40200"
 edition = "2024"
-rust-version = "1.89.0"
+rust-version = "1.97.1"
 authors = ["bergabman", "berg@turbin3.org"]
 description = "CLI for SVM governance: create, browse and vote on Solana governance proposals as a validator or staker"
 license = "Apache-2.0"
@@ -19,27 +19,29 @@ serde = "1.0.219"
 serde_json = "1.0.140"
 tokio = { version = "1.44.2", features = ["full"] }
 async-trait = "0.1"
-anchor-client = { version = "1.2.2", features = ["async"] }
-anchor-lang = "1.2.2"
-solana-account = "3"
-solana-account-decoder-client-types = "3.1"
-solana-clock = "3"
+anchor-client = { version = "1.2.2", default-features = false, features = ["async", "solana-v4"] }
+anchor-lang = { version = "1.2.2", default-features = false, features = ["solana-v4"] }
+solana-account = "4"
+# anchor-client 1.2.2 builds against solana-transaction 4, which the Agave 4.4 client
+# crates dropped, so the Agave client crates stay on 4.3.
+solana-account-decoder-client-types = "~4.3"
+solana-clock = "4"
 solana-commitment-config = "3"
 solana-compute-budget-interface = "3"
 solana-derivation-path = "3"
 solana-epoch-info = "3"
-solana-hash = "3"
+solana-hash = "4"
 solana-instruction = "3"
 solana-keypair = "3"
 solana-native-token = "3"
-solana-pubkey = "3"
-solana-remote-wallet = { version = "3.1", features = ["agave-unstable-api"] }
-solana-rpc-client = "3.1"
-solana-rpc-client-api = "3.1"
+solana-pubkey = "4"
+solana-remote-wallet = { version = "~4.3", features = ["agave-unstable-api"] }
+solana-rpc-client = "~4.3"
+solana-rpc-client-api = "~4.3"
 solana-sdk-ids = "3"
 solana-signature = "3"
 solana-signer = "3"
-solana-transaction = { version = "3", features = ["verify"] }
+solana-transaction = { version = "4", features = ["verify"] }
 solana-vote-interface = "5"
 uriparse = "0.6.4"
 rand = { version = "0.9.1", features = ["thread_rng"] }

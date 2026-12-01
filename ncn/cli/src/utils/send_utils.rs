@@ -1,20 +1,19 @@
-use anchor_client::{anchor_lang::system_program, ClientError, Program, Transaction};
-use anyhow::{anyhow, Result};
+use anchor_lang::system_program;
+use anyhow::Result;
 use ncn_snapshot::{accounts, instruction, Ballot, MetaMerkleLeaf, ProgramConfig, StakeMerkleLeaf};
 use solana_compute_budget_interface::ComputeBudgetInstruction;
-use solana_sdk::{
-    instruction::Instruction,
-    pubkey::Pubkey,
-    signature::{Keypair, Signature},
-    signer::Signer,
-};
+use solana_keypair::Keypair;
+use solana_sdk::{instruction::Instruction, pubkey::Pubkey, signature::Signature};
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 
-use crate::utils::squads::{
-    effective_signer, route_via_squads, RoutedOutcome, SquadsRoutingConfig,
+use crate::utils::{
+    program::{ncn_instruction, Program},
+    squads::{effective_signer, route_via_squads, RoutedOutcome, SquadsRoutingConfig},
 };
 
 pub struct TxSender<'a> {
-    pub program: &'a Program<&'a Keypair>,
+    pub program: &'a Program<'a>,
     pub micro_lamports: Option<u64>,
     pub payer: &'a Keypair,
     pub authority: &'a Keypair,
@@ -24,8 +23,8 @@ pub struct TxSender<'a> {
 }
 
 impl<'a> TxSender<'a> {
-    pub fn send(&self, ixs: Vec<Instruction>) -> Result<Signature, ClientError> {
-        send_with_anchor(
+    pub fn send(&self, ixs: Vec<Instruction>) -> Result<Signature> {
+        sign_and_send(
             ixs,
             self.micro_lamports,
             &[self.payer, self.authority],
@@ -37,8 +36,8 @@ impl<'a> TxSender<'a> {
         &self,
         ixs: Vec<Instruction>,
         signers: &[&Keypair],
-    ) -> Result<Signature, ClientError> {
-        send_with_anchor(ixs, self.micro_lamports, signers, self.program)
+    ) -> Result<Signature> {
+        sign_and_send(ixs, self.micro_lamports, signers, self.program)
     }
 
     /// Routes `ixs` either directly (local sign + send, preserving the historical
@@ -55,8 +54,7 @@ impl<'a> TxSender<'a> {
         match self.squads.as_ref() {
             None => {
                 let signature =
-                    send_with_anchor(ixs, self.micro_lamports, direct_signers, self.program)
-                        .map_err(|err| anyhow!(err.to_string()))?;
+                    sign_and_send(ixs, self.micro_lamports, direct_signers, self.program)?;
                 Ok(RoutedOutcome::Direct {
                     signature,
                     slot: None,
@@ -67,15 +65,16 @@ impl<'a> TxSender<'a> {
     }
 }
 
-/// Sends an Anchor request manually, ensuring proper setup and signing.
-fn send_with_anchor(
+/// Signs `ixs` with `signers`, prepends a priority fee when `micro_lamports` is
+/// set, and sends the transaction with the program payer as fee payer.
+fn sign_and_send(
     mut ixs: Vec<Instruction>,
     micro_lamports: Option<u64>,
     signers: &[&Keypair],
-    program: &Program<&Keypair>,
-) -> Result<Signature, ClientError> {
+    program: &Program,
+) -> Result<Signature> {
     let payer = program.payer();
-    let blockhash = program.rpc().get_latest_blockhash().map_err(Box::new)?;
+    let blockhash = program.rpc().get_latest_blockhash()?;
 
     if let Some(lamports) = micro_lamports {
         ixs.insert(
@@ -85,10 +84,7 @@ fn send_with_anchor(
     }
 
     let tx = Transaction::new_signed_with_payer(&ixs, Some(&payer), signers, blockhash);
-    program
-        .rpc()
-        .send_and_confirm_transaction(&tx)
-        .map_err(|err| ClientError::SolanaClientError(Box::new(err)))
+    Ok(program.rpc().send_and_confirm_transaction(&tx)?)
 }
 
 pub fn send_init_program_config(
@@ -103,19 +99,17 @@ pub fn send_init_program_config(
     // direct mode they stay the local payer/authority keypairs.
     let payer = effective_signer(tx_sender.squads.as_ref(), tx_sender.program.payer());
     let authority = effective_signer(tx_sender.squads.as_ref(), tx_sender.authority.pubkey());
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::InitProgramConfig {
+    let ixs = vec![ncn_instruction(
+        accounts::InitProgramConfig {
             payer,
             authority,
             program_config: ProgramConfig::pda().0,
             system_program: system_program::ID,
-        })
-        .args(instruction::InitProgramConfig {
+        },
+        instruction::InitProgramConfig {
             svmgov_program_pubkey,
-        })
-        .instructions();
+        },
+    )];
 
     tx_sender.route(ixs, &[tx_sender.payer, tx_sender.authority])
 }
@@ -126,18 +120,16 @@ pub fn send_update_operator_whitelist(
     operators_to_remove: Option<Vec<Pubkey>>,
 ) -> Result<RoutedOutcome> {
     let authority = effective_signer(tx_sender.squads.as_ref(), tx_sender.authority.pubkey());
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::UpdateOperatorWhitelist {
+    let ixs = vec![ncn_instruction(
+        accounts::UpdateOperatorWhitelist {
             authority,
             program_config: ProgramConfig::pda().0,
-        })
-        .args(instruction::UpdateOperatorWhitelist {
+        },
+        instruction::UpdateOperatorWhitelist {
             operators_to_add,
             operators_to_remove,
-        })
-        .instructions();
+        },
+    )];
 
     tx_sender.route(ixs, &[tx_sender.payer, tx_sender.authority])
 }
@@ -155,17 +147,15 @@ pub fn send_update_program_config(
         program_config: ProgramConfig::pda().0,
     };
 
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts)
-        .args(instruction::UpdateProgramConfig {
+    let ixs = vec![ncn_instruction(
+        accounts,
+        instruction::UpdateProgramConfig {
             proposed_authority,
             min_consensus_threshold_bps,
             tie_breaker_admin,
             svmgov_program_pubkey,
-        })
-        .instructions();
+        },
+    )];
 
     tx_sender.route(ixs, &[tx_sender.payer, tx_sender.authority])
 }
@@ -174,16 +164,14 @@ pub fn send_cast_vote(
     tx_sender: &TxSender,
     ballot_box: Pubkey,
     ballot: Ballot,
-) -> Result<Signature, ClientError> {
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::CastVote {
+) -> Result<Signature> {
+    let ixs = vec![ncn_instruction(
+        accounts::CastVote {
             operator: tx_sender.authority.pubkey(),
             ballot_box,
-        })
-        .args(instruction::CastVote { ballot })
-        .instructions();
+        },
+        instruction::CastVote { ballot },
+    )];
 
     tx_sender.send(ixs)
 }
@@ -192,30 +180,26 @@ pub fn send_cast_and_remove_votes(
     tx_sender: &TxSender,
     ballot_box: Pubkey,
     ballots: Vec<Ballot>,
-) -> Result<Signature, ClientError> {
+) -> Result<Signature> {
     let mut ixs = Vec::new();
     for ballot in ballots {
-        let cast_ix = tx_sender
-            .program
-            .request()
-            .accounts(accounts::CastVote {
+        let cast_ix = vec![ncn_instruction(
+            accounts::CastVote {
                 operator: tx_sender.authority.pubkey(),
                 ballot_box,
-            })
-            .args(instruction::CastVote {
+            },
+            instruction::CastVote {
                 ballot: ballot.clone(),
-            })
-            .instructions();
+            },
+        )];
         ixs.extend(cast_ix);
-        let remove_ix = tx_sender
-            .program
-            .request()
-            .accounts(accounts::RemoveVote {
+        let remove_ix = vec![ncn_instruction(
+            accounts::RemoveVote {
                 operator: tx_sender.authority.pubkey(),
                 ballot_box,
-            })
-            .args(instruction::RemoveVote {})
-            .instructions();
+            },
+            instruction::RemoveVote {},
+        )];
         ixs.extend(remove_ix);
     }
     tx_sender.send(ixs)
@@ -227,41 +211,34 @@ pub fn send_init_ballot_box(
     ballot_box: Pubkey,
     snapshot_slot: u64,
     vote_expiry_slot: u64,
-) -> Result<Signature, ClientError> {
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::InitBallotBox {
+) -> Result<Signature> {
+    let ixs = vec![ncn_instruction(
+        accounts::InitBallotBox {
             payer: tx_sender.payer.pubkey(),
             proposal: tx_sender.authority.pubkey(),
             ballot_box,
             program_config: ProgramConfig::pda().0,
             system_program: system_program::ID,
-        })
-        .args(instruction::InitBallotBox {
+        },
+        instruction::InitBallotBox {
             snapshot_slot,
             proposal_seed: 0,
             spl_vote_account: Pubkey::default(),
             vote_expiry_slot,
-        })
-        .instructions();
+        },
+    )];
 
     tx_sender.send(ixs)
 }
 
-pub fn send_remove_vote(
-    tx_sender: &TxSender,
-    ballot_box: Pubkey,
-) -> Result<Signature, ClientError> {
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::RemoveVote {
+pub fn send_remove_vote(tx_sender: &TxSender, ballot_box: Pubkey) -> Result<Signature> {
+    let ixs = vec![ncn_instruction(
+        accounts::RemoveVote {
             operator: tx_sender.authority.pubkey(),
             ballot_box,
-        })
-        .args(instruction::RemoveVote {})
-        .instructions();
+        },
+        instruction::RemoveVote {},
+    )];
 
     tx_sender.send(ixs)
 }
@@ -270,18 +247,16 @@ pub fn send_finalize_ballot(
     tx_sender: &TxSender,
     ballot_box: Pubkey,
     consensus_result: Pubkey,
-) -> Result<Signature, ClientError> {
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::FinalizeBallot {
+) -> Result<Signature> {
+    let ixs = vec![ncn_instruction(
+        accounts::FinalizeBallot {
             payer: tx_sender.payer.pubkey(),
             ballot_box,
             consensus_result,
             system_program: system_program::ID,
-        })
-        .args(instruction::FinalizeBallot {})
-        .instructions();
+        },
+        instruction::FinalizeBallot {},
+    )];
 
     tx_sender.send_with_signers(ixs, &[tx_sender.payer])
 }
@@ -293,16 +268,14 @@ pub fn send_set_tie_breaker(
 ) -> Result<RoutedOutcome> {
     let tie_breaker_admin =
         effective_signer(tx_sender.squads.as_ref(), tx_sender.authority.pubkey());
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::SetTieBreaker {
+    let ixs = vec![ncn_instruction(
+        accounts::SetTieBreaker {
             tie_breaker_admin,
             ballot_box,
             program_config: ProgramConfig::pda().0,
-        })
-        .args(instruction::SetTieBreaker { ballot })
-        .instructions();
+        },
+        instruction::SetTieBreaker { ballot },
+    )];
 
     tx_sender.route(ixs, &[tx_sender.payer, tx_sender.authority])
 }
@@ -310,16 +283,14 @@ pub fn send_set_tie_breaker(
 pub fn send_reset_ballot_box(tx_sender: &TxSender, ballot_box: Pubkey) -> Result<RoutedOutcome> {
     let tie_breaker_admin =
         effective_signer(tx_sender.squads.as_ref(), tx_sender.authority.pubkey());
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::ResetBallotBox {
+    let ixs = vec![ncn_instruction(
+        accounts::ResetBallotBox {
             tie_breaker_admin,
             ballot_box,
             program_config: ProgramConfig::pda().0,
-        })
-        .args(instruction::ResetBallotBox {})
-        .instructions();
+        },
+        instruction::ResetBallotBox {},
+    )];
 
     tx_sender.route(ixs, &[tx_sender.payer, tx_sender.authority])
 }
@@ -331,22 +302,20 @@ pub fn send_init_meta_merkle_proof(
     meta_merkle_leaf: MetaMerkleLeaf,
     meta_merkle_proof: Vec<[u8; 32]>,
     close_timestamp: i64,
-) -> Result<Signature, ClientError> {
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::InitMetaMerkleProof {
+) -> Result<Signature> {
+    let ixs = vec![ncn_instruction(
+        accounts::InitMetaMerkleProof {
             payer: tx_sender.payer.pubkey(),
             merkle_proof: meta_merkle_proof_pda,
             consensus_result,
             system_program: system_program::ID,
-        })
-        .args(instruction::InitMetaMerkleProof {
+        },
+        instruction::InitMetaMerkleProof {
             meta_merkle_leaf,
             meta_merkle_proof,
             close_timestamp,
-        })
-        .instructions();
+        },
+    )];
 
     tx_sender.send(ixs)
 }
@@ -357,19 +326,17 @@ pub fn send_verify_merkle_proof(
     meta_merkle_proof: Pubkey,
     stake_merkle_proof: Option<Vec<[u8; 32]>>,
     stake_merkle_leaf: Option<StakeMerkleLeaf>,
-) -> Result<Signature, ClientError> {
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::VerifyMerkleProof {
+) -> Result<Signature> {
+    let ixs = vec![ncn_instruction(
+        accounts::VerifyMerkleProof {
             consensus_result,
             meta_merkle_proof,
-        })
-        .args(instruction::VerifyMerkleProof {
+        },
+        instruction::VerifyMerkleProof {
             stake_merkle_proof,
             stake_merkle_leaf,
-        })
-        .instructions();
+        },
+    )];
 
     tx_sender.send(ixs)
 }
@@ -377,32 +344,28 @@ pub fn send_verify_merkle_proof(
 pub fn send_close_meta_merkle_proof(
     tx_sender: &TxSender,
     meta_merkle_proof: Pubkey,
-) -> Result<Signature, ClientError> {
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::CloseMetaMerkleProof {
+) -> Result<Signature> {
+    let ixs = vec![ncn_instruction(
+        accounts::CloseMetaMerkleProof {
             payer: tx_sender.payer.pubkey(),
             meta_merkle_proof,
             system_program: system_program::ID,
-        })
-        .args(instruction::CloseMetaMerkleProof {})
-        .instructions();
+        },
+        instruction::CloseMetaMerkleProof {},
+    )];
 
     tx_sender.send(ixs)
 }
 
 pub fn send_finalize_proposed_authority(tx_sender: &TxSender) -> Result<RoutedOutcome> {
     let authority = effective_signer(tx_sender.squads.as_ref(), tx_sender.authority.pubkey());
-    let ixs = tx_sender
-        .program
-        .request()
-        .accounts(accounts::FinalizeProposedAuthority {
+    let ixs = vec![ncn_instruction(
+        accounts::FinalizeProposedAuthority {
             authority,
             program_config: ProgramConfig::pda().0,
-        })
-        .args(instruction::FinalizeProposedAuthority {})
-        .instructions();
+        },
+        instruction::FinalizeProposedAuthority {},
+    )];
 
     tx_sender.route(ixs, &[tx_sender.payer, tx_sender.authority])
 }

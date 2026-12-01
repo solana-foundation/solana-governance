@@ -1,5 +1,5 @@
 use anyhow::{anyhow, Result};
-use solana_sdk::signature::{read_keypair_file, Keypair};
+use solana_keypair::{read_keypair_file, Keypair};
 use std::path::Path;
 
 /// Read a keypair file used to sign on-chain instructions or off-chain
@@ -108,7 +108,7 @@ mod tests {
 
     #[test]
     fn accepts_valid_keypair_file() {
-        use solana_sdk::signature::write_keypair_file;
+        use solana_keypair::write_keypair_file;
 
         let dir = setup();
         let path = dir.path().join("kp.json");

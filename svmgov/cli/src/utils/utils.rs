@@ -248,7 +248,7 @@ pub async fn fetch_program_accounts(
         .into_iter()
         .map(|(pubkey, account)| {
             account
-                .decode()
+                .to_account()
                 .map(|account| (pubkey, account))
                 .ok_or_else(|| anyhow!("RPC returned undecodable data for account {pubkey}"))
         })

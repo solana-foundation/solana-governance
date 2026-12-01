@@ -21,15 +21,14 @@
 //! call is unconditional once the gate has passed.
 //!
 
-use anchor_client::{Program, Transaction};
 use anyhow::{anyhow, Result};
-use solana_sdk::{
-    clock::Slot,
-    instruction::Instruction,
-    pubkey::Pubkey,
-    signature::{Keypair, Signature, Signer},
-};
+use solana_keypair::Keypair;
+use solana_sdk::{clock::Slot, instruction::Instruction, pubkey::Pubkey, signature::Signature};
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 use squads_client::{vault_pda, Multisig, SquadsClient};
+
+use crate::utils::program::Program;
 
 /// Configuration that pins a Squads vault transaction to a specific multisig + proposer.
 ///
@@ -188,14 +187,14 @@ pub fn effective_signer(squads: Option<&SquadsRoutingConfig>, local: Pubkey) -> 
 
 /// Builds the Squads `vault_transaction_create` + `proposal_create` pair wrapping
 /// `vault_ixs` and submits it on behalf of the proposer, retrying on transaction-index
-/// collisions. Runs synchronously against the blocking Anchor RPC client.
+/// collisions. Runs synchronously against the blocking RPC client.
 ///
 /// No compute-budget instruction is injected into the wrapped vault message: the compute
 /// budget that governs execution is set on the outer `vault_transaction_execute`
 /// transaction (typically by the Squads UI at approval time), so a
 /// `set_compute_unit_limit` packaged inside the wrapped message would have no effect.
 pub fn route_via_squads(
-    program: &Program<&Keypair>,
+    program: &Program,
     vault_ixs: Vec<Instruction>,
     proposer: &Keypair,
     config: &SquadsRoutingConfig,
