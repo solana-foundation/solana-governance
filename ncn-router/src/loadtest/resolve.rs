@@ -6,7 +6,7 @@ use super::{
 };
 use reqwest::Client;
 use serde_json::Value;
-use solana_sdk::pubkey::Pubkey;
+use solana_pubkey::Pubkey;
 use std::{cmp::Reverse, collections::HashSet, time::Instant};
 use tokio::time::sleep;
 
