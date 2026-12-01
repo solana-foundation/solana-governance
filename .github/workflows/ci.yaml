@@ -153,7 +153,7 @@ jobs:
     # ubuntu-22.04 (glibc 2.35) lacks.
     runs-on: ubuntu-24.04
     env:
-      ANCHOR_VERSION: "0.31.1"
+      ANCHOR_VERSION: "1.2.2"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 

@@ -125,7 +125,7 @@ fn cautious_capacity<T>(hint: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solana_program::pubkey::Pubkey;
+    use solana_pubkey::Pubkey;
 
     #[test]
     fn u8_len_with_u8_elements() {

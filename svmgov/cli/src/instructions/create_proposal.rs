@@ -1,6 +1,6 @@
-use anchor_client::solana_sdk::signer::Signer;
 use anchor_lang::system_program;
 use anyhow::Result;
+use solana_signer::Signer;
 
 use crate::{
     instructions::support_proposal::{build_support_proposal_instructions, squads_epoch_notice},
@@ -86,7 +86,7 @@ pub async fn create_proposal(
             global_config: global_config_pda,
             system_program: system_program::ID,
         })
-        .instructions()?;
+        .instructions();
 
     let epoch_info = if with_support {
         Some(program.rpc().get_epoch_info().await?)

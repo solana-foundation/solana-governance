@@ -13,27 +13,12 @@
 //!   4. Asserts on-chain state after each phase to prove every wire-format detail
 //!      (discriminator, account ordering, Borsh body, PDA derivation, message
 //!      compilation) is accepted by the deployed Squads V4 program.
-//!
-//! The v2 (`solana-program ^2`) ↔ v3 (`surfpool-sdk` re-exports of the v3 stack)
-//! type boundary is crossed via a single `xver` helper that bincode-roundtrips the
-//! v2 `Instruction` into the v3 `Instruction`. The Solana wire format is stable
-//! across SDK majors, so this round-trip is lossless.
 
-#![allow(deprecated)]
-// `solana_program::bpf_loader_upgradeable` and `solana_program::system_instruction`
-// are deprecated in favour of standalone crates, but we deliberately keep the
-// crate's transitive dependency on `solana-program` ^2 and avoid adding more
-// SDK crates to dev-dependencies just to satisfy the deprecation lint.
-
-use solana_program::{
-    instruction::{AccountMeta, Instruction},
-    pubkey::Pubkey as V2Pubkey,
-    system_instruction,
-};
-use solana_transaction::Transaction as V3Transaction;
-use surfpool_sdk::{
-    cheatcodes::Cheatcodes, Keypair, Pubkey as V3Pubkey, RpcClient, Signer, Surfnet,
-};
+use solana_instruction::{AccountMeta, Instruction};
+use solana_pubkey::Pubkey;
+use solana_system_interface::instruction as system_instruction;
+use solana_transaction::Transaction;
+use surfpool_sdk::{cheatcodes::Cheatcodes, Keypair, RpcClient, Signer, Surfnet};
 
 use squads_client::{
     multisig_pda, proposal_approve_ix, try_compile, vault_pda as derive_vault_pda,
@@ -45,34 +30,6 @@ use squads_client::{
 // ============================================================================
 // Helpers
 // ============================================================================
-
-/// Bincode-roundtrip across the solana-program v2 / surfpool v3 type boundary.
-///
-/// The Solana wire formats for `Pubkey`, `Instruction`, and `AccountMeta` are
-/// stable across SDK majors (this is the same property that lets a mainnet
-/// validator deserialize transactions from clients pinned to older SDKs). Both
-/// v2 and v3 derive `serde::{Serialize, Deserialize}` on identical field
-/// layouts, so the byte representations are guaranteed equal.
-fn xver<T, U>(value: &T) -> U
-where
-    T: serde::Serialize,
-    U: serde::de::DeserializeOwned,
-{
-    bincode::deserialize(&bincode::serialize(value).expect("bincode serialize"))
-        .expect("bincode deserialize")
-}
-
-/// Convert a v2 `Pubkey` (squads-client's canonical type) into a v3 `Pubkey`
-/// (the type surfpool's RPC + cheatcodes consume). The two are identical
-/// 32-byte newtypes — a direct array copy is cheaper than `xver`.
-fn as_surfpool_pubkey(pubkey: V2Pubkey) -> V3Pubkey {
-    V3Pubkey::new_from_array(*pubkey.as_array())
-}
-
-/// Inverse of `as_surfpool_pubkey`.
-fn from_surfpool_pubkey(pubkey: &V3Pubkey) -> V2Pubkey {
-    V2Pubkey::new_from_array(pubkey.to_bytes())
-}
 
 /// Serialize a `Multisig` struct into the on-chain byte layout that
 /// `Multisig::try_deserialize` accepts. This is a direct port of the serializer
@@ -106,14 +63,14 @@ fn encode_multisig(m: &Multisig) -> Vec<u8> {
 }
 
 /// Encode a `Multisig` and inject it as a Squads-owned account at `multisig_pda`.
-fn inject_multisig(cheats: &Cheatcodes<'_>, multisig_pda: &V2Pubkey, m: &Multisig) {
+fn inject_multisig(cheats: &Cheatcodes<'_>, multisig_pda: &Pubkey, m: &Multisig) {
     let data = encode_multisig(m);
     cheats
         .set_account(
-            &as_surfpool_pubkey(*multisig_pda),
+            &multisig_pda,
             5_000_000, // ample rent-exempt buffer
             &data,
-            &as_surfpool_pubkey(PROGRAM_ID),
+            &PROGRAM_ID,
         )
         .expect("inject multisig via set_account");
     println!(
@@ -124,27 +81,21 @@ fn inject_multisig(cheats: &Cheatcodes<'_>, multisig_pda: &V2Pubkey, m: &Multisi
     );
 }
 
-/// Convert a slice of v2 instructions into v3 instructions, sign with the given
-/// keypair(s), and submit to the surfnet. Returns the resulting signature.
-///
-/// The v2→v3 conversion is the entire boundary between the two SDK stacks: one
-/// generic bincode call per instruction. Everything downstream (signing,
-/// blockhash, transmission) is native v3.
+/// Signs `ixs` with the given keypair(s) and submits them to the surfnet.
 fn submit(
     rpc: &RpcClient,
-    v2_ixs: &[Instruction],
+    ixs: &[Instruction],
     fee_payer: &Keypair,
     additional_signers: &[&Keypair],
 ) {
-    let v3_ixs: Vec<solana_transaction::Instruction> = v2_ixs.iter().map(xver).collect();
     let blockhash = rpc.get_latest_blockhash().expect("get_latest_blockhash");
     let mut signers: Vec<&Keypair> = Vec::with_capacity(1 + additional_signers.len());
     signers.push(fee_payer);
     for s in additional_signers {
         signers.push(*s);
     }
-    let tx = V3Transaction::new_signed_with_payer(
-        &v3_ixs,
+    let tx = Transaction::new_signed_with_payer(
+        ixs,
         Some(&fee_payer.pubkey()),
         signers.as_slice(),
         blockhash,
@@ -211,36 +162,31 @@ fn execute_remaining_accounts(stored: &TransactionMessage) -> Vec<AccountMeta> {
 }
 
 /// Decode the `Proposal` account at `pda` from the surfnet.
-fn fetch_proposal(rpc: &RpcClient, pda: &V2Pubkey) -> Proposal {
-    let account = rpc
-        .get_account(&as_surfpool_pubkey(*pda))
-        .expect("get proposal account");
+fn fetch_proposal(rpc: &RpcClient, pda: &Pubkey) -> Proposal {
+    let account = rpc.get_account(&pda).expect("get proposal account");
     Proposal::try_deserialize(&account.data).expect("decode Proposal")
 }
 
 /// Decode the `VaultTransaction` account at `pda` from the surfnet.
-fn fetch_vault_transaction(rpc: &RpcClient, pda: &V2Pubkey) -> VaultTransaction {
+fn fetch_vault_transaction(rpc: &RpcClient, pda: &Pubkey) -> VaultTransaction {
     let account = rpc
-        .get_account(&as_surfpool_pubkey(*pda))
+        .get_account(&pda)
         .expect("get vault transaction account");
     VaultTransaction::try_deserialize(&account.data).expect("decode VaultTransaction")
 }
 
 /// Decode the on-chain Multisig account at `pda`.
 #[allow(dead_code)]
-fn fetch_multisig(rpc: &RpcClient, pda: &V2Pubkey) -> Multisig {
-    let account = rpc
-        .get_account(&as_surfpool_pubkey(*pda))
-        .expect("get multisig account");
+fn fetch_multisig(rpc: &RpcClient, pda: &Pubkey) -> Multisig {
+    let account = rpc.get_account(&pda).expect("get multisig account");
     Multisig::try_deserialize(&account.data).expect("decode Multisig")
 }
 
 /// Read the lamport balance of an account, returning 0 if the account does not
 /// exist on the surfnet. (Surfpool's `get_balance` returns Ok(0) for absent
 /// accounts; this helper smooths over the Result wrapping at call sites.)
-fn balance_of(rpc: &RpcClient, pubkey: &V2Pubkey) -> u64 {
-    rpc.get_balance(&as_surfpool_pubkey(*pubkey))
-        .expect("get_balance")
+fn balance_of(rpc: &RpcClient, pubkey: &Pubkey) -> u64 {
+    rpc.get_balance(&pubkey).expect("get_balance")
 }
 
 fn rpc_client(rpc_url: &str) -> RpcClient {
@@ -270,15 +216,15 @@ async fn lifecycle_1of1_transfer_executes() {
 
     // ---- Setup ----
     let proposer_kp = Keypair::new();
-    let proposer = from_surfpool_pubkey(&proposer_kp.pubkey());
-    let create_key = V2Pubkey::new_unique();
+    let proposer = proposer_kp.pubkey();
+    let create_key = Pubkey::new_unique();
     let (multisig, bump) = multisig_pda(&create_key, None);
     let (vault, _) = derive_vault_pda(&multisig, 0, None);
-    let recipient = V2Pubkey::new_unique();
+    let recipient = Pubkey::new_unique();
 
     let multisig_state = Multisig {
         create_key,
-        config_authority: V2Pubkey::default(), // autonomous
+        config_authority: Pubkey::default(), // autonomous
         threshold: 1,
         time_lock: 0,
         transaction_index: 0,
@@ -299,9 +245,7 @@ async fn lifecycle_1of1_transfer_executes() {
     cheats
         .fund_sol(&proposer_kp.pubkey(), LAMPORTS_PROPOSER)
         .unwrap();
-    cheats
-        .fund_sol(&as_surfpool_pubkey(vault), LAMPORTS_VAULT)
-        .unwrap();
+    cheats.fund_sol(&vault, LAMPORTS_VAULT).unwrap();
     // We capture the recipient's balance pre-execute and assert on the *delta*
     // after — that's robust to Surfpool's account-creation lamport adjustments
     // and is what we actually care about: that the vault successfully signed
@@ -423,24 +367,24 @@ async fn lifecycle_2of3_requires_two_approvals_before_execute() {
     let mut members: Vec<Member> = member_kps
         .iter()
         .map(|kp| Member {
-            key: from_surfpool_pubkey(&kp.pubkey()),
+            key: kp.pubkey(),
             permissions: all_perms,
         })
         .collect();
     members.sort_by_key(|m| m.key.to_bytes());
     member_kps.sort_by_key(|kp| kp.pubkey().to_bytes());
 
-    let create_key = V2Pubkey::new_unique();
+    let create_key = Pubkey::new_unique();
     let (multisig, bump) = multisig_pda(&create_key, None);
     let (vault, _) = derive_vault_pda(&multisig, 0, None);
-    let recipient = V2Pubkey::new_unique();
+    let recipient = Pubkey::new_unique();
 
     inject_multisig(
         &cheats,
         &multisig,
         &Multisig {
             create_key,
-            config_authority: V2Pubkey::default(),
+            config_authority: Pubkey::default(),
             threshold: 2,
             time_lock: 0,
             transaction_index: 0,
@@ -454,9 +398,7 @@ async fn lifecycle_2of3_requires_two_approvals_before_execute() {
     for kp in &member_kps {
         cheats.fund_sol(&kp.pubkey(), LAMPORTS_PROPOSER).unwrap();
     }
-    cheats
-        .fund_sol(&as_surfpool_pubkey(vault), LAMPORTS_VAULT)
-        .unwrap();
+    cheats.fund_sol(&vault, LAMPORTS_VAULT).unwrap();
 
     let member_a = members[0].key;
     let member_b = members[1].key;
@@ -562,11 +504,11 @@ async fn lifecycle_with_memo_round_trips_to_indexer_log() {
     let cheats = surfnet.cheatcodes();
 
     let proposer_kp = Keypair::new();
-    let proposer = from_surfpool_pubkey(&proposer_kp.pubkey());
-    let create_key = V2Pubkey::new_unique();
+    let proposer = proposer_kp.pubkey();
+    let create_key = Pubkey::new_unique();
     let (multisig, bump) = multisig_pda(&create_key, None);
     let (vault, _) = derive_vault_pda(&multisig, 0, None);
-    let recipient = V2Pubkey::new_unique();
+    let recipient = Pubkey::new_unique();
     let memo = "integration-test-memo";
 
     inject_multisig(
@@ -574,7 +516,7 @@ async fn lifecycle_with_memo_round_trips_to_indexer_log() {
         &multisig,
         &Multisig {
             create_key,
-            config_authority: V2Pubkey::default(),
+            config_authority: Pubkey::default(),
             threshold: 1,
             time_lock: 0,
             transaction_index: 0,
@@ -594,14 +536,12 @@ async fn lifecycle_with_memo_round_trips_to_indexer_log() {
     cheats
         .fund_sol(&proposer_kp.pubkey(), LAMPORTS_PROPOSER)
         .unwrap();
-    cheats
-        .fund_sol(&as_surfpool_pubkey(vault), LAMPORTS_VAULT)
-        .unwrap();
+    cheats.fund_sol(&vault, LAMPORTS_VAULT).unwrap();
 
     // The vault_transaction_create instruction is built with the memo populated;
     // the Squads program serializes it on-chain. Decoding the stored args from
-    // the VaultTransaction is the most reliable assertion (log inspection across
-    // the v2/v3 RPC clients adds plumbing we don't need).
+    // the VaultTransaction is the most reliable assertion (log inspection adds
+    // plumbing we don't need).
     let inner = vec![system_instruction::transfer(&vault, &recipient, 25_000_000)];
     let built = SquadsClient::new()
         .build_vault_tx_with_proposal(
@@ -684,19 +624,19 @@ async fn lifecycle_multi_inner_ix_executes_atomically() {
     let cheats = surfnet.cheatcodes();
 
     let proposer_kp = Keypair::new();
-    let proposer = from_surfpool_pubkey(&proposer_kp.pubkey());
-    let create_key = V2Pubkey::new_unique();
+    let proposer = proposer_kp.pubkey();
+    let create_key = Pubkey::new_unique();
     let (multisig, bump) = multisig_pda(&create_key, None);
     let (vault, _) = derive_vault_pda(&multisig, 0, None);
-    let recipient_one = V2Pubkey::new_unique();
-    let recipient_two = V2Pubkey::new_unique();
+    let recipient_one = Pubkey::new_unique();
+    let recipient_two = Pubkey::new_unique();
 
     inject_multisig(
         &cheats,
         &multisig,
         &Multisig {
             create_key,
-            config_authority: V2Pubkey::default(),
+            config_authority: Pubkey::default(),
             threshold: 1,
             time_lock: 0,
             transaction_index: 0,
@@ -716,9 +656,7 @@ async fn lifecycle_multi_inner_ix_executes_atomically() {
     cheats
         .fund_sol(&proposer_kp.pubkey(), LAMPORTS_PROPOSER)
         .unwrap();
-    cheats
-        .fund_sol(&as_surfpool_pubkey(vault), LAMPORTS_VAULT)
-        .unwrap();
+    cheats.fund_sol(&vault, LAMPORTS_VAULT).unwrap();
 
     let inner = vec![
         system_instruction::transfer(&vault, &recipient_one, 11_000_000),

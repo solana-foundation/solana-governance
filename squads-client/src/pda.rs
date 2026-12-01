@@ -3,7 +3,7 @@
 //! Each helper accepts an optional program ID; when `None` is supplied, the canonical
 //! [`crate::PROGRAM_ID`] is used.
 
-use solana_program::pubkey::Pubkey;
+use solana_pubkey::Pubkey;
 
 use crate::id::with_program_id_or_default;
 

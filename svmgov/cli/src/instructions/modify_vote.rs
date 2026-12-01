@@ -1,9 +1,10 @@
 use std::str::FromStr;
 
-use anchor_client::solana_sdk::{pubkey::Pubkey, signer::Signer};
 use anchor_lang::system_program;
 use anyhow::{Result, anyhow};
 use ncn_snapshot::ID as SNAPSHOT_PROGRAM_ID;
+use solana_pubkey::Pubkey;
+use solana_signer::Signer;
 
 use crate::{
     constants::*,
@@ -91,7 +92,7 @@ pub async fn modify_vote(
             snapshot_program: SNAPSHOT_PROGRAM_ID,
             system_program: system_program::ID,
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));

@@ -1,12 +1,8 @@
 #![allow(clippy::too_many_arguments)]
 
-use anchor_lang::{
-    prelude::*,
-    solana_program::{
-        epoch_stake::{get_epoch_stake_for_vote_account, get_epoch_total_stake},
-        vote::{program as vote_program, state::VoteState},
-    },
-};
+use anchor_lang::prelude::*;
+use solana_epoch_stake::{get_epoch_stake_for_vote_account, get_epoch_total_stake};
+use solana_vote_interface::{program as vote_program, state::VoteStateV4};
 
 use crate::{
     constants::ANCHOR_DISCRIMINATOR,
@@ -37,13 +33,13 @@ pub struct CreateProposal<'info> {
         bump = proposal_index.bump
     )]
     pub proposal_index: Account<'info, ProposalIndex>,
-    /// CHECK: Owner == vote program and account size == VoteState::size_of() are
+    /// CHECK: Owner == vote program and account size == VoteStateV4::size_of() are
     /// enforced here; the handler then reads node_pubkey and requires the signer
     /// to be it (or its accepted delegate), proving the signer operates this
     /// vote account.
     #[account(
         constraint = spl_vote_account.owner == &vote_program::ID @ ProgramError::InvalidAccountOwner,
-        constraint = spl_vote_account.data_len() == VoteState::size_of() @ GovernanceError::InvalidVoteAccountSize
+        constraint = spl_vote_account.data_len() == VoteStateV4::size_of() @ GovernanceError::InvalidVoteAccountSize
     )]
     pub spl_vote_account: UncheckedAccount<'info>,
     /// CHECK: VoteDelegation PDA for `spl_vote_account`; may not exist. With an

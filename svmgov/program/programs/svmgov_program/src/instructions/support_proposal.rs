@@ -1,10 +1,6 @@
-use anchor_lang::{
-    prelude::*,
-    solana_program::{
-        epoch_stake::{get_epoch_stake_for_vote_account, get_epoch_total_stake},
-        vote::{program as vote_program, state::VoteState},
-    },
-};
+use anchor_lang::prelude::*;
+use solana_epoch_stake::{get_epoch_stake_for_vote_account, get_epoch_total_stake};
+use solana_vote_interface::{program as vote_program, state::VoteStateV4};
 
 use crate::{
     constants::ANCHOR_DISCRIMINATOR,
@@ -43,13 +39,13 @@ pub struct SupportProposal<'info> {
         bump
     )]
     pub support: Account<'info, Support>, // New support account
-    /// CHECK: Owner == vote program and account size == VoteState::size_of() are
+    /// CHECK: Owner == vote program and account size == VoteStateV4::size_of() are
     /// enforced here; the handler then reads node_pubkey and requires the signer
     /// to be it (or its accepted delegate), so a supporter can only pledge stake
     /// from a vote account they operate.
     #[account(
         constraint = spl_vote_account.owner == &vote_program::ID @ ProgramError::InvalidAccountOwner,
-        constraint = spl_vote_account.data_len() == VoteState::size_of() @ GovernanceError::InvalidVoteAccountSize
+        constraint = spl_vote_account.data_len() == VoteStateV4::size_of() @ GovernanceError::InvalidVoteAccountSize
     )]
     pub spl_vote_account: UncheckedAccount<'info>,
     /// CHECK: VoteDelegation PDA for `spl_vote_account`; may not exist. With an
@@ -289,7 +285,7 @@ pub(crate) fn activate_voting<'info>(
         let signer_seeds = &[&seeds[..]];
 
         let cpi_ctx = CpiContext::new_with_signer(
-            ballot_program.to_account_info(),
+            ballot_program.key(),
             ncn_snapshot::cpi::accounts::InitBallotBox {
                 payer: payer.to_account_info(),
                 proposal: proposal.to_account_info(),

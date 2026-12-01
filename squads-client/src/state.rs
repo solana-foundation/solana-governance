@@ -4,13 +4,13 @@
 //! [`try_deserialize`](Multisig::try_deserialize) constructors validate that
 //! discriminator before decoding the body.
 //!
-//! Borsh ser/de is implemented manually (without `solana-program`'s borsh feature)
+//! Borsh ser/de is implemented manually (without `solana-pubkey`'s borsh feature)
 //! to keep the dependency footprint minimal and portable across consumers.
 
 use std::io::{Read, Write};
 
 use borsh::{BorshDeserialize, BorshSerialize};
-use solana_program::pubkey::Pubkey;
+use solana_pubkey::Pubkey;
 
 use crate::discriminator::account_discriminator;
 use crate::error::{Result, SquadsError};
@@ -250,7 +250,7 @@ impl Multisig {
 }
 
 /// Borsh-friendly newtype wrapper around `Pubkey` so we can implement
-/// `BorshSerialize`/`BorshDeserialize` without depending on `solana-program`'s
+/// `BorshSerialize`/`BorshDeserialize` without depending on `solana-pubkey`'s
 /// optional `borsh` features. Used internally only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Pubkey32(Pubkey);

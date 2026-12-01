@@ -1,7 +1,5 @@
-use anchor_lang::{
-    prelude::*,
-    solana_program::vote::{program as vote_program, state::VoteState},
-};
+use anchor_lang::prelude::*;
+use solana_vote_interface::{program as vote_program, state::VoteStateV4};
 
 use crate::{
     constants::*,
@@ -25,14 +23,14 @@ pub struct ModifyVote<'info> {
         bump = vote.bump,
     )]
     pub vote: Account<'info, Vote>, // Existing vote to modify
-    /// CHECK: Owner == vote program and account size == VoteState::size_of() are
+    /// CHECK: Owner == vote program and account size == VoteStateV4::size_of() are
     /// enforced here. The signer-to-vote-account binding is proved in the handler
     /// via the meta merkle proof (vote_account == spl_vote_account, anchored to
     /// proposal.consensus_result) plus the authority check: signer is the leaf's
     /// voting_wallet, or the accepted delegate in `vote_delegation`.
     #[account(
         constraint = spl_vote_account.owner == &vote_program::ID @ ProgramError::InvalidAccountOwner,
-        constraint = spl_vote_account.data_len() == VoteState::size_of() @ GovernanceError::InvalidVoteAccountSize
+        constraint = spl_vote_account.data_len() == VoteStateV4::size_of() @ GovernanceError::InvalidVoteAccountSize
     )]
     pub spl_vote_account: UncheckedAccount<'info>,
     /// CHECK: VoteDelegation PDA for `spl_vote_account`; may not exist. With an

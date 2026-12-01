@@ -21,17 +21,14 @@
 //! call is unconditional once the gate has passed.
 //!
 
-use anchor_client::{
-    solana_sdk::{
-        clock::Slot,
-        instruction::Instruction,
-        pubkey::Pubkey,
-        signature::{Keypair, Signature, Signer},
-        transaction::Transaction,
-    },
-    Program,
-};
+use anchor_client::{Program, Transaction};
 use anyhow::{anyhow, Result};
+use solana_sdk::{
+    clock::Slot,
+    instruction::Instruction,
+    pubkey::Pubkey,
+    signature::{Keypair, Signature, Signer},
+};
 use squads_client::{vault_pda, Multisig, SquadsClient};
 
 /// Configuration that pins a Squads vault transaction to a specific multisig + proposer.

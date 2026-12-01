@@ -1,26 +1,27 @@
 use std::{fmt, str::FromStr, sync::Arc, time::Duration};
 
-use anchor_client::{
-    Client, Cluster, DynSigner, Program,
-    solana_client::{
-        nonblocking::rpc_client::RpcClient,
-        rpc_filter::{Memcmp, RpcFilterType},
-    },
-    solana_sdk::{
-        bpf_loader_upgradeable, commitment_config::CommitmentConfig,
-        derivation_path::DerivationPath, native_token::LAMPORTS_PER_SOL,
-        signature::read_keypair_file, signer::Signer,
-    },
-};
+use anchor_client::{Client, Cluster, DynSigner, Program};
 use anchor_lang::{Id, prelude::Pubkey};
 use anyhow::{Context, Result, anyhow};
 use chrono::prelude::*;
 use indicatif::{ProgressBar, ProgressStyle};
+use solana_account::Account;
+use solana_commitment_config::CommitmentConfig;
+use solana_derivation_path::DerivationPath;
+use solana_keypair::read_keypair_file;
+use solana_native_token::LAMPORTS_PER_SOL;
 use solana_remote_wallet::{
     locator::Locator,
     remote_keypair::generate_remote_keypair,
     remote_wallet::{RemoteWalletError, maybe_wallet_manager},
 };
+use solana_rpc_client::nonblocking::rpc_client::RpcClient;
+use solana_rpc_client_api::{
+    config::RpcProgramAccountsConfig,
+    filter::{Memcmp, RpcFilterType},
+};
+use solana_sdk_ids::bpf_loader_upgradeable;
+use solana_signer::Signer;
 use textwrap::wrap;
 use uriparse::URIReference;
 
@@ -234,6 +235,26 @@ pub struct VoteAccountAuthorities {
     pub authorized_withdrawer: Pubkey,
 }
 
+/// Returns the accounts owned by `program_id` that match `config`, with their
+/// data decoded. Fails if the RPC returns an account whose data cannot be
+/// decoded.
+pub async fn fetch_program_accounts(
+    rpc: &RpcClient,
+    program_id: &Pubkey,
+    config: RpcProgramAccountsConfig,
+) -> Result<Vec<(Pubkey, Account)>> {
+    rpc.get_program_ui_accounts_with_config(program_id, config)
+        .await?
+        .into_iter()
+        .map(|(pubkey, account)| {
+            account
+                .decode()
+                .map(|account| (pubkey, account))
+                .ok_or_else(|| anyhow!("RPC returned undecodable data for account {pubkey}"))
+        })
+        .collect()
+}
+
 /// Reads the authorities of `subject` when it is a live SPL vote account.
 /// Returns `None` for anything else: a staker wallet, or a vote account that
 /// has since been closed, both of which the program treats under wallet rules.
@@ -241,7 +262,8 @@ pub async fn vote_account_authorities(
     program: &Program<Arc<DynSigner>>,
     subject: &Pubkey,
 ) -> Result<Option<VoteAccountAuthorities>> {
-    use anchor_lang::solana_program::vote::{program as vote_program, state::VoteState};
+    use solana_sdk_ids::vote as vote_program;
+    use solana_vote_interface::state::VoteStateV4;
 
     let rpc = program.rpc();
     let account = rpc
@@ -250,7 +272,7 @@ pub async fn vote_account_authorities(
         .map_err(|e| anyhow!("Failed to fetch {subject}: {e}"))?
         .value;
     match account {
-        Some(a) if a.owner == vote_program::ID && a.data.len() == VoteState::size_of() => {
+        Some(a) if a.owner == vote_program::ID && a.data.len() == VoteStateV4::size_of() => {
             // Every vote state version stores `node_pubkey` then
             // `authorized_withdrawer` right after the 4-byte version tag, so both
             // can be read without version-specific decoding. The program
@@ -314,7 +336,7 @@ pub async fn find_accepted_vote_account_delegations(
         .filter(|(_, account)| {
             account
                 .as_ref()
-                .is_some_and(|a| a.owner == anchor_lang::solana_program::vote::program::ID)
+                .is_some_and(|a| a.owner == solana_sdk_ids::vote::ID)
         })
         .map(|(delegation, _)| delegation)
         .collect())
@@ -773,7 +795,7 @@ mod schedule_tests {
 #[cfg(test)]
 mod signer_tests {
     use super::*;
-    use anchor_client::solana_sdk::signature::{Keypair, write_keypair};
+    use solana_keypair::{Keypair, write_keypair};
 
     #[test]
     fn file_signer_preserves_pubkey_and_signatures_for_identity_and_staker() {

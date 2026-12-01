@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
-use anchor_client::{
-    DynSigner,
-    solana_account_decoder::{UiAccountEncoding, UiDataSliceConfig},
-    solana_client::{
-        rpc_config::{RpcAccountInfoConfig, RpcProgramAccountsConfig},
-        rpc_filter::{Memcmp, RpcFilterType},
-    },
-    solana_sdk::{
-        commitment_config::CommitmentConfig, compute_budget::ComputeBudgetInstruction,
-        instruction::AccountMeta, pubkey::Pubkey, signer::Signer, transaction::Transaction,
-    },
-};
+use anchor_client::DynSigner;
 use anchor_lang::{Discriminator, system_program};
 use anyhow::{Result, anyhow};
+use solana_account_decoder_client_types::{UiAccountEncoding, UiDataSliceConfig};
+use solana_commitment_config::CommitmentConfig;
+use solana_compute_budget_interface::ComputeBudgetInstruction;
+use solana_instruction::AccountMeta;
+use solana_pubkey::Pubkey;
+use solana_rpc_client_api::{
+    config::{RpcAccountInfoConfig, RpcProgramAccountsConfig},
+    filter::{Memcmp, RpcFilterType},
+};
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 
 use crate::{
     constants::{
@@ -24,7 +24,7 @@ use crate::{
         accounts::{Vote, VoteOverride},
         client::{accounts, args},
     },
-    utils::utils::{create_spinner, setup_signer_and_program},
+    utils::utils::{create_spinner, fetch_program_accounts, setup_signer_and_program},
 };
 
 /// Lists the program accounts carrying `discriminator` at exactly `len` bytes,
@@ -51,9 +51,7 @@ async fn find_legacy_records(
         },
         ..Default::default()
     };
-    let accounts = program
-        .rpc()
-        .get_program_accounts_with_config(&program.id(), config)
+    let accounts = fetch_program_accounts(&program.rpc(), &program.id(), config)
         .await
         .map_err(|e| anyhow!("Failed to list legacy vote records: {e}"))?;
     Ok(accounts.into_iter().map(|(pubkey, _)| pubkey).collect())
@@ -122,7 +120,7 @@ pub async fn migrate_vote_records(
                 system_program: system_program::ID,
             })
             .accounts(remaining)
-            .instructions()?;
+            .instructions();
 
         let blockhash = program.rpc().get_latest_blockhash().await?;
         let mut transaction = Transaction::new_with_payer(&instructions, Some(&payer.pubkey()));

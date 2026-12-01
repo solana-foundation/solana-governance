@@ -1,11 +1,11 @@
 use std::{str::FromStr, sync::Arc};
 
-use anchor_client::{
-    DynSigner,
-    solana_sdk::{pubkey::Pubkey, signature::Keypair, signer::Signer},
-};
+use anchor_client::DynSigner;
 use anchor_lang::system_program;
 use anyhow::{Result, anyhow};
+use solana_keypair::Keypair;
+use solana_pubkey::Pubkey;
+use solana_signer::Signer;
 
 use crate::{
     svmgov_program::client::{accounts, args},
@@ -124,7 +124,7 @@ pub async fn delegate_vote(
             vote_delegation: derive_vote_delegation_pda(&subject, &program.id()),
             system_program: system_program::ID,
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));
@@ -182,7 +182,7 @@ pub async fn accept_vote_delegation(
             signer,
             vote_delegation: derive_vote_delegation_pda(&subject, &program.id()),
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));
@@ -259,7 +259,7 @@ pub async fn remove_vote_delegation(
             vote_delegation: derive_vote_delegation_pda(&subject, &program.id()),
             rent_recipient,
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));

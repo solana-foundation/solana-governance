@@ -1,11 +1,10 @@
 use std::{str::FromStr, sync::Arc};
 
-use anchor_client::{
-    DynSigner, Program,
-    solana_sdk::{signature::Keypair, signer::Signer},
-};
+use anchor_client::{DynSigner, Program};
 use anchor_lang::{prelude::Pubkey, system_program};
 use anyhow::{Result, anyhow};
+use solana_keypair::Keypair;
+use solana_signer::Signer;
 
 use crate::{
     svmgov_program::client::{accounts, args},
@@ -168,7 +167,7 @@ pub async fn initialize_global_config(
             program: program_id,
             program_data,
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));
@@ -239,7 +238,7 @@ pub async fn update_global_config(
             global_config: global_config_pda,
             system_program: system_program::ID,
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));
@@ -283,7 +282,7 @@ pub async fn nominate_admin(
             admin,
             global_config: global_config_pda,
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));
@@ -327,7 +326,7 @@ pub async fn accept_admin(
             new_admin: new_admin,
             global_config: global_config_pda,
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));

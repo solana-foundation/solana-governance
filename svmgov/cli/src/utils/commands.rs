@@ -1,10 +1,10 @@
 use std::{str::FromStr, sync::Arc};
 
-use anchor_client::solana_account_decoder::UiAccountEncoding;
-use anchor_client::solana_client::rpc_config::{RpcAccountInfoConfig, RpcProgramAccountsConfig};
-use anchor_client::solana_client::rpc_filter::{Memcmp, RpcFilterType};
-use anchor_client::solana_sdk::commitment_config::CommitmentConfig;
-use anchor_client::solana_sdk::signature::Keypair;
+use solana_account_decoder_client_types::UiAccountEncoding;
+use solana_commitment_config::CommitmentConfig;
+use solana_keypair::Keypair;
+use solana_rpc_client_api::config::{RpcAccountInfoConfig, RpcProgramAccountsConfig};
+use solana_rpc_client_api::filter::{Memcmp, RpcFilterType};
 
 use anchor_lang::{AccountDeserialize, Discriminator, prelude::Pubkey};
 use anyhow::{Result, anyhow};
@@ -16,7 +16,7 @@ use crate::{
     anchor_client_setup,
     svmgov_program::accounts::{GlobalConfig, Proposal},
     utils::phase::{PhaseInputs, PhaseTimeline, ProposalPhase},
-    utils::utils::fetch_global_config,
+    utils::utils::{fetch_global_config, fetch_program_accounts},
 };
 
 /// Detect terminal width using various methods
@@ -390,8 +390,7 @@ pub async fn list_proposals(
         ..Default::default()
     };
 
-    let accounts = rpc
-        .get_program_accounts_with_config(&program_id, config)
+    let accounts = fetch_program_accounts(&rpc, &program_id, config)
         .await
         .map_err(|e| anyhow!("Failed to fetch proposal accounts: {}", e))?;
 

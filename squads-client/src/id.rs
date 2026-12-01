@@ -1,13 +1,13 @@
 //! Program identifiers for the canonical Squads V4 multisig program.
 
-use solana_program::pubkey::Pubkey;
+use solana_pubkey::Pubkey;
 
 /// Canonical mainnet/devnet program ID for the Squads V4 multisig program.
 ///
 /// See the [Squads V4 README](https://github.com/Squads-Protocol/v4) for confirmation
 /// and any alternative deployment IDs (e.g. Eclipse uses a different program ID).
 pub const PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf");
+    solana_pubkey::pubkey!("SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf");
 
 /// Returns the supplied program ID if `Some`, or the canonical [`PROGRAM_ID`] otherwise.
 ///

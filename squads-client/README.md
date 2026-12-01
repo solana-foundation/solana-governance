@@ -30,8 +30,8 @@ The official `squads-multisig` crate published on crates.io (v2.1.0) transitivel
 ### Low-level: `SquadsClient` (RPC-agnostic, sync)
 
 ```rust,no_run
-use solana_program::pubkey::Pubkey;
-use solana_program::instruction::Instruction;
+use solana_pubkey::Pubkey;
+use solana_instruction::Instruction;
 use squads_client::{Multisig, SquadsClient};
 
 // You fetch the `Multisig` account with your own RPC client.
@@ -63,8 +63,8 @@ let built = client
 
 ```rust,no_run
 use std::sync::Arc;
-use solana_program::instruction::Instruction;
-use solana_program::pubkey::Pubkey;
+use solana_instruction::Instruction;
+use solana_pubkey::Pubkey;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 use squads_client::SquadsMultisigClient;
 

@@ -1,11 +1,11 @@
 use std::io::{self, Write};
 
-use anchor_client::solana_sdk::bs58;
 use anyhow::Result;
 use ncn_snapshot::{
     Ballot, BallotBox, ConsensusResult, MetaMerkleProof, OperatorVote, ProgramConfig,
 };
 use serde_json::{json, Value};
+use solana_sdk::bs58;
 
 pub fn print_json(value: &Value) -> Result<()> {
     let mut stdout = io::stdout().lock();
@@ -87,8 +87,8 @@ pub fn proof_json(proof: &MetaMerkleProof) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anchor_client::solana_sdk::pubkey::Pubkey;
     use ncn_snapshot::{BallotTally, MetaMerkleLeaf};
+    use solana_sdk::pubkey::Pubkey;
 
     #[test]
     fn ballot_json_keeps_votes_and_tallies_with_base58_hashes() {

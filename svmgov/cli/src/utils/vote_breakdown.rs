@@ -1,17 +1,16 @@
 use std::io::{self, Write};
 
-use anchor_client::{
-    solana_account_decoder::UiAccountEncoding,
-    solana_client::{
-        nonblocking::rpc_client::RpcClient,
-        rpc_config::{RpcAccountInfoConfig, RpcProgramAccountsConfig},
-        rpc_filter::{Memcmp, RpcFilterType},
-    },
-    solana_sdk::{commitment_config::CommitmentConfig, pubkey::Pubkey},
-};
 use anchor_lang::{AccountDeserialize, Discriminator};
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
+use solana_account_decoder_client_types::UiAccountEncoding;
+use solana_commitment_config::CommitmentConfig;
+use solana_pubkey::Pubkey;
+use solana_rpc_client::nonblocking::rpc_client::RpcClient;
+use solana_rpc_client_api::{
+    config::{RpcAccountInfoConfig, RpcProgramAccountsConfig},
+    filter::{Memcmp, RpcFilterType},
+};
 
 use crate::{
     constants::DEFAULT_RPC_URL,
@@ -21,7 +20,7 @@ use crate::{
     },
     utils::{
         phase::{PhaseInputs, ProposalPhase},
-        utils::derive_global_config_pda,
+        utils::{derive_global_config_pda, fetch_program_accounts},
     },
 };
 
@@ -77,28 +76,25 @@ async fn fetch_votes<T: AccountDeserialize + Discriminator>(
     proposal: Pubkey,
 ) -> Result<Vec<T>> {
     let (size, offset) = account_layout(idl, name, T::DISCRIMINATOR.len())?;
-    let accounts = rpc
-        .get_program_accounts_with_config(
-            &svmgov_program::ID,
-            RpcProgramAccountsConfig {
-                filters: Some(vec![
-                    RpcFilterType::DataSize(size as u64),
-                    RpcFilterType::Memcmp(Memcmp::new_raw_bytes(0, T::DISCRIMINATOR.to_vec())),
-                    RpcFilterType::Memcmp(Memcmp::new_raw_bytes(
-                        offset,
-                        proposal.to_bytes().to_vec(),
-                    )),
-                ]),
-                account_config: RpcAccountInfoConfig {
-                    encoding: Some(UiAccountEncoding::Base64),
-                    commitment: Some(CommitmentConfig::finalized()),
-                    ..Default::default()
-                },
+    let accounts = fetch_program_accounts(
+        rpc,
+        &svmgov_program::ID,
+        RpcProgramAccountsConfig {
+            filters: Some(vec![
+                RpcFilterType::DataSize(size as u64),
+                RpcFilterType::Memcmp(Memcmp::new_raw_bytes(0, T::DISCRIMINATOR.to_vec())),
+                RpcFilterType::Memcmp(Memcmp::new_raw_bytes(offset, proposal.to_bytes().to_vec())),
+            ]),
+            account_config: RpcAccountInfoConfig {
+                encoding: Some(UiAccountEncoding::Base64),
+                commitment: Some(CommitmentConfig::finalized()),
                 ..Default::default()
             },
-        )
-        .await
-        .with_context(|| format!("Failed to fetch {name} accounts"))?;
+            ..Default::default()
+        },
+    )
+    .await
+    .with_context(|| format!("Failed to fetch {name} accounts"))?;
     accounts
         .into_iter()
         .map(|(key, account)| {

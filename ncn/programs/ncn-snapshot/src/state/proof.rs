@@ -1,7 +1,6 @@
-use anchor_lang::{
-    prelude::*,
-    solana_program::hash::{hashv, Hash},
-};
+use anchor_lang::prelude::*;
+use solana_hash::Hash;
+use solana_sha256_hasher::hashv;
 
 #[account]
 #[derive(Debug)]

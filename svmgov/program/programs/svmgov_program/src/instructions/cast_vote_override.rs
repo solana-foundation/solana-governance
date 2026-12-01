@@ -1,10 +1,6 @@
-use anchor_lang::{
-    prelude::*,
-    solana_program::{
-        stake::program as stake_program,
-        vote::{program as vote_program, state::VoteState},
-    },
-};
+use anchor_lang::prelude::*;
+use solana_sdk_ids::stake as stake_program;
+use solana_vote_interface::{program as vote_program, state::VoteStateV4};
 
 use crate::{
     constants::*,
@@ -37,14 +33,14 @@ pub struct CastVoteOverride<'info> {
         bump,
     )]
     pub validator_vote: UncheckedAccount<'info>, // Validator's existing vote (if any)
-    /// CHECK: Owner == vote program and account size == VoteState::size_of() are
+    /// CHECK: Owner == vote program and account size == VoteStateV4::size_of() are
     /// enforced here. The signer here is the delegator (not the validator); the
     /// handler proves stake_merkle_leaf.voting_wallet == signer and binds the
     /// stake leaf to this vote account via the two-tier merkle proof
     /// (stake_merkle_root nested inside meta_merkle_leaf).
     #[account(
         constraint = spl_vote_account.owner == &vote_program::ID @ ProgramError::InvalidAccountOwner,
-        constraint = spl_vote_account.data_len() == VoteState::size_of() @ GovernanceError::InvalidVoteAccountSize
+        constraint = spl_vote_account.data_len() == VoteStateV4::size_of() @ GovernanceError::InvalidVoteAccountSize
     )]
     pub spl_vote_account: UncheckedAccount<'info>,
     #[account(

@@ -8,7 +8,7 @@
 #![allow(dead_code)]
 
 use {
-    anchor_lang::{prelude::Pubkey as AnchorPubkey, AnchorSerialize, Discriminator},
+    anchor_lang::{prelude::Pubkey as AnchorPubkey, Discriminator},
     borsh::{BorshDeserialize, BorshSerialize},
     litesvm::LiteSVM,
     ncn_merkle_tree::{get_proof, MerkleTree},
@@ -255,18 +255,14 @@ pub fn write_anchor_account<T: BorshSerialize>(
     write_account_bytes(svm, address, owner, bytes);
 }
 
-/// Writes an ncn-snapshot account. The ncn types serialize through anchor's
-/// own borsh re-export (0.10), a different crate instance from the harness's
-/// borsh 1.x dev-dependency, so they need their own writer.
-pub fn write_ncn_account<T: AnchorSerialize>(
+/// Writes an account owned by the ncn-snapshot program.
+pub fn write_ncn_account<T: BorshSerialize>(
     svm: &mut LiteSVM,
     address: Address,
     discriminator: &[u8],
     data: &T,
 ) {
-    let mut bytes = discriminator.to_vec();
-    bytes.extend(data.try_to_vec().expect("anchor serialize"));
-    write_account_bytes(svm, address, NCN_SNAPSHOT_PROGRAM_ID, bytes);
+    write_anchor_account(svm, address, NCN_SNAPSHOT_PROGRAM_ID, discriminator, data);
 }
 
 pub fn try_send_ix(
@@ -361,7 +357,7 @@ pub fn update_global_config_ix(
     new_proposals_allowed: Option<bool>,
 ) -> Instruction {
     let mut data = anchor_discriminator("global", "update_config").to_vec();
-    fn encode_opt(opt: Option<impl AnchorSerialize>) -> Vec<u8> {
+    fn encode_opt(opt: Option<impl BorshSerialize>) -> Vec<u8> {
         let mut data = Vec::new();
         if let Some(v) = opt {
             data.push(1);
@@ -1227,7 +1223,7 @@ fn vote_override_ix_as(
         stake_account: to_pubkey(&spl_stake_account),
         active_stake: stake_leaf_stake,
     };
-    data.extend(stake_leaf.try_to_vec().expect("serialize StakeMerkleLeaf"));
+    data.extend(borsh::to_vec(&stake_leaf).expect("serialize StakeMerkleLeaf"));
     Instruction {
         program_id: SVMGOV_PROGRAM_ID,
         accounts: vec![
@@ -1898,7 +1894,7 @@ pub fn finalize_proposed_authority_ix(authority: &Address) -> Instruction {
 
 pub fn ncn_cast_vote_ix(operator: &Address, ballot_box: Address, ballot: &Ballot) -> Instruction {
     let mut data = anchor_discriminator("global", "cast_vote").to_vec();
-    data.extend(ballot.try_to_vec().expect("serialize Ballot"));
+    data.extend(borsh::to_vec(ballot).expect("serialize Ballot"));
     Instruction {
         program_id: NCN_SNAPSHOT_PROGRAM_ID,
         accounts: vec![
@@ -1922,7 +1918,7 @@ pub fn ncn_remove_vote_ix(operator: &Address, ballot_box: Address) -> Instructio
 
 pub fn set_tie_breaker_ix(admin: &Address, ballot_box: Address, ballot: &Ballot) -> Instruction {
     let mut data = anchor_discriminator("global", "set_tie_breaker").to_vec();
-    data.extend(ballot.try_to_vec().expect("serialize Ballot"));
+    data.extend(borsh::to_vec(ballot).expect("serialize Ballot"));
     Instruction {
         program_id: NCN_SNAPSHOT_PROGRAM_ID,
         accounts: vec![
@@ -1975,11 +1971,7 @@ pub fn init_meta_merkle_proof_ix(
         &Address::new_from_array(meta_merkle_leaf.vote_account.to_bytes()),
     );
     let mut data = anchor_discriminator("global", "init_meta_merkle_proof").to_vec();
-    data.extend(
-        meta_merkle_leaf
-            .try_to_vec()
-            .expect("serialize MetaMerkleLeaf"),
-    );
+    data.extend(borsh::to_vec(&meta_merkle_leaf).expect("serialize MetaMerkleLeaf"));
     data.extend((meta_merkle_proof.len() as u32).to_le_bytes());
     for node in meta_merkle_proof {
         data.extend(node);
@@ -2018,7 +2010,7 @@ pub fn ncn_verify_merkle_proof_ix(
         None => data.push(0),
         Some(leaf) => {
             data.push(1);
-            data.extend(leaf.try_to_vec().expect("serialize StakeMerkleLeaf"));
+            data.extend(borsh::to_vec(&leaf).expect("serialize StakeMerkleLeaf"));
         }
     }
     Instruction {

@@ -1,16 +1,16 @@
 //! Anchor instruction builders for `vault_transaction_create`, `proposal_create`,
 //! `proposal_approve`, and `vault_transaction_execute` on the Squads V4 multisig program.
 //!
-//! Each builder returns a [`solana_program::instruction::Instruction`] with the correct
+//! Each builder returns a [`solana_instruction::Instruction`] with the correct
 //! account ordering, discriminator, and borsh-encoded args.
 
 use std::io::Write;
 
 use borsh::{BorshDeserialize, BorshSerialize};
-use solana_program::instruction::{AccountMeta, Instruction};
-use solana_program::pubkey::Pubkey;
+use solana_instruction::{AccountMeta, Instruction};
+use solana_pubkey::Pubkey;
 #[allow(deprecated)]
-use solana_program::system_program;
+use solana_sdk_ids::system_program;
 
 use crate::discriminator::instruction_discriminator;
 
@@ -112,8 +112,8 @@ pub fn vault_transaction_create_from_instructions(
     rent_payer: &Pubkey,
     vault_index: u8,
     vault_pda: &Pubkey,
-    inner_instructions: &[solana_program::instruction::Instruction],
-    address_lookup_table_accounts: &[solana_program::message::AddressLookupTableAccount],
+    inner_instructions: &[solana_instruction::Instruction],
+    address_lookup_table_accounts: &[solana_message::AddressLookupTableAccount],
     memo: Option<String>,
 ) -> Result<Instruction, crate::error::SquadsError> {
     let message =
@@ -340,7 +340,7 @@ impl VaultTransactionCreateArgs {
 mod tests {
     use super::*;
     use crate::discriminator::instruction_discriminator;
-    use solana_program::instruction::AccountMeta;
+    use solana_instruction::AccountMeta;
 
     #[test]
     fn vault_transaction_create_args_roundtrip() {

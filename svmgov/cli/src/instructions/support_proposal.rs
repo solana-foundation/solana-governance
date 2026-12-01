@@ -1,15 +1,14 @@
 use std::{str::FromStr, sync::Arc};
 
-use anchor_client::{
-    DynSigner, Program,
-    solana_sdk::{
-        compute_budget::ComputeBudgetInstruction, epoch_info::EpochInfo, instruction::Instruction,
-        pubkey::Pubkey, signer::Signer,
-    },
-};
+use anchor_client::{DynSigner, Program};
 use anchor_lang::system_program;
 use anyhow::{Result, anyhow};
 use ncn_snapshot::ID as SNAPSHOT_PROGRAM_ID;
+use solana_compute_budget_interface::ComputeBudgetInstruction;
+use solana_epoch_info::EpochInfo;
+use solana_instruction::Instruction;
+use solana_pubkey::Pubkey;
+use solana_signer::Signer;
 
 use crate::{
     constants::{MAX_SUPPORTERS_LIMIT, support_compute_unit_limit},
@@ -72,7 +71,7 @@ pub async fn build_support_proposal_instructions(
             global_config: global_config_pda,
             system_program: system_program::ID,
         })
-        .instructions()?;
+        .instructions();
 
     Ok(instructions)
 }

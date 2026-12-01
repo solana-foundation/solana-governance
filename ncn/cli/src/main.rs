@@ -1,10 +1,6 @@
 mod output;
 
-use anchor_client::solana_sdk::signature::Signer;
-use anchor_client::{
-    solana_sdk::{bs58, commitment_config::CommitmentConfig, pubkey::Pubkey, signature::Keypair},
-    Client, Cluster, Program,
-};
+use anchor_client::{Client, Cluster, CommitmentConfig, Program};
 use anyhow::{anyhow, Context, Result};
 use clap::Parser;
 use cli::ledger::{
@@ -19,6 +15,8 @@ use output::{
     proof_json,
 };
 use serde_json::json;
+use solana_sdk::signature::Signer;
+use solana_sdk::{bs58, pubkey::Pubkey, signature::Keypair};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::{collections::HashMap, fs, process::Command, thread, time::Duration};
