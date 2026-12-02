@@ -25,10 +25,9 @@ use anyhow::{anyhow, Result};
 use solana_keypair::Keypair;
 use solana_sdk::{clock::Slot, instruction::Instruction, pubkey::Pubkey, signature::Signature};
 use solana_signer::Signer;
-use solana_transaction::Transaction;
 use squads_client::{vault_pda, Multisig, SquadsClient};
 
-use crate::utils::program::Program;
+use crate::utils::{program::Program, transaction::send_instructions};
 
 /// Configuration that pins a Squads vault transaction to a specific multisig + proposer.
 ///
@@ -232,15 +231,13 @@ pub fn route_via_squads(
             )
             .map_err(|err| anyhow!(err.to_string()))?;
 
-        let blockhash = rpc.get_latest_blockhash()?;
-        let transaction = Transaction::new_signed_with_payer(
+        match send_instructions(
+            rpc,
+            &proposer.pubkey(),
             &built.instructions,
-            Some(&proposer.pubkey()),
             &[proposer],
-            blockhash,
-        );
-
-        match rpc.send_and_confirm_transaction(&transaction) {
+            None,
+        ) {
             Ok(creation_signature) => {
                 let (vault, _) = squads.pda_vault(&config.multisig, config.vault_index);
                 return Ok(RoutedOutcome::Squads {
@@ -259,7 +256,7 @@ pub fn route_via_squads(
                 });
             }
             Err(err) => {
-                let reason = err.to_string();
+                let reason = format!("{err:#}");
                 if reason.contains("already in use") && attempt < MAX_INDEX_ATTEMPTS {
                     // Re-fetch the multisig (its transaction_index will have advanced) and
                     // retry with the next free index.

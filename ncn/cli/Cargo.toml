@@ -27,9 +27,11 @@ ncn-merkle-tree = { path = "../merkle-tree", version = "0.6.0-40200" }
 # The SDK account/bincode feature conflicts with Agave 4.4's wincode API.
 solana-account = "5.0.0"
 solana-commitment-config = "3"
-solana-compute-budget-interface = "3"
 solana-keypair = "4"
+solana-message = { version = "5", features = ["wincode"] }
 solana-rpc-client = "=4.4.0"
+solana-rpc-client-api = "=4.4.0"
+solana-sdk-ids = "3"
 solana-signer = "4"
 solana-transaction = "5"
 solana-accounts-db = { version = "=4.4.0", features = ["agave-unstable-api"] }
