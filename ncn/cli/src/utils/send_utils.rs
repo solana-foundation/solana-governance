@@ -1,15 +1,14 @@
 use anchor_lang::system_program;
 use anyhow::Result;
 use ncn_snapshot::{accounts, instruction, Ballot, MetaMerkleLeaf, ProgramConfig, StakeMerkleLeaf};
-use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_keypair::Keypair;
 use solana_sdk::{instruction::Instruction, pubkey::Pubkey, signature::Signature};
 use solana_signer::Signer;
-use solana_transaction::Transaction;
 
 use crate::utils::{
     program::{ncn_instruction, Program},
     squads::{effective_signer, route_via_squads, RoutedOutcome, SquadsRoutingConfig},
+    transaction::send_instructions,
 };
 
 pub struct TxSender<'a> {
@@ -65,26 +64,26 @@ impl<'a> TxSender<'a> {
     }
 }
 
-/// Signs `ixs` with `signers`, prepends a priority fee when `micro_lamports` is
-/// set, and sends the transaction with the program payer as fee payer.
+/// Signs `ixs` with `signers` and sends them as one transaction with the
+/// program payer as fee payer, at a priority fee of `micro_lamports` per
+/// compute unit when set.
 fn sign_and_send(
-    mut ixs: Vec<Instruction>,
+    ixs: Vec<Instruction>,
     micro_lamports: Option<u64>,
     signers: &[&Keypair],
     program: &Program,
 ) -> Result<Signature> {
-    let payer = program.payer();
-    let blockhash = program.rpc().get_latest_blockhash()?;
-
-    if let Some(lamports) = micro_lamports {
-        ixs.insert(
-            0,
-            ComputeBudgetInstruction::set_compute_unit_price(lamports),
-        );
-    }
-
-    let tx = Transaction::new_signed_with_payer(&ixs, Some(&payer), signers, blockhash);
-    Ok(program.rpc().send_and_confirm_transaction(&tx)?)
+    let signers: Vec<&dyn Signer> = signers
+        .iter()
+        .map(|signer| *signer as &dyn Signer)
+        .collect();
+    send_instructions(
+        program.rpc(),
+        &program.payer(),
+        &ixs,
+        &signers,
+        micro_lamports,
+    )
 }
 
 pub fn send_init_program_config(

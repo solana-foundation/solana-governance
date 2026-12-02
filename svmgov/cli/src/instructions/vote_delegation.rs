@@ -134,6 +134,7 @@ pub async fn delegate_vote(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
     spinner.finish_and_clear();
@@ -192,6 +193,7 @@ pub async fn accept_vote_delegation(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
     spinner.finish_and_clear();
@@ -269,6 +271,7 @@ pub async fn remove_vote_delegation(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
     spinner.finish_and_clear();

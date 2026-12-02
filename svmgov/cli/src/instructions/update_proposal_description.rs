@@ -100,6 +100,7 @@ pub async fn update_proposal_description(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
 

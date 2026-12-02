@@ -113,9 +113,9 @@ struct Cli {
     /// Optional priority fee (in micro-lamports per compute unit) attached
     /// to outgoing transactions.
     ///
-    /// When set, a `ComputeBudgetInstruction::SetComputeUnitPrice` is
-    /// prepended to each transaction. Useful for landing transactions
-    /// during periods of congestion.
+    /// When set, each transaction pays this price over its compute-unit
+    /// limit as its priority fee. Useful for landing transactions during
+    /// periods of congestion.
     #[arg(long, env)]
     pub micro_lamports: Option<u64>,
 

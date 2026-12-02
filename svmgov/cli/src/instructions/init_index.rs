@@ -4,7 +4,10 @@ use solana_signer::Signer;
 
 use crate::{
     svmgov_program::client::{accounts, args},
-    utils::utils::{create_spinner, derive_proposal_index_pda, setup_admin},
+    utils::{
+        transaction::send_instructions,
+        utils::{create_spinner, derive_proposal_index_pda, setup_admin},
+    },
 };
 
 pub async fn initialize_index(
@@ -20,7 +23,7 @@ pub async fn initialize_index(
 
     let spinner = create_spinner("Sending init_index transaction...");
 
-    let sig = program
+    let instructions = program
         .request()
         .args(args::InitializeIndex {})
         .accounts(accounts::InitializeIndex {
@@ -28,8 +31,8 @@ pub async fn initialize_index(
             proposal_index,
             system_program: system_program::ID,
         })
-        .send()
-        .await?;
+        .instructions();
+    let sig = send_instructions(&program.rpc(), &instructions, &[payer.as_ref()], None).await?;
     log::debug!("Transaction sent successfully: signature={}", sig);
 
     spinner.finish_with_message(format!(

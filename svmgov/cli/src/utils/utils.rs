@@ -12,8 +12,8 @@ use solana_keypair::read_keypair_file;
 use solana_native_token::LAMPORTS_PER_SOL;
 use solana_remote_wallet::{
     locator::Locator,
-    remote_keypair::generate_remote_keypair,
-    remote_wallet::{RemoteWalletError, maybe_wallet_manager},
+    remote_keypair::{RemoteKeypair, generate_remote_keypair},
+    remote_wallet::{RemoteWalletError, RemoteWalletType, maybe_wallet_manager},
 };
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 use solana_rpc_client_api::{
@@ -21,7 +21,8 @@ use solana_rpc_client_api::{
     filter::{Memcmp, RpcFilterType},
 };
 use solana_sdk_ids::bpf_loader_upgradeable;
-use solana_signer::Signer;
+use solana_signature::Signature;
+use solana_signer::{Signer, SignerError};
 use textwrap::wrap;
 use uriparse::URIReference;
 
@@ -31,7 +32,10 @@ use crate::{
         accounts::{GlobalConfig, Proposal, Vote, VoteDelegation},
         program::SvmgovProgram,
     },
-    utils::squads::{SquadsCliOpts, effective_signer},
+    utils::{
+        squads::{SquadsCliOpts, effective_signer},
+        transaction,
+    },
 };
 
 /// Creates and configures a progress spinner with a custom message
@@ -160,11 +164,53 @@ fn load_signer(path: &str) -> Result<DynSigner> {
         let wallet_manager = maybe_wallet_manager()?.ok_or(RemoteWalletError::NoDeviceFound)?;
         let signer =
             generate_remote_keypair(locator, derivation_path, &wallet_manager, false, "keypair")?;
-        Ok(DynSigner(Arc::new(signer)))
+        if let RemoteWalletType::Ledger(ledger) = &signer.wallet_type {
+            let version = &ledger.version;
+            if transaction::ledger_app_signs_v1((version.major, version.minor, version.patch)) {
+                transaction::allow_v1_signing(signer.pubkey);
+            } else {
+                log::warn!(
+                    "Ledger Solana app {version} cannot sign v1 transactions; sending legacy \
+                     transactions. Update the app to {}.{}.{} or later to use v1.",
+                    transaction::LEDGER_V1_MIN_APP_VERSION.0,
+                    transaction::LEDGER_V1_MIN_APP_VERSION.1,
+                    transaction::LEDGER_V1_MIN_APP_VERSION.2,
+                );
+            }
+        }
+        Ok(DynSigner(Arc::new(RemoteSigner(signer))))
     } else {
         let keypair = read_keypair_file(path)
             .map_err(|e| anyhow!("Failed to read keypair file {}: {}", path, e))?;
         Ok(DynSigner(Arc::new(keypair)))
+    }
+}
+
+/// A hardware-wallet key, signing through `solana-remote-wallet`, whose own
+/// `Signer` impl is for a newer major version of the trait than the CLI uses.
+struct RemoteSigner(RemoteKeypair);
+
+impl Signer for RemoteSigner {
+    fn try_pubkey(&self) -> Result<Pubkey, SignerError> {
+        Ok(self.0.pubkey)
+    }
+
+    fn try_sign_message(&self, message: &[u8]) -> Result<Signature, SignerError> {
+        self.0
+            .wallet_type
+            .sign_message(&self.0.derivation_path, message)
+            .map_err(|err| match err {
+                RemoteWalletError::UserCancel => SignerError::UserCancel(
+                    "remote wallet operation rejected by the user".to_string(),
+                ),
+                RemoteWalletError::NoDeviceFound => SignerError::NoDeviceFound,
+                RemoteWalletError::InvalidInput(input) => SignerError::InvalidInput(input),
+                err => SignerError::Protocol(err.to_string()),
+            })
+    }
+
+    fn is_interactive(&self) -> bool {
+        true
     }
 }
 
