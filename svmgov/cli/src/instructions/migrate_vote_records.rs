@@ -5,7 +5,6 @@ use anchor_lang::{Discriminator, system_program};
 use anyhow::{Result, anyhow};
 use solana_account_decoder_client_types::{UiAccountEncoding, UiDataSliceConfig};
 use solana_commitment_config::CommitmentConfig;
-use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_instruction::AccountMeta;
 use solana_pubkey::Pubkey;
 use solana_rpc_client_api::{
@@ -13,18 +12,19 @@ use solana_rpc_client_api::{
     filter::{Memcmp, RpcFilterType},
 };
 use solana_signer::Signer;
-use solana_transaction::Transaction;
 
 use crate::{
     constants::{
-        LEGACY_VOTE_ACCOUNT_LEN, LEGACY_VOTE_OVERRIDE_ACCOUNT_LEN, MIGRATE_RECORDS_CU_LIMIT,
-        MIGRATE_RECORDS_PER_TX,
+        LEGACY_VOTE_ACCOUNT_LEN, LEGACY_VOTE_OVERRIDE_ACCOUNT_LEN, MIGRATE_RECORDS_PER_TX,
     },
     svmgov_program::{
         accounts::{Vote, VoteOverride},
         client::{accounts, args},
     },
-    utils::utils::{create_spinner, fetch_program_accounts, setup_signer_and_program},
+    utils::{
+        transaction::send_instructions,
+        utils::{create_spinner, fetch_program_accounts, setup_signer_and_program},
+    },
 };
 
 /// Lists the program accounts carrying `discriminator` at exactly `len` bytes,
@@ -111,9 +111,6 @@ pub async fn migrate_vote_records(
             .collect();
         let instructions = program
             .request()
-            .instruction(ComputeBudgetInstruction::set_compute_unit_limit(
-                MIGRATE_RECORDS_CU_LIMIT,
-            ))
             .args(args::MigrateVoteRecords {})
             .accounts(accounts::MigrateVoteRecords {
                 payer: payer.pubkey(),
@@ -122,13 +119,8 @@ pub async fn migrate_vote_records(
             .accounts(remaining)
             .instructions();
 
-        let blockhash = program.rpc().get_latest_blockhash().await?;
-        let mut transaction = Transaction::new_with_payer(&instructions, Some(&payer.pubkey()));
-        transaction.try_sign(&[&payer], blockhash)?;
-        let signature = program
-            .rpc()
-            .send_and_confirm_transaction(&transaction)
-            .await?;
+        let signature =
+            send_instructions(&program.rpc(), &instructions, &[payer.as_ref()], None).await?;
         spinner.finish_with_message(format!(
             "Batch {}/{} migrated. https://explorer.solana.com/tx/{signature}",
             i + 1,

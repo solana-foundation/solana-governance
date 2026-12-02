@@ -129,6 +129,7 @@ pub async fn modify_vote_override(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
 

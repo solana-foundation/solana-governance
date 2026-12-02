@@ -33,6 +33,7 @@ solana-epoch-info = "3"
 solana-hash = "4"
 solana-instruction = "3"
 solana-keypair = "3"
+solana-message = { version = "4.6", features = ["wincode"] }
 solana-native-token = "3"
 solana-pubkey = "4"
 solana-remote-wallet = { version = "~4.3", features = ["agave-unstable-api"] }
@@ -62,6 +63,7 @@ inquire = "0.7"
 base64 = "0.22.1"
 comfy-table = "7.1"
 [dev-dependencies]
+wincode = "0.6"
 tempfile = "3.0"
 borsh = "1.5"
 

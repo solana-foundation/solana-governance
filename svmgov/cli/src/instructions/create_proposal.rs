@@ -114,6 +114,7 @@ pub async fn create_proposal(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
 

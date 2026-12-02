@@ -3,18 +3,19 @@ use std::str::FromStr;
 use anchor_lang::system_program;
 use anyhow::{Result, anyhow};
 use ncn_snapshot::ID as SNAPSHOT_PROGRAM_ID;
-use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_pubkey::Pubkey;
 use solana_signer::Signer;
-use solana_transaction::Transaction;
 
 use crate::{
     constants::{MAX_SUPPORTERS_LIMIT, support_compute_unit_limit},
     svmgov_program::accounts::Proposal,
     svmgov_program::client::{accounts, args},
-    utils::utils::{
-        create_spinner, derive_global_config_pda, derive_program_config_pda, fetch_global_config,
-        proposal_snapshot_slot, setup_signer_and_program,
+    utils::{
+        transaction::send_instructions,
+        utils::{
+            create_spinner, derive_global_config_pda, derive_program_config_pda,
+            fetch_global_config, proposal_snapshot_slot, setup_signer_and_program,
+        },
     },
 };
 
@@ -71,9 +72,6 @@ pub async fn retally_support(
 
     let retally_support_ixs = program
         .request()
-        .instruction(ComputeBudgetInstruction::set_compute_unit_limit(
-            compute_unit_limit,
-        ))
         .args(args::RetallySupport {})
         .accounts(accounts::RetallySupport {
             signer: payer.pubkey(),
@@ -86,14 +84,13 @@ pub async fn retally_support(
         })
         .instructions();
 
-    let blockhash = program.rpc().get_latest_blockhash().await?;
-    let mut transaction = Transaction::new_with_payer(&retally_support_ixs, Some(&payer.pubkey()));
-    transaction.try_sign(&[&payer], blockhash)?;
-
-    let sig = program
-        .rpc()
-        .send_and_confirm_transaction(&transaction)
-        .await?;
+    let sig = send_instructions(
+        &program.rpc(),
+        &retally_support_ixs,
+        &[payer.as_ref()],
+        Some(compute_unit_limit),
+    )
+    .await?;
 
     spinner.finish_with_message(format!(
         "Proposal support re-tallied. https://explorer.solana.com/tx/{}",

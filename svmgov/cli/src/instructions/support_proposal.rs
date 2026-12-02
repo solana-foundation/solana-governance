@@ -4,7 +4,6 @@ use anchor_client::{DynSigner, Program};
 use anchor_lang::system_program;
 use anyhow::{Result, anyhow};
 use ncn_snapshot::ID as SNAPSHOT_PROGRAM_ID;
-use solana_compute_budget_interface::ComputeBudgetInstruction;
 use solana_epoch_info::EpochInfo;
 use solana_instruction::Instruction;
 use solana_pubkey::Pubkey;
@@ -143,30 +142,18 @@ pub async fn support_proposal(
     };
     let compute_unit_limit = support_compute_unit_limit(num_supporters);
 
-    // A compute budget instruction only applies to the transaction it is a
-    // top-level instruction of. Inside a vault transaction it would do nothing,
-    // so under Squads the budget is left to whoever executes the proposal.
-    let mut instructions = match squads {
-        None => vec![ComputeBudgetInstruction::set_compute_unit_limit(
-            compute_unit_limit,
-        )],
-        Some(_) => Vec::new(),
-    };
-
     let spinner = create_spinner("Supporting proposal...");
 
     let signer = effective_signer(squads.as_ref(), payer.pubkey());
     let epoch_info = program.rpc().get_epoch_info().await?;
-    instructions.append(
-        &mut build_support_proposal_instructions(
-            &program,
-            signer,
-            proposal_pubkey,
-            vote_account,
-            &epoch_info,
-        )
-        .await?,
-    );
+    let instructions = build_support_proposal_instructions(
+        &program,
+        signer,
+        proposal_pubkey,
+        vote_account,
+        &epoch_info,
+    )
+    .await?;
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));
@@ -176,6 +163,7 @@ pub async fn support_proposal(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        Some(compute_unit_limit),
     )
     .await?;
 

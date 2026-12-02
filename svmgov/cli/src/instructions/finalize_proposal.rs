@@ -6,7 +6,10 @@ use solana_signer::Signer;
 
 use crate::{
     svmgov_program::client::{accounts, args},
-    utils::utils::{create_spinner, setup_signer_and_program},
+    utils::{
+        transaction::send_instructions,
+        utils::{create_spinner, setup_signer_and_program},
+    },
 };
 
 pub async fn finalize_proposal(
@@ -21,15 +24,15 @@ pub async fn finalize_proposal(
 
     let spinner = create_spinner("Finalizing proposal...");
 
-    let sig = program
+    let instructions = program
         .request()
         .args(args::FinalizeProposal {})
         .accounts(accounts::FinalizeProposal {
             signer: payer.pubkey(),
             proposal: proposal_pubkey,
         })
-        .send()
-        .await?;
+        .instructions();
+    let sig = send_instructions(&program.rpc(), &instructions, &[payer.as_ref()], None).await?;
 
     spinner.finish_with_message(format!(
         "Proposal finalized successfully. https://explorer.solana.com/tx/{}",

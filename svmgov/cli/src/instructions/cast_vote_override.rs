@@ -193,6 +193,7 @@ pub async fn cast_vote_override(
         preflight_ixs,
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
 

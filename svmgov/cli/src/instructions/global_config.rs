@@ -177,6 +177,7 @@ pub async fn initialize_global_config(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
 
@@ -248,6 +249,7 @@ pub async fn update_global_config(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
 
@@ -292,6 +294,7 @@ pub async fn nominate_admin(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
     spinner.finish_and_clear();
@@ -336,6 +339,7 @@ pub async fn accept_admin(
         Vec::new(),
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
     spinner.finish_and_clear();

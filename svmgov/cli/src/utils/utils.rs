@@ -13,7 +13,7 @@ use solana_native_token::LAMPORTS_PER_SOL;
 use solana_remote_wallet::{
     locator::Locator,
     remote_keypair::generate_remote_keypair,
-    remote_wallet::{RemoteWalletError, maybe_wallet_manager},
+    remote_wallet::{RemoteWalletError, RemoteWalletType, maybe_wallet_manager},
 };
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 use solana_rpc_client_api::{
@@ -31,7 +31,10 @@ use crate::{
         accounts::{GlobalConfig, Proposal, Vote, VoteDelegation},
         program::SvmgovProgram,
     },
-    utils::squads::{SquadsCliOpts, effective_signer},
+    utils::{
+        squads::{SquadsCliOpts, effective_signer},
+        transaction,
+    },
 };
 
 /// Creates and configures a progress spinner with a custom message
@@ -160,6 +163,20 @@ fn load_signer(path: &str) -> Result<DynSigner> {
         let wallet_manager = maybe_wallet_manager()?.ok_or(RemoteWalletError::NoDeviceFound)?;
         let signer =
             generate_remote_keypair(locator, derivation_path, &wallet_manager, false, "keypair")?;
+        if let RemoteWalletType::Ledger(ledger) = &signer.wallet_type {
+            let version = &ledger.version;
+            if transaction::ledger_app_signs_v1((version.major, version.minor, version.patch)) {
+                transaction::allow_v1_signing(signer.pubkey);
+            } else {
+                log::warn!(
+                    "Ledger Solana app {version} cannot sign v1 transactions; sending legacy \
+                     transactions. Update the app to {}.{}.{} or later to use v1.",
+                    transaction::LEDGER_V1_MIN_APP_VERSION.0,
+                    transaction::LEDGER_V1_MIN_APP_VERSION.1,
+                    transaction::LEDGER_V1_MIN_APP_VERSION.2,
+                );
+            }
+        }
         Ok(DynSigner(Arc::new(signer)))
     } else {
         let keypair = read_keypair_file(path)

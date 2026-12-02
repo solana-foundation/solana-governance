@@ -4817,6 +4817,7 @@ dependencies = [
  "solana-hash",
  "solana-instruction 3.5.1",
  "solana-keypair",
+ "solana-message",
  "solana-native-token",
  "solana-pubkey 4.4.0",
  "solana-remote-wallet",
@@ -4833,6 +4834,7 @@ dependencies = [
  "tokio",
  "toml",
  "uriparse",
+ "wincode",
 ]
 
 [[package]]

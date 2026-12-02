@@ -23,7 +23,6 @@ use async_trait::async_trait;
 use solana_account_decoder_client_types::{UiAccountEncoding, UiDataSliceConfig};
 use solana_clock::Slot;
 use solana_commitment_config::CommitmentConfig;
-use solana_hash::Hash;
 use solana_instruction::Instruction;
 use solana_pubkey::Pubkey;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
@@ -33,9 +32,9 @@ use solana_rpc_client_api::{
 };
 use solana_signature::Signature;
 use solana_signer::Signer;
-use solana_transaction::Transaction;
 use squads_client::{Multisig, SquadsClient, SquadsError};
 
+use super::transaction::{self, TransactionRpc};
 use crate::utils::utils::fetch_program_accounts;
 
 /// Maximum number of attempts the Squads path will make to claim a free transaction
@@ -270,16 +269,9 @@ impl RoutedOutcome {
 /// `solana_rpc_client::nonblocking::rpc_client::RpcClient`, so production
 /// callers can pass a real RPC client directly.
 #[async_trait]
-pub trait RouterRpc {
+pub trait RouterRpc: TransactionRpc {
     /// Fetches the raw account data for `pubkey`.
     async fn fetch_account_data(&self, pubkey: &Pubkey) -> Result<Vec<u8>, SquadsError>;
-
-    /// Fetches a recent blockhash to sign transactions against.
-    async fn recent_blockhash(&self) -> Result<Hash, SquadsError>;
-
-    /// Submits a fully-signed transaction and waits for confirmation.
-    async fn submit_transaction(&self, transaction: &Transaction)
-    -> Result<Signature, SquadsError>;
 }
 
 #[async_trait]
@@ -289,25 +281,6 @@ impl RouterRpc for RpcClient {
             .await
             .map_err(|err| SquadsError::RpcFetch {
                 pubkey: *pubkey,
-                reason: err.to_string(),
-            })
-    }
-
-    async fn recent_blockhash(&self) -> Result<Hash, SquadsError> {
-        self.get_latest_blockhash()
-            .await
-            .map_err(|err| SquadsError::SendTransaction {
-                reason: format!("failed to fetch latest blockhash: {err}"),
-            })
-    }
-
-    async fn submit_transaction(
-        &self,
-        transaction: &Transaction,
-    ) -> Result<Signature, SquadsError> {
-        self.send_and_confirm_transaction(transaction)
-            .await
-            .map_err(|err| SquadsError::SendTransaction {
                 reason: err.to_string(),
             })
     }
@@ -324,16 +297,26 @@ impl RouterRpc for RpcClient {
 /// instructions' on-chain signer-identity requirements. That check is performed up front
 /// by `squads_refusal_for` in `main.rs` before any handler is invoked; by the time we
 /// reach the router the caller is committed to routing.
+///
+/// See [`route_or_send`] for `compute_unit_limit`.
 pub async fn route(
     rpc: &RpcClient,
     vault_ixs: Vec<Instruction>,
     preflight_ixs: Vec<Instruction>,
     signers: &[&dyn Signer],
     squads: Option<&SquadsRoutingConfig>,
+    compute_unit_limit: Option<u32>,
 ) -> Result<RoutedOutcome> {
-    route_or_send(rpc, vault_ixs, preflight_ixs, signers, squads)
-        .await
-        .map_err(|err| anyhow::anyhow!(err.to_string()))
+    route_or_send(
+        rpc,
+        vault_ixs,
+        preflight_ixs,
+        signers,
+        squads,
+        compute_unit_limit,
+    )
+    .await
+    .map_err(|err| anyhow::anyhow!(err.to_string()))
 }
 
 // ============================================================================
@@ -353,20 +336,27 @@ pub async fn route(
 ///   treated as the fee payer (and, in Squads mode, must correspond to
 ///   `SquadsRoutingConfig::proposer`).
 /// * `squads` — `Some(..)` to route through a multisig vault, `None` for direct mode.
+/// * `compute_unit_limit` — in direct mode, the compute-unit limit to request instead of
+///   the simulated one. Ignored in Squads mode, where `vault_ixs` run later, in whatever
+///   transaction executes the proposal.
 ///
+/// Every locally-signed transaction is sent in the v1 format, with resource limits sized
+/// by simulation.
 pub async fn route_or_send<R: RouterRpc + ?Sized>(
     rpc: &R,
     vault_ixs: Vec<Instruction>,
     preflight_ixs: Vec<Instruction>,
     signers: &[&dyn Signer],
     squads: Option<&SquadsRoutingConfig>,
+    compute_unit_limit: Option<u32>,
 ) -> Result<RoutedOutcome, SquadsError> {
     match squads {
         None => {
             // Direct mode: preflight + vault in a single atomic transaction.
             let mut instructions = preflight_ixs;
             instructions.extend(vault_ixs);
-            let signature = send_instructions(rpc, &instructions, signers).await?;
+            let signature =
+                send_instructions(rpc, &instructions, signers, compute_unit_limit).await?;
             Ok(RoutedOutcome::Direct {
                 signature,
                 slot: None,
@@ -414,10 +404,11 @@ async fn route_via_squads<R: RouterRpc + ?Sized>(
             // Validate and build before committing any preflight work. Preflight
             // is sent only once, even if the proposal's index needs a retry.
             if attempt == 1 && !preflight_ixs.is_empty() {
-                preflight_signature = Some(send_instructions(rpc, &preflight_ixs, signers).await?);
+                preflight_signature =
+                    Some(send_instructions(rpc, &preflight_ixs, signers, None).await?);
             }
 
-            match send_instructions(rpc, &built.instructions, signers).await {
+            match send_instructions(rpc, &built.instructions, signers, None).await {
                 Ok(creation_signature) => {
                     let (vault, _) = squads.pda_vault(&config.multisig, config.vault_index);
                     return Ok(RoutedOutcome::Squads {
@@ -458,22 +449,19 @@ async fn route_via_squads<R: RouterRpc + ?Sized>(
     })
 }
 
-/// Signs `instructions` with `signers` (treating `signers[0]` as the fee payer) against a
-/// freshly-fetched blockhash and submits the transaction.
+/// Sends `instructions` as one v1 transaction paid for by `signers[0]`, sizing its
+/// compute-unit limit by simulation unless `compute_unit_limit` is given.
 async fn send_instructions<R: RouterRpc + ?Sized>(
     rpc: &R,
     instructions: &[Instruction],
     signers: &[&dyn Signer],
+    compute_unit_limit: Option<u32>,
 ) -> Result<Signature, SquadsError> {
-    let blockhash = rpc.recent_blockhash().await?;
-    let payer = signers.first().map(|signer| signer.pubkey());
-    let mut transaction = Transaction::new_with_payer(instructions, payer.as_ref());
-    transaction
-        .try_sign(signers, blockhash)
+    transaction::send_instructions(rpc, instructions, signers, compute_unit_limit)
+        .await
         .map_err(|err| SquadsError::SendTransaction {
-            reason: format!("failed to sign transaction: {err}"),
-        })?;
-    rpc.submit_transaction(&transaction).await
+            reason: format!("{err:#}"),
+        })
 }
 
 /// Returns `true` if a send error's reason indicates a PDA-account collision (i.e. the
@@ -494,13 +482,16 @@ fn squads_transaction_url(multisig: &Pubkey, transaction_index: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::utils::transaction::ResourceUsage;
     use base64::{Engine, engine::general_purpose::STANDARD};
     use borsh::BorshDeserialize;
     use serde_json::{Value, json};
+    use solana_hash::Hash;
     use solana_keypair::Keypair;
     use solana_rpc_client::rpc_sender::{RpcSender, RpcTransportStats};
     use solana_rpc_client_api::{client_error, request::RpcRequest};
     use solana_signer::SignerError;
+    use solana_transaction::versioned::VersionedTransaction;
     use squads_client::discriminator::instruction_discriminator;
     use squads_client::{
         Member, Multisig, PROGRAM_ID, Permission, Permissions, TransactionMessage,
@@ -801,6 +792,7 @@ mod tests {
             vec![user_instruction(vec![1])],
             &[&signer],
             Some(&config),
+            None,
         )
         .await
         .unwrap_err();
@@ -826,7 +818,7 @@ mod tests {
 
     struct MockRpc {
         multisig: Mutex<Multisig>,
-        sent: Mutex<Vec<Transaction>>,
+        sent: Mutex<Vec<VersionedTransaction>>,
         behaviors: Mutex<VecDeque<SendBehavior>>,
     }
 
@@ -845,7 +837,7 @@ mod tests {
             mock
         }
 
-        fn sent_transactions(&self) -> Vec<Transaction> {
+        fn sent_transactions(&self) -> Vec<VersionedTransaction> {
             self.sent.lock().unwrap().clone()
         }
     }
@@ -855,23 +847,36 @@ mod tests {
         async fn fetch_account_data(&self, _pubkey: &Pubkey) -> Result<Vec<u8>, SquadsError> {
             Ok(serialize_multisig(&self.multisig.lock().unwrap()))
         }
+    }
 
-        async fn recent_blockhash(&self) -> Result<Hash, SquadsError> {
+    #[async_trait]
+    impl TransactionRpc for MockRpc {
+        async fn latest_blockhash(&self) -> anyhow::Result<Hash> {
             Ok(Hash::default())
         }
 
-        async fn submit_transaction(
+        async fn simulate(
             &self,
-            transaction: &Transaction,
-        ) -> Result<Signature, SquadsError> {
+            _transaction: &VersionedTransaction,
+        ) -> anyhow::Result<ResourceUsage> {
+            Ok(ResourceUsage {
+                units_consumed: 50_000,
+                loaded_accounts_data_size: Some(100_000),
+            })
+        }
+
+        async fn send_and_confirm(
+            &self,
+            transaction: &VersionedTransaction,
+        ) -> anyhow::Result<Signature> {
             self.sent.lock().unwrap().push(transaction.clone());
             let behavior = self.behaviors.lock().unwrap().pop_front();
             match behavior {
                 Some(SendBehavior::FailAlreadyInUse) => {
                     self.multisig.lock().unwrap().transaction_index += 1;
-                    Err(SquadsError::SendTransaction {
-                        reason: "Allocate: account Address { .. } already in use".to_string(),
-                    })
+                    Err(anyhow::anyhow!(
+                        "Allocate: account Address {{ .. }} already in use"
+                    ))
                 }
                 _ => Ok(transaction.signatures[0]),
             }
@@ -936,11 +941,15 @@ mod tests {
 
     /// Locates the `vault_transaction_create` instruction in `tx` and decodes the wrapped
     /// [`TransactionMessage`] it carries.
-    fn decode_wrapped_message(tx: &Transaction, program_id: &Pubkey) -> TransactionMessage {
+    fn decode_wrapped_message(
+        tx: &VersionedTransaction,
+        program_id: &Pubkey,
+    ) -> TransactionMessage {
         let disc = instruction_discriminator("vault_transaction_create");
-        for cix in &tx.message.instructions {
-            let program = tx.message.account_keys[cix.program_id_index as usize];
-            if &program == program_id && cix.data.len() >= 8 && cix.data[..8] == disc[..] {
+        let keys = tx.message.static_account_keys();
+        for cix in tx.message.instructions() {
+            let program = &keys[usize::from(cix.program_id_index)];
+            if program == program_id && cix.data.len() >= 8 && cix.data[..8] == disc[..] {
                 let args = VaultTransactionCreateArgs::try_from_slice(&cix.data[8..]).unwrap();
                 return TransactionMessage::try_from_slice(&args.transaction_message).unwrap();
             }
@@ -948,12 +957,15 @@ mod tests {
         panic!("vault_transaction_create instruction not found in transaction");
     }
 
-    /// Returns the program ID each top-level instruction of `tx` targets, in order.
-    fn instruction_program_ids(tx: &Transaction) -> Vec<Pubkey> {
+    /// Returns the program ID each top-level instruction of `tx` targets, in order,
+    /// leaving out the `ComputeBudget` instruction the sender adds to legacy transactions.
+    fn instruction_program_ids(tx: &VersionedTransaction) -> Vec<Pubkey> {
+        let keys = tx.message.static_account_keys();
         tx.message
-            .instructions
+            .instructions()
             .iter()
-            .map(|cix| tx.message.account_keys[cix.program_id_index as usize])
+            .map(|ix| keys[usize::from(ix.program_id_index)])
+            .filter(|program| *program != solana_sdk_ids::compute_budget::ID)
             .collect()
     }
 
@@ -1014,14 +1026,15 @@ mod tests {
                 vec![],
                 &[&signer],
                 squads,
+                None,
             )
             .await
             .unwrap();
 
             let sent = mock.sent_transactions();
             assert_eq!(sent.len(), 1);
-            assert_eq!(sent[0].message.account_keys[0], signer.pubkey());
-            sent[0].verify().unwrap();
+            assert_eq!(sent[0].message.static_account_keys()[0], signer.pubkey());
+            assert!(sent[0].verify_with_results().into_iter().all(|ok| ok));
         }
     }
 
@@ -1049,6 +1062,7 @@ mod tests {
                 vec![],
                 &[&signer],
                 squads,
+                None,
             )
             .await
             .unwrap_err();
@@ -1085,6 +1099,7 @@ mod tests {
                 vec![preflight.clone()],
                 &[&signer],
                 Some(&config),
+                None,
             )
             .await
             .unwrap_err();
@@ -1096,7 +1111,7 @@ mod tests {
                 instruction_program_ids(&sent[0]),
                 vec![preflight.program_id]
             );
-            sent[0].verify().unwrap();
+            assert!(sent[0].verify_with_results().into_iter().all(|ok| ok));
             assert_eq!(
                 sent.iter()
                     .filter(|tx| instruction_program_ids(tx).contains(&preflight.program_id))
@@ -1143,6 +1158,7 @@ mod tests {
             vec![init_ix.clone()],
             &[&proposer],
             Some(&config),
+            None,
         )
         .await
         .unwrap();
@@ -1186,6 +1202,7 @@ mod tests {
             vec![init_ix.clone()],
             &[&payer],
             None,
+            None,
         )
         .await
         .unwrap();
@@ -1224,6 +1241,7 @@ mod tests {
             vec![],
             &[&proposer],
             Some(&config),
+            None,
         )
         .await
         .unwrap();
@@ -1266,6 +1284,7 @@ mod tests {
             vec![],
             &[&proposer],
             Some(&config),
+            None,
         )
         .await
         .unwrap_err();
@@ -1299,6 +1318,7 @@ mod tests {
                 preflight_ixs,
                 &[&proposer],
                 Some(&config),
+                None,
             )
             .await
             .unwrap_err();

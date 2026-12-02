@@ -171,6 +171,7 @@ pub async fn cast_vote(
         preflight_ixs,
         &[payer.as_ref()],
         squads_config.as_ref(),
+        None,
     )
     .await?;
 
