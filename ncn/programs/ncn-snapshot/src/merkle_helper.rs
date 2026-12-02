@@ -1,8 +1,9 @@
 use anchor_lang::{
     err,
     prelude::{msg, Result},
-    solana_program::hash::{hashv, Hash},
 };
+use solana_hash::Hash;
+use solana_sha256_hasher::hashv;
 
 use crate::error::ErrorCode;
 

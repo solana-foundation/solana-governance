@@ -1,7 +1,8 @@
 use std::str::FromStr;
 
-use anchor_client::solana_sdk::{pubkey::Pubkey, signer::Signer};
 use anyhow::{Result, anyhow};
+use solana_pubkey::Pubkey;
+use solana_signer::Signer;
 
 use crate::{
     svmgov_program::client::{accounts, args},

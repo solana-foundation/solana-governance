@@ -9,10 +9,10 @@ mod compiled_keys;
 use std::io::{Read, Write};
 
 use borsh::{BorshDeserialize, BorshSerialize};
-use solana_program::instruction::Instruction;
-use solana_program::message::v0::MessageAddressTableLookup as V0MessageAddressTableLookup;
-use solana_program::message::{AccountKeys, AddressLookupTableAccount, MessageHeader};
-use solana_program::pubkey::Pubkey;
+use solana_instruction::Instruction;
+use solana_message::v0::MessageAddressTableLookup as V0MessageAddressTableLookup;
+use solana_message::{AccountKeys, AddressLookupTableAccount, MessageHeader};
+use solana_pubkey::Pubkey;
 
 use crate::small_vec::SmallVec;
 
@@ -27,7 +27,7 @@ pub enum MessageCompileError {
     AddressTableLookupIndexOverflow,
     /// `AccountKeys::try_compile_instructions` failed.
     InstructionCompileFailure(String),
-    /// The underlying `solana_program::message::v0::Message::try_compile` error type.
+    /// The underlying `solana_message::v0::Message::try_compile` error type.
     SolanaCompileError(String),
 }
 
@@ -176,7 +176,7 @@ impl BorshDeserialize for MessageAddressTableLookup {
 /// message; the on-chain Squads program signs CPI invocations on its behalf during
 /// `vault_transaction_execute`.
 ///
-/// This is a near-direct port of `solana_program::message::v0::Message::try_compile`,
+/// This is a near-direct port of `solana_message::v0::Message::try_compile`,
 /// with one critical difference: program IDs are NOT marked as invoked (so they can be
 /// loaded from address-lookup tables to compress the message). See the upstream
 /// `compiled_keys.rs` for the original comment.
@@ -199,7 +199,7 @@ pub fn try_compile(
     }
 
     let (header, static_keys) = compiled_keys.try_into_message_components()?;
-    let dynamic_keys: solana_program::message::v0::LoadedAddresses =
+    let dynamic_keys: solana_message::v0::LoadedAddresses =
         loaded_addresses_list.into_iter().collect();
     let account_keys = AccountKeys::new(&static_keys, Some(&dynamic_keys));
     let instructions = account_keys
@@ -252,7 +252,7 @@ pub fn try_compile(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solana_program::instruction::AccountMeta;
+    use solana_instruction::AccountMeta;
 
     fn dummy_instruction(
         program_id: Pubkey,

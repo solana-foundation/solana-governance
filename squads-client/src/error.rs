@@ -1,6 +1,6 @@
 //! Error type for `squads-client`.
 
-use solana_program::pubkey::Pubkey;
+use solana_pubkey::Pubkey;
 use thiserror::Error;
 
 use crate::message::MessageCompileError;

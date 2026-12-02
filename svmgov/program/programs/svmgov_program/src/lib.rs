@@ -234,7 +234,7 @@ pub mod svmgov_program {
     /// accounts; any already at the current size are skipped, so a batch may be
     /// retried.
     pub fn migrate_vote_records<'info>(
-        ctx: Context<'_, '_, 'info, 'info, MigrateVoteRecords<'info>>,
+        ctx: Context<'info, MigrateVoteRecords<'info>>,
     ) -> Result<()> {
         ctx.accounts.migrate_vote_records(ctx.remaining_accounts)
     }

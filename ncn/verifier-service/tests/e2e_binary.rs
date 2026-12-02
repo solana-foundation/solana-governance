@@ -1,12 +1,12 @@
 mod common;
 use common::{setup_server, setup_server_with_env};
 
-use anchor_lang::solana_program::hash::Hash;
 use ncn_snapshot::merkle_helper::verify_helper;
 use reqwest::{
     multipart::{Form, Part},
     StatusCode,
 };
+use solana_sdk::hash::Hash;
 use solana_sdk::{signature::Keypair, signer::Signer};
 
 const NETWORK: &str = "testnet";

@@ -20,7 +20,7 @@ pub struct UpdateConfig<'info> {
         seeds = [b"global_config"],
         bump
     )]
-    pub global_config: AccountInfo<'info>,
+    pub global_config: UncheckedAccount<'info>,
 
     pub system_program: Program<'info, System>,
 }
@@ -48,7 +48,7 @@ impl<'info> UpdateConfig<'info> {
             if self.global_config.lamports() < min_rent {
                 anchor_lang::system_program::transfer(
                     anchor_lang::context::CpiContext::new(
-                        self.system_program.to_account_info(),
+                        self.system_program.key(),
                         anchor_lang::system_program::Transfer {
                             from: self.admin.to_account_info(),
                             to: self.global_config.to_account_info(),
@@ -58,7 +58,7 @@ impl<'info> UpdateConfig<'info> {
                 )?;
             }
 
-            self.global_config.realloc(new_size, true)?;
+            self.global_config.resize(new_size)?;
 
             if new_proposals_allowed.is_none() {
                 new_proposals_allowed = Some(false);

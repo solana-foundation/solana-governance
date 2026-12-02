@@ -18,24 +18,25 @@
 //! up front before any handler runs. The router therefore trusts its caller; the routing
 //! call is unconditional once the gate has passed.
 
-use anchor_client::solana_account_decoder::{UiAccountEncoding, UiDataSliceConfig};
-use anchor_client::solana_client::{
-    nonblocking::rpc_client::RpcClient,
-    rpc_config::{RpcAccountInfoConfig, RpcProgramAccountsConfig},
-    rpc_filter::{Memcmp, RpcFilterType},
-};
-use anchor_client::solana_sdk::{
-    clock::Slot,
-    commitment_config::CommitmentConfig,
-    hash::Hash,
-    instruction::Instruction,
-    pubkey::Pubkey,
-    signature::{Signature, Signer},
-    transaction::Transaction,
-};
 use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
+use solana_account_decoder_client_types::{UiAccountEncoding, UiDataSliceConfig};
+use solana_clock::Slot;
+use solana_commitment_config::CommitmentConfig;
+use solana_hash::Hash;
+use solana_instruction::Instruction;
+use solana_pubkey::Pubkey;
+use solana_rpc_client::nonblocking::rpc_client::RpcClient;
+use solana_rpc_client_api::{
+    config::{RpcAccountInfoConfig, RpcProgramAccountsConfig},
+    filter::{Memcmp, RpcFilterType},
+};
+use solana_signature::Signature;
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 use squads_client::{Multisig, SquadsClient, SquadsError};
+
+use crate::utils::utils::fetch_program_accounts;
 
 /// Maximum number of attempts the Squads path will make to claim a free transaction
 /// index before surfacing [`SquadsError::TransactionIndexRace`].
@@ -80,28 +81,28 @@ pub async fn resolve_multisig(
         }
     }
 
-    let accounts = rpc
-        .get_program_accounts_with_config(
-            &program_id,
-            RpcProgramAccountsConfig {
-                filters: Some(vec![RpcFilterType::Memcmp(Memcmp::new_raw_bytes(
-                    0,
-                    Multisig::discriminator().to_vec(),
-                ))]),
-                account_config: RpcAccountInfoConfig {
-                    encoding: Some(UiAccountEncoding::Base64),
-                    data_slice: Some(UiDataSliceConfig {
-                        offset: 0,
-                        length: 0,
-                    }),
-                    commitment: Some(commitment),
-                    ..Default::default()
-                },
+    let accounts = fetch_program_accounts(
+        rpc,
+        &program_id,
+        RpcProgramAccountsConfig {
+            filters: Some(vec![RpcFilterType::Memcmp(Memcmp::new_raw_bytes(
+                0,
+                Multisig::discriminator().to_vec(),
+            ))]),
+            account_config: RpcAccountInfoConfig {
+                encoding: Some(UiAccountEncoding::Base64),
+                data_slice: Some(UiDataSliceConfig {
+                    offset: 0,
+                    length: 0,
+                }),
+                commitment: Some(commitment),
                 ..Default::default()
             },
-        )
-        .await
-        .context("Failed to look up Squads vault; the RPC must support getProgramAccounts")?;
+            ..Default::default()
+        },
+    )
+    .await
+    .context("Failed to look up Squads vault; the RPC must support getProgramAccounts")?;
     let (multisig, _) = accounts
         .into_iter()
         .find(|(multisig, account)| {
@@ -266,7 +267,7 @@ impl RoutedOutcome {
 /// be unit-tested against an in-memory mock without a live validator.
 ///
 /// A blanket implementation is provided for
-/// `anchor_client::solana_client::nonblocking::rpc_client::RpcClient`, so production
+/// `solana_rpc_client::nonblocking::rpc_client::RpcClient`, so production
 /// callers can pass a real RPC client directly.
 #[async_trait]
 pub trait RouterRpc {
@@ -493,15 +494,13 @@ fn squads_transaction_url(multisig: &Pubkey, transaction_index: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use anchor_client::solana_client::{
-        client_error,
-        rpc_request::RpcRequest,
-        rpc_sender::{RpcSender, RpcTransportStats},
-    };
-    use anchor_client::solana_sdk::{signature::Keypair, signer::SignerError};
     use base64::{Engine, engine::general_purpose::STANDARD};
     use borsh::BorshDeserialize;
     use serde_json::{Value, json};
+    use solana_keypair::Keypair;
+    use solana_rpc_client::rpc_sender::{RpcSender, RpcTransportStats};
+    use solana_rpc_client_api::{client_error, request::RpcRequest};
+    use solana_signer::SignerError;
     use squads_client::discriminator::instruction_discriminator;
     use squads_client::{
         Member, Multisig, PROGRAM_ID, Permission, Permissions, TransactionMessage,
@@ -756,9 +755,9 @@ mod tests {
             account_response(None),
             (
                 RpcRequest::GetProgramAccounts,
-                Err(client_error::ClientError::from(
-                    client_error::ClientErrorKind::Custom("program scan unavailable".to_string()),
-                )),
+                Err(client_error::Error::from(client_error::ErrorKind::Custom(
+                    "program scan unavailable".to_string(),
+                ))),
             ),
         ]);
 
@@ -959,7 +958,7 @@ mod tests {
     }
 
     fn user_instruction(data: Vec<u8>) -> Instruction {
-        use anchor_client::solana_sdk::instruction::AccountMeta;
+        use solana_instruction::AccountMeta;
         Instruction {
             program_id: Pubkey::new_unique(),
             accounts: vec![AccountMeta::new(Pubkey::new_unique(), false)],

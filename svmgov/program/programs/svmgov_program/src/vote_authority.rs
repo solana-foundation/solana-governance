@@ -2,11 +2,11 @@
 //! default (a validator's node identity, or a staker's voting wallet), or the
 //! accepted delegate recorded in a `VoteDelegation`.
 
-use anchor_lang::{
-    prelude::*,
-    solana_program::vote::{program as vote_program, state::VoteState},
+use anchor_lang::prelude::*;
+use solana_vote_interface::{
+    program as vote_program,
+    state::{VoteStateV4, VoteStateVersions},
 };
-use solana_vote_interface::state::VoteStateVersions;
 
 use crate::{error::GovernanceError, state::VoteDelegation};
 
@@ -21,7 +21,7 @@ pub struct VoteAccountAuthorities {
 /// Whether `account` is an initialized SPL vote account: owned by the vote
 /// program and of the current vote state size.
 pub fn is_live_vote_account(account: &AccountInfo) -> bool {
-    account.owner == &vote_program::ID && account.data_len() == VoteState::size_of()
+    account.owner == &vote_program::ID && account.data_len() == VoteStateV4::size_of()
 }
 
 /// Reads the node identity and authorized withdrawer from raw SPL vote account

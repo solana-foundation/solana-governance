@@ -83,6 +83,7 @@ jobs:
           workspaces: |
             ncn
             svmgov/cli
+            squads-client
 
       - name: Build ncn CLI
         working-directory: ncn
@@ -102,9 +103,21 @@ jobs:
         working-directory: svmgov/cli
         run: cargo test --locked
 
+      # The integration test target is deliberately excluded: it boots a
+      # Surfnet with mainnet remote-fetch (api.mainnet-beta.solana.com), so it
+      # is network-dependent and only meant for local runs. The regression
+      # target pins the wire-format bytes (discriminators, PDAs) that live
+      # Squads transactions depend on.
+      - name: Test squads-client (unit + wire-format regression)
+        working-directory: squads-client
+        run: cargo test --locked --lib --test regression
+
   program:
     name: Build & test svmgov program
     runs-on: ubuntu-22.04
+    env:
+      # litesvm 0.18 (the host-side test harness) requires Rust 1.97.1+.
+      RUST_VERSION: "1.98.1"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
@@ -153,7 +166,10 @@ jobs:
     # ubuntu-22.04 (glibc 2.35) lacks.
     runs-on: ubuntu-24.04
     env:
-      ANCHOR_VERSION: "0.31.1"
+      ANCHOR_VERSION: "1.2.2"
+      # `anchor idl build` compiles the programs' dev-dependencies, and litesvm
+      # 0.18 requires Rust 1.97.1+.
+      RUST_VERSION: "1.98.1"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
@@ -219,18 +235,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
-          workspaces: |
-            squads-client
-            ncn-router
-
-      # The integration test target is deliberately excluded: it boots a
-      # Surfnet with mainnet remote-fetch (api.mainnet-beta.solana.com), so it
-      # is network-dependent and only meant for local runs. The regression
-      # target pins the wire-format bytes (discriminators, PDAs) that live
-      # Squads transactions depend on.
-      - name: Test squads-client (unit + wire-format regression)
-        working-directory: squads-client
-        run: cargo test --locked --lib --test regression
+          workspaces: ncn-router
 
       - name: Set up Just
         uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3.1.0

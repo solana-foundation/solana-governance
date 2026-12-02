@@ -64,7 +64,7 @@ impl<'info> MigrateVoteRecords<'info> {
             if shortfall > 0 {
                 system_program::transfer(
                     CpiContext::new(
-                        self.system_program.to_account_info(),
+                        self.system_program.key(),
                         Transfer {
                             from: self.payer.to_account_info(),
                             to: record.clone(),
@@ -75,7 +75,7 @@ impl<'info> MigrateVoteRecords<'info> {
             }
             // Borsh encodes `None` as a single zero byte, so zero-filled growth
             // already reads as `delegate_signer: None`.
-            record.realloc(target_len, true)?;
+            record.resize(target_len)?;
         }
         Ok(())
     }

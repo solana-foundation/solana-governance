@@ -1,7 +1,8 @@
 use std::str::FromStr;
 
-use anchor_client::solana_sdk::{pubkey::Pubkey, signer::Signer};
 use anyhow::{Result, anyhow};
+use solana_pubkey::Pubkey;
+use solana_signer::Signer;
 
 use crate::{
     svmgov_program::{
@@ -89,7 +90,7 @@ pub async fn update_proposal_description(
             ),
             global_config: derive_global_config_pda(&program.id()),
         })
-        .instructions()?;
+        .instructions();
 
     let rpc = program.rpc();
     let squads_config = squads.as_ref().map(|opts| opts.to_config(payer.pubkey()));

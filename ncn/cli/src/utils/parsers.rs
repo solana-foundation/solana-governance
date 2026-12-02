@@ -1,5 +1,5 @@
-use anchor_client::solana_sdk::pubkey::Pubkey;
 use solana_sdk::bs58;
+use solana_sdk::pubkey::Pubkey;
 use std::str::FromStr;
 
 /// Parse a string in base58 format to a Pubkey.

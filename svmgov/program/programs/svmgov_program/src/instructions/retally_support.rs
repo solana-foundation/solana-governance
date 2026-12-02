@@ -1,7 +1,5 @@
-use anchor_lang::{
-    prelude::*,
-    solana_program::epoch_stake::{get_epoch_stake_for_vote_account, get_epoch_total_stake},
-};
+use anchor_lang::prelude::*;
+use solana_epoch_stake::{get_epoch_stake_for_vote_account, get_epoch_total_stake};
 
 use crate::{
     error::GovernanceError,

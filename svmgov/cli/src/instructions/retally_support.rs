@@ -1,12 +1,12 @@
 use std::str::FromStr;
 
-use anchor_client::solana_sdk::{
-    compute_budget::ComputeBudgetInstruction, pubkey::Pubkey, signer::Signer,
-    transaction::Transaction,
-};
 use anchor_lang::system_program;
 use anyhow::{Result, anyhow};
 use ncn_snapshot::ID as SNAPSHOT_PROGRAM_ID;
+use solana_compute_budget_interface::ComputeBudgetInstruction;
+use solana_pubkey::Pubkey;
+use solana_signer::Signer;
+use solana_transaction::Transaction;
 
 use crate::{
     constants::{MAX_SUPPORTERS_LIMIT, support_compute_unit_limit},
@@ -84,7 +84,7 @@ pub async fn retally_support(
             global_config: global_config_pda,
             system_program: system_program::ID,
         })
-        .instructions()?;
+        .instructions();
 
     let blockhash = program.rpc().get_latest_blockhash().await?;
     let mut transaction = Transaction::new_with_payer(&retally_support_ixs, Some(&payer.pubkey()));

@@ -1,5 +1,4 @@
 use agave_snapshots::snapshot_config::SnapshotConfig;
-use borsh::BorshSerialize;
 use cli::generate_meta_merkle_snapshot;
 use ncn_ledger::ledger_utils::get_bank_from_snapshot_at_slot;
 use solana_accounts_db::{
@@ -103,5 +102,8 @@ fn agave_snapshot_roundtrip_preserves_governance_stake_and_proofs() {
     );
     assert_eq!(loaded.hash(), bank.hash());
     let actual = generate_meta_merkle_snapshot(&loaded).unwrap();
-    assert_eq!(actual.try_to_vec().unwrap(), expected.try_to_vec().unwrap());
+    assert_eq!(
+        borsh::to_vec(&actual).unwrap(),
+        borsh::to_vec(&expected).unwrap()
+    );
 }

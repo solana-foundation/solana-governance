@@ -2,6 +2,7 @@ pub mod io;
 pub mod keypair;
 pub mod parsers;
 pub mod path;
+pub mod program;
 pub mod send_utils;
 pub mod squads;
 

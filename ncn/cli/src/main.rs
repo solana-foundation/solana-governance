@@ -1,17 +1,16 @@
 mod output;
 
-use anchor_client::solana_sdk::signature::Signer;
-use anchor_client::{
-    solana_sdk::{bs58, commitment_config::CommitmentConfig, pubkey::Pubkey, signature::Keypair},
-    Client, Cluster, Program,
-};
 use anyhow::{anyhow, Context, Result};
 use clap::Parser;
 use cli::ledger::{
     ledger_utils::{get_bank_from_ledger, get_bank_from_snapshot_at_slot},
     SnapshotPaths,
 };
-use cli::{generate_meta_merkle_snapshot, utils::*, MetaMerkleSnapshot};
+use cli::{
+    generate_meta_merkle_snapshot,
+    utils::{program::Program, *},
+    MetaMerkleSnapshot,
+};
 use log::info;
 use ncn_snapshot::{Ballot, BallotBox, ConsensusResult, MetaMerkleProof, ProgramConfig};
 use output::{
@@ -19,6 +18,9 @@ use output::{
     proof_json,
 };
 use serde_json::json;
+use solana_keypair::Keypair;
+use solana_sdk::{bs58, pubkey::Pubkey};
+use solana_signer::Signer;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::{collections::HashMap, fs, process::Command, thread, time::Duration};
@@ -642,13 +644,8 @@ fn main() -> Result<()> {
     let _enter = runtime.enter();
     let cli = Cli::parse();
 
-    fn load_client_program(payer: &Keypair, rpc_url: String) -> Program<&Keypair> {
-        let client: Client<&Keypair> = Client::new_with_options(
-            Cluster::Custom(rpc_url.clone(), rpc_url),
-            payer,
-            CommitmentConfig::confirmed(),
-        );
-        client.program(ncn_snapshot::id()).unwrap()
+    fn load_client_program(payer: &Keypair, rpc_url: String) -> Program<'_> {
+        Program::new(rpc_url, payer)
     }
 
     fn cast_vote_shared(

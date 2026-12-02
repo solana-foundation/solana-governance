@@ -3,11 +3,11 @@ mod constants;
 mod instructions;
 mod utils;
 
-use anchor_client::anchor_lang::declare_program;
-use anchor_client::solana_client::nonblocking::rpc_client::RpcClient;
-use anchor_client::solana_sdk::pubkey::Pubkey;
+use anchor_client::anchor_lang::{self, declare_program};
 use anyhow::{Result, anyhow};
 use clap::{Parser, Subcommand};
+use solana_pubkey::Pubkey;
+use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 
 use config::Config;
 use constants::*;

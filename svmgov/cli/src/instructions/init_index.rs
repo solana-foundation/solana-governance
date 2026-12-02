@@ -1,5 +1,6 @@
-use anchor_client::solana_sdk::{signer::Signer, system_program};
 use anyhow::Result;
+use solana_sdk_ids::system_program;
+use solana_signer::Signer;
 
 use crate::{
     svmgov_program::client::{accounts, args},
