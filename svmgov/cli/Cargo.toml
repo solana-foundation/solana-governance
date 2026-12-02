@@ -2,7 +2,7 @@
 name = "svmgov"
 version = "0.6.0-40200"
 edition = "2024"
-rust-version = "1.97.1"
+rust-version = "1.98.1"
 authors = ["bergabman", "berg@turbin3.org"]
 description = "CLI for SVM governance: create, browse and vote on Solana governance proposals as a validator or staker"
 license = "Apache-2.0"
@@ -36,7 +36,9 @@ solana-keypair = "3"
 solana-message = { version = "4.6", features = ["wincode"] }
 solana-native-token = "3"
 solana-pubkey = "4"
-solana-remote-wallet = { version = "~4.3", features = ["agave-unstable-api"] }
+# 4.4 reads the 7-byte app configuration that touchscreen Ledgers (Stax, Flex) return;
+# 4.3 rejects it. It needs nothing else from Agave 4.4.
+solana-remote-wallet = { version = "~4.4", features = ["agave-unstable-api"] }
 solana-rpc-client = "~4.3"
 solana-rpc-client-api = "~4.3"
 solana-sdk-ids = "3"
