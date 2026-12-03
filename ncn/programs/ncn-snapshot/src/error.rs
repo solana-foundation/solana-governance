@@ -38,4 +38,6 @@ pub enum ErrorCode {
     SnapshotSlotNotReached,
     #[msg("Vote expiry slot must leave the minimum required voting window after the snapshot")]
     VoteExpiryTooSoon,
+    #[msg("Consensus threshold must be set to a nonzero value")]
+    ConsensusThresholdNotSet,
 }
