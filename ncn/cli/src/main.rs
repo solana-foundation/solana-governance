@@ -523,7 +523,8 @@ pub enum Commands {
     /// Cast a vote on a ballot box using a local MetaMerkleSnapshot file.
     ///
     /// Reads the root and computes the snapshot hash from `--read-path`,
-    /// then submits the vote. `--authority-path` signs as a whitelisted
+    /// then submits the vote. Fails without sending anything when the file
+    /// was generated for a slot other than `--snapshot-slot`. `--authority-path` signs as a whitelisted
     /// operator; the handler verifies the signer appears in
     /// `ProgramConfig.whitelisted_operators` before recording the vote in
     /// the `BallotBox`.
@@ -990,6 +991,18 @@ fn main() -> Result<()> {
             is_compressed,
         } => {
             let snapshot = MetaMerkleSnapshot::read(read_path.clone(), is_compressed)?;
+            // The program cannot see which slot a root was built from, so a file
+            // for another slot would commit that slot's stake to this ballot box.
+            if snapshot.slot != snapshot_slot {
+                return Err(anyhow!(
+                    "snapshot file {} is for slot {}, but --snapshot-slot is {}; \
+                     vote with the snapshot generated for slot {}",
+                    read_path.display(),
+                    snapshot.slot,
+                    snapshot_slot,
+                    snapshot_slot,
+                ));
+            }
             info!("Using snapshot for slot {}", snapshot.slot);
 
             let snapshot_hash =
