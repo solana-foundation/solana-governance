@@ -76,12 +76,18 @@ Use the existing `solana-governance` Doppler project with two production configu
 | `prd_ncn_router` | `SOLANA_RPC_URL_MAINNET`                   |
 | `prd_ncn_router` | `SOLANA_RPC_URL_TESTNET`                   |
 
-Configure a Doppler service identity to trust GitHub OIDC for this repository. Add its
-non-secret identity ID as the GitHub Actions variable `DOPPLER_SERVICE_IDENTITY_ID`. Do not add
-GCP keys, RPC URLs, or the Origin CA private key to GitHub secrets or variables.
+Each workflow job runs in its own GitHub environment and authenticates to Doppler with its own
+service account, which can read only that job's config:
 
-The infrastructure job reads only `prd_infra`. The deployment job runs in a separate runner and
-reads only `prd_ncn_router`.
+| Job              | GitHub environment      | Doppler service account           | OIDC subject                                                                 | Config           |
+| ---------------- | ----------------------- | --------------------------------- | ---------------------------------------------------------------------------- | ---------------- |
+| `infrastructure` | `ncn-router-infra`      | `gh-governance-ncn-router-infra`  | `repo:solana-foundation/solana-governance:environment:ncn-router-infra`      | `prd_infra`      |
+| `deploy`         | `ncn-router-production` | `gh-governance-ncn-router-deploy` | `repo:solana-foundation/solana-governance:environment:ncn-router-production` | `prd_ncn_router` |
+
+Set each service account's non-secret identity ID as the environment variable
+`DOPPLER_SERVICE_IDENTITY_ID` on the matching GitHub environment. Restrict both environments'
+deployment branches and tags to `main` and `v*`. Do not add GCP keys, RPC URLs, or the Origin CA
+private key to GitHub secrets or variables.
 
 ## Bootstrap remote state
 
