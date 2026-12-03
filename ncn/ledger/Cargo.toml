@@ -30,3 +30,11 @@ libc = "0.2"
 log = "0.4.22"
 thiserror = "2.0"
 tokio = { version = "1.36.0", features = ["full"] }
+
+[dev-dependencies]
+solana-entry = { version = "=4.4.0", features = ["agave-unstable-api"] }
+solana-keypair = "4.0.0"
+solana-pubkey = "4.3.0"
+solana-signer = "4.0.0"
+solana-system-transaction = "5.0.0"
+tempfile = "3"
