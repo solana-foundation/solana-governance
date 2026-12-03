@@ -1,38 +1,28 @@
 import { createSolanaRpc, type Address } from "@solana/kit";
+import { fetchMaybeVote, findVotePda, type Vote } from "@solana/svmgov";
 
-import { fetchVotes, type Vote } from "@/lib/governance/programAccounts";
 import { VoteAccountData } from "@/types";
 
 /**
- * Fetches a validator's vote account for a specific proposal
+ * Fetches the validator vote recorded for SPL vote account `splVoteAccount` on
+ * a proposal, or `null` when it has not voted or no vote account is given. The
+ * vote is read from its PDA, which is keyed by the vote account rather than
+ * the voting identity, so it is found whichever identity or delegate signed it.
  */
 export const getValidatorProposalVoteAccount = async (
   endpoint: string,
   proposalPublicKey: string | undefined,
-  validatorPublicKey: string | undefined,
+  splVoteAccount: string | undefined,
 ): Promise<VoteAccountData | null> => {
   if (proposalPublicKey === undefined) throw new Error("Proposal public key is not loaded");
+  if (splVoteAccount === undefined) return null;
 
-  if (validatorPublicKey === undefined) throw new Error("Validator public key is required");
-
-  const voteAccounts = await fetchVotes(createSolanaRpc(endpoint), {
+  const [votePda] = await findVotePda({
     proposal: proposalPublicKey as Address,
-    validator: validatorPublicKey as Address,
+    splVoteAccount: splVoteAccount as Address,
   });
-
-  if (voteAccounts.length === 0) {
-    console.warn(`No program vote account found for validator ${validatorPublicKey} and proposal ${proposalPublicKey}`);
-    return null;
-  }
-
-  // Should only be one result since PDA is unique per (proposal, spl_vote_account)
-  if (voteAccounts.length > 1) {
-    console.warn(
-      `Multiple vote accounts found for validator ${validatorPublicKey} and proposal ${proposalPublicKey}, using first one`,
-    );
-  }
-
-  return mapVoteAccountDto(voteAccounts[0].data);
+  const vote = await fetchMaybeVote(createSolanaRpc(endpoint), votePda);
+  return vote.exists ? mapVoteAccountDto(vote.data) : null;
 };
 
 /**

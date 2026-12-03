@@ -20,7 +20,7 @@ export const useHasValidatorVoted = (proposalPublicKey: string | undefined, enab
 
   const { walletRole } = useWalletRole(publicKey);
   const { data: chainVoteAccount, isLoading: isResolvingIdentity } = useChainVoteAccount(publicKey);
-  const validatorIdentity = chainVoteAccount?.nodePubkey ?? publicKey;
+  const splVoteAccount = chainVoteAccount?.voteAccount;
 
   const isValidator = walletRole === WalletRole.VALIDATOR;
   const isBoth = walletRole === WalletRole.BOTH;
@@ -29,11 +29,11 @@ export const useHasValidatorVoted = (proposalPublicKey: string | undefined, enab
     connected && !!publicKey && enabledProp && !!proposalPublicKey && (isValidator || isBoth) && !isResolvingIdentity;
 
   const query = useQuery({
-    queryKey: [GET_VALIDATOR_HAS_VOTED, endpoint, proposalPublicKey, validatorIdentity],
+    queryKey: [GET_VALIDATOR_HAS_VOTED, endpoint, proposalPublicKey, splVoteAccount],
     enabled,
     staleTime: 1000 * 120, // 2 minutes
     queryFn: async () => {
-      const voteAccount = await getValidatorProposalVoteAccount(endpoint, proposalPublicKey, validatorIdentity);
+      const voteAccount = await getValidatorProposalVoteAccount(endpoint, proposalPublicKey, splVoteAccount);
       return !!voteAccount;
     },
   });

@@ -24,39 +24,88 @@ export async function fetchAcceptedVoteDelegations(
 }
 
 type VoteAccountKeys = { nodePubkey: string; votePubkey: string };
+type ClusterVoteAccounts = {
+  current: readonly VoteAccountKeys[];
+  delinquent: readonly VoteAccountKeys[];
+};
 
 /**
  * Resolves the SPL vote account `signer` acts for, given the cluster's
  * `voteAccounts`: the current vote account whose node identity is `signer`, or
  * otherwise the single vote account, current or delinquent, with an accepted
  * vote delegation naming `signer`. Delegations whose subject is a staker wallet
- * are ignored here.
+ * are ignored here. Use it for actions the program authorizes by the vote
+ * account's live identity (creating and supporting proposals).
  *
  * @throws If the signer is neither a validator identity nor the accepted
  * delegate of exactly one vote account.
  */
 export async function resolveSignerVoteAccount(
   rpc: Rpc<GetProgramAccountsApi>,
-  voteAccounts: {
-    current: readonly VoteAccountKeys[];
-    delinquent: readonly VoteAccountKeys[];
-  },
+  voteAccounts: ClusterVoteAccounts,
   signer: Address,
 ): Promise<Address> {
   const own = voteAccounts.current.find(account => account.nodePubkey === signer);
   if (own) return own.votePubkey as Address;
 
+  const delegated = await resolveDelegatedVoteAccount(rpc, voteAccounts, signer);
+  if (delegated) return delegated;
+  throw new Error(
+    `No SPL vote account found for validator identity ${signer}, and no accepted vote delegation names it`,
+  );
+}
+
+/**
+ * Resolves the SPL vote account `signer` votes for on a proposal: the single
+ * vote account whose snapshot leaf names `signer` as its voting wallet (listed
+ * in `snapshotVoteAccounts`), or otherwise the single vote account, current or
+ * delinquent in `voteAccounts`, with an accepted vote delegation naming
+ * `signer`. Use it for casting and modifying a validator vote, which the
+ * program authorizes by the node identity recorded in the proposal's snapshot
+ * rather than the vote account's live identity.
+ *
+ * @throws If the signer was neither the validator identity of exactly one vote
+ * account at the snapshot nor the accepted delegate of exactly one vote account.
+ */
+export async function resolveSignerSnapshotVoteAccount(
+  rpc: Rpc<GetProgramAccountsApi>,
+  voteAccounts: ClusterVoteAccounts,
+  snapshotVoteAccounts: readonly Address[],
+  signer: Address,
+): Promise<Address> {
+  if (snapshotVoteAccounts.length === 1) return snapshotVoteAccounts[0];
+  if (snapshotVoteAccounts.length > 1) {
+    throw new Error(
+      `Wallet ${signer} was the validator identity of ${snapshotVoteAccounts.length} vote accounts at this proposal's snapshot; voting for several validators from one wallet is not supported here yet`,
+    );
+  }
+
+  const delegated = await resolveDelegatedVoteAccount(rpc, voteAccounts, signer);
+  if (delegated) return delegated;
+  throw new Error(
+    `Wallet ${signer} was not the validator identity of any vote account at this proposal's snapshot, and no accepted vote delegation names it. After a node identity change, vote with the identity the snapshot recorded or through a vote delegate.`,
+  );
+}
+
+/**
+ * The single vote account in `voteAccounts` (current or delinquent) with an
+ * accepted vote delegation naming `signer`, or `null` when there is none.
+ *
+ * @throws If the signer is the accepted delegate of several vote accounts.
+ */
+async function resolveDelegatedVoteAccount(
+  rpc: Rpc<GetProgramAccountsApi>,
+  voteAccounts: ClusterVoteAccounts,
+  signer: Address,
+): Promise<Address | null> {
   const votePubkeys = new Set<string>(
     [...voteAccounts.current, ...voteAccounts.delinquent].map(account => account.votePubkey),
   );
   const delegated = (await fetchAcceptedVoteDelegations(rpc, signer)).filter(({ subject }) => votePubkeys.has(subject));
-  if (delegated.length === 1) return delegated[0].subject;
   if (delegated.length > 1) {
     throw new Error(
       `Wallet ${signer} is the accepted vote delegate of ${delegated.length} vote accounts; voting for several validators from one wallet is not supported here yet`,
     );
   }
-  throw new Error(
-    `No SPL vote account found for validator identity ${signer}, and no accepted vote delegation names it`,
-  );
+  return delegated[0]?.subject ?? null;
 }
