@@ -18,9 +18,9 @@ export const useValidatorProposalVoteAccount = (proposalId: string | undefined, 
 
   const { account, isConnected: connected } = useConnector();
   const publicKey = account ?? undefined;
-  const { data: splVoteAccount, isLoading: isResolvingVoteAccount } = useProposalSignerVoteAccount(proposalId, enabled);
+  const { data: splVoteAccount, isSuccess: isVoteAccountResolved } = useProposalSignerVoteAccount(proposalId, enabled);
 
-  const enabledQuery = connected && !!publicKey && !!proposalId && enabled && !isResolvingVoteAccount;
+  const enabledQuery = connected && !!publicKey && !!proposalId && enabled && isVoteAccountResolved;
 
   return useQuery({
     queryKey: [GET_VALIDATOR_PROPOSAL_VOTE_ACCOUNTS, endpoint, proposalId, splVoteAccount],

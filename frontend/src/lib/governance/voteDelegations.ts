@@ -23,6 +23,14 @@ export async function fetchAcceptedVoteDelegations(
     }));
 }
 
+/**
+ * Thrown when a wallet holds no governance authority over a single vote
+ * account, as opposed to a failed request while finding out.
+ */
+export class NoVoteAccountError extends Error {
+  override name = "NoVoteAccountError";
+}
+
 type VoteAccountKeys = { nodePubkey: string; votePubkey: string };
 type ClusterVoteAccounts = {
   current: readonly VoteAccountKeys[];
@@ -50,7 +58,7 @@ export async function resolveSignerVoteAccount(
 
   const delegated = await resolveDelegatedVoteAccount(rpc, voteAccounts, signer);
   if (delegated) return delegated;
-  throw new Error(
+  throw new NoVoteAccountError(
     `No SPL vote account found for validator identity ${signer}, and no accepted vote delegation names it`,
   );
 }
@@ -75,14 +83,14 @@ export async function resolveSignerSnapshotVoteAccount(
 ): Promise<Address> {
   if (snapshotVoteAccounts.length === 1) return snapshotVoteAccounts[0];
   if (snapshotVoteAccounts.length > 1) {
-    throw new Error(
+    throw new NoVoteAccountError(
       `Wallet ${signer} was the validator identity of ${snapshotVoteAccounts.length} vote accounts at this proposal's snapshot; voting for several validators from one wallet is not supported here yet`,
     );
   }
 
   const delegated = await resolveDelegatedVoteAccount(rpc, voteAccounts, signer);
   if (delegated) return delegated;
-  throw new Error(
+  throw new NoVoteAccountError(
     `Wallet ${signer} was not the validator identity of any vote account at this proposal's snapshot, and no accepted vote delegation names it. After a node identity change, vote with the identity the snapshot recorded or through a vote delegate.`,
   );
 }
@@ -103,7 +111,7 @@ async function resolveDelegatedVoteAccount(
   );
   const delegated = (await fetchAcceptedVoteDelegations(rpc, signer)).filter(({ subject }) => votePubkeys.has(subject));
   if (delegated.length > 1) {
-    throw new Error(
+    throw new NoVoteAccountError(
       `Wallet ${signer} is the accepted vote delegate of ${delegated.length} vote accounts; voting for several validators from one wallet is not supported here yet`,
     );
   }

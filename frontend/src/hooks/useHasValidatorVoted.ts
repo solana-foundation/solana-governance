@@ -25,13 +25,13 @@ export const useHasValidatorVoted = (proposalPublicKey: string | undefined, enab
   const isBoth = walletRole === WalletRole.BOTH;
   const isValidatorRole = isValidator || isBoth;
 
-  const { data: splVoteAccount, isLoading: isResolvingVoteAccount } = useProposalSignerVoteAccount(
+  const { data: splVoteAccount, isSuccess: isVoteAccountResolved } = useProposalSignerVoteAccount(
     proposalPublicKey,
     enabledProp && isValidatorRole,
   );
 
   const enabled =
-    connected && !!publicKey && enabledProp && !!proposalPublicKey && isValidatorRole && !isResolvingVoteAccount;
+    connected && !!publicKey && enabledProp && !!proposalPublicKey && isValidatorRole && isVoteAccountResolved;
 
   const query = useQuery({
     queryKey: [GET_VALIDATOR_HAS_VOTED, endpoint, proposalPublicKey, splVoteAccount],

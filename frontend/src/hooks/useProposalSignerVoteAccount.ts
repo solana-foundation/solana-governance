@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { GET_PROPOSAL_SIGNER_VOTE_ACCOUNT } from "@/helpers";
+import { NoVoteAccountError } from "@/lib/governance/voteDelegations";
 
 import { useResolveSignerSnapshotVoteAccount } from "./useResolveSignerVoteAccount";
 
@@ -12,7 +13,8 @@ import { useResolveSignerSnapshotVoteAccount } from "./useResolveSignerVoteAccou
  * The SPL vote account the connected wallet votes for on `proposalId`, resolved
  * the same way cast and modify resolve it: from the proposal's snapshot, or
  * through an accepted vote delegation. `null` when the proposal has no snapshot
- * yet or the wallet votes for no single vote account on it.
+ * yet or the wallet votes for no single vote account on it; a failed request
+ * is an error.
  */
 export const useProposalSignerVoteAccount = (proposalId: string | undefined, enabled = true) => {
   const { endpointUrl: endpoint } = useEndpoint();
@@ -28,9 +30,13 @@ export const useProposalSignerVoteAccount = (proposalId: string | undefined, ena
       if (!publicKey || !proposalId) return null;
       const proposal = await fetchProposal(createSolanaRpc(endpoint), address(proposalId));
       if (proposal.data.snapshotSlot <= 0n) return null;
-      // Cast and modify report why the wallet cannot vote; status checks only
-      // need to know there is no vote account to look at.
-      return resolveSignerSnapshotVoteAccount(publicKey, proposal.data.snapshotSlot).catch(() => null);
+      // A wallet with no vote account on the proposal has nothing to look up;
+      // request failures stay errors so they are retried rather than cached as
+      // "not voted".
+      return resolveSignerSnapshotVoteAccount(publicKey, proposal.data.snapshotSlot).catch((error: unknown) => {
+        if (error instanceof NoVoteAccountError) return null;
+        throw error;
+      });
     },
   });
 };
