@@ -12,8 +12,9 @@ use crate::{
     utils::{
         squads::{SquadsCliOpts, effective_signer, route},
         utils::{
-            anchor_client_setup, create_spinner, derive_vote_delegation_pda, fetch_vote_delegation,
-            resolve_vote_account, setup_signer_and_program, vote_account_authorities,
+            VoteDelegationSubject, anchor_client_setup, create_spinner, derive_vote_delegation_pda,
+            fetch_vote_delegation, resolve_vote_account, setup_signer_and_program,
+            vote_delegation_subject,
         },
     },
 };
@@ -93,8 +94,8 @@ pub async fn delegate_vote(
     // Mirror the program's signer rule so a wrong key fails here rather than in
     // a transaction (or, under Squads, in a vault transaction that would be
     // left behind as a dead proposal).
-    match vote_account_authorities(&program, &subject).await? {
-        Some(authorities) => {
+    match vote_delegation_subject(&program, &subject).await? {
+        VoteDelegationSubject::LiveVoteAccount(authorities) => {
             if signer != authorities.node_pubkey && signer != authorities.authorized_withdrawer {
                 return Err(anyhow!(
                     "Only the node identity ({}) or authorized withdrawer ({}) of vote account \
@@ -104,7 +105,13 @@ pub async fn delegate_vote(
                 ));
             }
         }
-        None => {
+        VoteDelegationSubject::ClearedVoteAccount => {
+            return Err(anyhow!(
+                "Vote account {subject} has no vote state (a full withdrawal cleared it), so \
+                 its vote cannot be delegated until it is initialized again"
+            ));
+        }
+        VoteDelegationSubject::Wallet => {
             if signer != subject {
                 return Err(anyhow!(
                     "{subject} is not a live vote account, so only that wallet itself can \
@@ -234,14 +241,16 @@ pub async fn remove_vote_delegation(
 
     // Mirror the program's removal rules (and its choice of rent recipient) so a
     // wrong key fails here rather than in a transaction the program rejects.
-    let (authorized, rent_recipient) = match vote_account_authorities(&program, &subject).await? {
-        Some(authorities) => (
+    let (authorized, rent_recipient) = match vote_delegation_subject(&program, &subject).await? {
+        VoteDelegationSubject::LiveVoteAccount(authorities) => (
             signer == delegation.delegate
                 || signer == authorities.authorized_withdrawer
                 || (!delegation.delegation_accepted && signer == authorities.node_pubkey),
             authorities.authorized_withdrawer,
         ),
-        None => (signer == delegation.delegate || signer == subject, subject),
+        VoteDelegationSubject::ClearedVoteAccount | VoteDelegationSubject::Wallet => {
+            (signer == delegation.delegate || signer == subject, subject)
+        }
     };
     if !authorized {
         return Err(anyhow!(

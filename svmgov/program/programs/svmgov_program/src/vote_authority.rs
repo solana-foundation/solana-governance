@@ -18,10 +18,19 @@ pub struct VoteAccountAuthorities {
     pub authorized_withdrawer: Pubkey,
 }
 
-/// Whether `account` is an initialized SPL vote account: owned by the vote
-/// program and of the current vote state size.
-pub fn is_live_vote_account(account: &AccountInfo) -> bool {
+/// Whether `account` is an SPL vote account: owned by the vote program and of
+/// the current vote state size. A vote account whose state was cleared by a
+/// full withdrawal still qualifies.
+pub fn is_vote_program_account(account: &AccountInfo) -> bool {
     account.owner == &vote_program::ID && account.data_len() == VoteStateV4::size_of()
+}
+
+/// Whether `account` is an SPL vote account holding initialized vote state, so
+/// its node identity and authorized withdrawer can be read. False for a vote
+/// account cleared by a full withdrawal.
+pub fn is_initialized_vote_account(account: &AccountInfo) -> bool {
+    is_vote_program_account(account)
+        && VoteStateVersions::is_correct_size_and_initialized(&account.data.borrow())
 }
 
 /// Reads the node identity and authorized withdrawer from raw SPL vote account
