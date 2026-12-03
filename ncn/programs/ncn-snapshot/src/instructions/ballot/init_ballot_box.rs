@@ -51,6 +51,13 @@ pub fn handler(
     let program_config = &ctx.accounts.program_config;
     let ballot_box = &mut ctx.accounts.ballot_box;
 
+    // A zero threshold would let the first operator ballot reach consensus on
+    // its own; refuse to open a box until the authority has configured one.
+    require!(
+        program_config.min_consensus_threshold_bps > 0,
+        ErrorCode::ConsensusThresholdNotSet
+    );
+
     validate_vote_expiry_window(snapshot_slot, vote_expiry_slot)?;
 
     ballot_box.bump = ctx.bumps.ballot_box;
