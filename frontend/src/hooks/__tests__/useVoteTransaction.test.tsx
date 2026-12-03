@@ -27,7 +27,7 @@ jest.mock("../useSignTransaction", () => ({
   useSignTransaction: () => ({ signAndSend: mockSignAndSend }),
 }));
 jest.mock("../useResolveSignerVoteAccount", () => ({
-  useResolveSignerVoteAccount: () => () => Promise.resolve(VOTE_ACCOUNT),
+  useResolveSignerSnapshotVoteAccount: () => () => Promise.resolve(VOTE_ACCOUNT),
 }));
 jest.mock("@/contexts/EndpointContext", () => ({
   useEndpoint: () => ({ endpointUrl: "https://rpc.example", network: "testnet" }),

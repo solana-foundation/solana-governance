@@ -1,7 +1,7 @@
 import type { Address } from "@solana/kit";
 
 import { fetchVoteDelegations } from "../programAccounts";
-import { resolveSignerVoteAccount } from "../voteDelegations";
+import { resolveSignerSnapshotVoteAccount, resolveSignerVoteAccount } from "../voteDelegations";
 
 jest.mock("../programAccounts", () => ({ fetchVoteDelegations: jest.fn() }));
 
@@ -70,5 +70,31 @@ describe("resolveSignerVoteAccount", () => {
     await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).rejects.toThrow(
       "accepted vote delegate of 2 vote accounts",
     );
+  });
+});
+
+describe("resolveSignerSnapshotVoteAccount", () => {
+  // After a node identity change from A to B, the program still authorizes
+  // votes on proposals snapshotted before the change by A, so the vote account
+  // must be resolved from the snapshot rather than the live identity.
+  const rotated = { current: [account(VOTE_A, "IdentityB")], delinquent: [] };
+
+  it("resolves the identity recorded in the snapshot after the vote account's identity changed", async () => {
+    await expect(resolveSignerSnapshotVoteAccount(rpc, rotated, [VOTE_A], WALLET)).resolves.toBe(VOTE_A);
+    expect(mockFetchVoteDelegations).not.toHaveBeenCalled();
+  });
+
+  it("rejects the live identity when the snapshot recorded a different one", async () => {
+    delegationsOf();
+
+    await expect(resolveSignerSnapshotVoteAccount(rpc, rotated, [], "IdentityB" as Address)).rejects.toThrow(
+      "was not the validator identity of any vote account at this proposal's snapshot",
+    );
+  });
+
+  it("resolves an accepted delegate of a vote account whose identity changed", async () => {
+    delegationsOf({ subject: VOTE_A, accepted: true });
+
+    await expect(resolveSignerSnapshotVoteAccount(rpc, rotated, [], WALLET)).resolves.toBe(VOTE_A);
   });
 });

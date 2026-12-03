@@ -6,12 +6,13 @@ import { getValidatorProposalVoteAccount } from "@/data";
 import { GET_VALIDATOR_HAS_VOTED } from "@/helpers";
 import { WalletRole } from "@/types";
 
-import { useChainVoteAccount } from "./useChainVoteAccount";
+import { useProposalSignerVoteAccount } from "./useProposalSignerVoteAccount";
 import { useWalletRole } from "./useWalletRole";
 
 /**
- * Whether the validator the connected wallet acts for (as its identity or its
- * accepted vote delegate) has voted on the proposal.
+ * Whether the vote account the connected wallet votes for on the proposal (as
+ * its snapshot identity or its accepted vote delegate) has voted on it. This is
+ * the vote account cast and modify target.
  */
 export const useHasValidatorVoted = (proposalPublicKey: string | undefined, enabledProp = true) => {
   const { endpointUrl: endpoint } = useEndpoint();
@@ -19,21 +20,29 @@ export const useHasValidatorVoted = (proposalPublicKey: string | undefined, enab
   const publicKey = account ?? undefined;
 
   const { walletRole } = useWalletRole(publicKey);
-  const { data: chainVoteAccount, isLoading: isResolvingIdentity } = useChainVoteAccount(publicKey);
-  const validatorIdentity = chainVoteAccount?.nodePubkey ?? publicKey;
 
   const isValidator = walletRole === WalletRole.VALIDATOR;
   const isBoth = walletRole === WalletRole.BOTH;
+  const isValidatorRole = isValidator || isBoth;
+
+  const { data: splVoteAccount, isSuccess: isVoteAccountResolved } = useProposalSignerVoteAccount(
+    proposalPublicKey,
+    enabledProp && isValidatorRole,
+  );
 
   const enabled =
-    connected && !!publicKey && enabledProp && !!proposalPublicKey && (isValidator || isBoth) && !isResolvingIdentity;
+    connected && !!publicKey && enabledProp && !!proposalPublicKey && isValidatorRole && isVoteAccountResolved;
 
   const query = useQuery({
-    queryKey: [GET_VALIDATOR_HAS_VOTED, endpoint, proposalPublicKey, validatorIdentity],
+    queryKey: [GET_VALIDATOR_HAS_VOTED, endpoint, proposalPublicKey, splVoteAccount],
     enabled,
     staleTime: 1000 * 120, // 2 minutes
     queryFn: async () => {
-      const voteAccount = await getValidatorProposalVoteAccount(endpoint, proposalPublicKey, validatorIdentity);
+      const voteAccount = await getValidatorProposalVoteAccount(
+        endpoint,
+        proposalPublicKey,
+        splVoteAccount ?? undefined,
+      );
       return !!voteAccount;
     },
   });
