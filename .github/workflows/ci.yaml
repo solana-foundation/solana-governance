@@ -95,9 +95,9 @@ jobs:
 
       # The ncn program's integration coverage lives in the LiteSVM ncn_flow
       # suite, which the program job runs via `-p svmgov_program`.
-      - name: Test ncn CLI and verifier-service
+      - name: Test ncn CLI, ledger and verifier-service
         working-directory: ncn
-        run: cargo test --locked -p ncn-cli -p verifier-service
+        run: cargo test --locked -p ncn-cli -p ncn-ledger -p verifier-service
 
       - name: Test svmgov CLI
         working-directory: svmgov/cli

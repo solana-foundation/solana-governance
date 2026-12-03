@@ -264,6 +264,13 @@ pub fn get_bank_from_ledger(
 
     let process_options = ProcessOptions {
         halt_at_slot: Some(desired_slot.to_owned()),
+        // The replayed ledger is a shred-level copy that drops the live
+        // validator's dead-slot markers, so a block the cluster rejected looks
+        // replayable here. Verify PoH, ticks and transaction signatures so such a
+        // block cannot reach the snapshot. `abort_on_invalid_block` stays off: an
+        // invalid block on another fork is dropped, and an invalid target block
+        // fails the slot check below.
+        run_verification: true,
         no_block_cost_limits: true,
         ..Default::default()
     };
@@ -370,6 +377,15 @@ pub fn get_bank_from_ledger(
         .expect("bank forks lock should not be poisoned when building snapshot")
         .working_bank();
 
+    // Replay stops at the last valid block, so check the slot before an archive
+    // of the wrong bank can be written.
+    if working_bank.slot() != *desired_slot {
+        return Err(LedgerUtilsError::BankSlotMismatch {
+            expected: *desired_slot,
+            found: working_bank.slot(),
+        });
+    }
+
     datapoint_info!(
         "tip_router_cli.get_bank",
         ("operator", operator_address, String),
@@ -399,6 +415,7 @@ pub fn get_bank_from_ledger(
             bank_snapshots_dir: ledger_path.to_path_buf(),
             snapshot_version: SnapshotVersion::default(),
             archive_format: snapshot_config.archive_format,
+            use_registered_io_uring_buffers: snapshot_config.use_registered_io_uring_buffers,
             ..SnapshotConfig::new_load_only()
         };
         let full_snapshot_archive_info = match snapshot_bank_utils::bank_to_full_snapshot_archive(
@@ -430,13 +447,6 @@ pub fn get_bank_from_ledger(
         );
     }
     // STEP 6: Complete //
-
-    if working_bank.slot() != *desired_slot {
-        return Err(LedgerUtilsError::BankSlotMismatch {
-            expected: *desired_slot,
-            found: working_bank.slot(),
-        });
-    }
 
     datapoint_info!(
         "tip_router_cli.get_bank",
