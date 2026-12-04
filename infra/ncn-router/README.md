@@ -81,7 +81,7 @@ service account, which can read only that job's config:
 
 | Job              | GitHub environment      | Doppler service account           | OIDC subject                                                                 | Config           |
 | ---------------- | ----------------------- | --------------------------------- | ---------------------------------------------------------------------------- | ---------------- |
-| `infrastructure` | `ncn-router-infra`      | `gh-governance-ncn-router-infra`  | `repo:solana-foundation/solana-governance:environment:ncn-router-infra`      | `prd_infra`      |
+| `infrastructure` | `ncn-router-tf-infra`   | `gh-governance-ncn-router-infra`  | `repo:solana-foundation/solana-governance:environment:ncn-router-tf-infra`   | `prd_infra`      |
 | `deploy`         | `ncn-router-production` | `gh-governance-ncn-router-deploy` | `repo:solana-foundation/solana-governance:environment:ncn-router-production` | `prd_ncn_router` |
 
 Set each service account's non-secret identity ID as the environment variable

@@ -36,7 +36,7 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-    environment: ncn-router-infra
+    environment: ncn-router-tf-infra
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
