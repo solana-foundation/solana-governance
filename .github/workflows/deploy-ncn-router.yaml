@@ -36,7 +36,7 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-    environment: production
+    environment: ncn-router-tf-infra
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -126,7 +126,7 @@ jobs:
   deploy:
     name: Build and deploy image
     needs: infrastructure
-    environment: production
+    environment: ncn-router-production
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
