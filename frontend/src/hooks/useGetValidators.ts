@@ -72,6 +72,11 @@ const getValidators = async (endpoint: string): Promise<Validators> => {
       } satisfies Validator;
     }
 
+    // getVoteAccounts lists [epoch, credits, prevCredits] oldest first. Match
+    // StakeWiz's meanings: `credits` is the cumulative total and
+    // `epoch_credits` is what the newest epoch earned.
+    const latest = vote.epochCredits.at(-1);
+
     unknownCount++;
     const unknownValidator: Validator = {
       name: `Unknown validator #${unknownCount}`,
@@ -82,7 +87,8 @@ const getValidators = async (endpoint: string): Promise<Validators> => {
       vote_identity: vote.votePubkey,
       identity: vote.nodePubkey,
       commission: vote.commission,
-      epoch_credits: vote.epochCredits?.[0]?.[0] || 0n,
+      credits: latest ? Number(latest[1]) : undefined,
+      epoch_credits: latest ? latest[1] - latest[2] : 0n,
       last_vote: vote.lastVote,
     };
     return unknownValidator;
