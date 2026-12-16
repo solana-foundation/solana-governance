@@ -50,11 +50,14 @@ export const NCN_SNAPSHOT_ERROR__INVALID_PROPOSAL = 0x177f; // 6015
 export const NCN_SNAPSHOT_ERROR__SNAPSHOT_SLOT_NOT_REACHED = 0x1780; // 6016
 /** VoteExpiryTooSoon: Vote expiry slot must leave the minimum required voting window after the snapshot */
 export const NCN_SNAPSHOT_ERROR__VOTE_EXPIRY_TOO_SOON = 0x1781; // 6017
+/** ConsensusThresholdNotSet: Consensus threshold must be set to a nonzero value */
+export const NCN_SNAPSHOT_ERROR__CONSENSUS_THRESHOLD_NOT_SET = 0x1782; // 6018
 
 export type NcnSnapshotError =
   | typeof NCN_SNAPSHOT_ERROR__BALLOT_TALLIES_NOT_MAX_LENGTH
   | typeof NCN_SNAPSHOT_ERROR__CONSENSUS_NOT_REACHED
   | typeof NCN_SNAPSHOT_ERROR__CONSENSUS_REACHED
+  | typeof NCN_SNAPSHOT_ERROR__CONSENSUS_THRESHOLD_NOT_SET
   | typeof NCN_SNAPSHOT_ERROR__INVALID_BALLOT
   | typeof NCN_SNAPSHOT_ERROR__INVALID_BALLOT_INDEX
   | typeof NCN_SNAPSHOT_ERROR__INVALID_MERKLE_INPUTS
@@ -77,6 +80,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [NCN_SNAPSHOT_ERROR__BALLOT_TALLIES_NOT_MAX_LENGTH]: `Ballot tallies not at max length`,
     [NCN_SNAPSHOT_ERROR__CONSENSUS_NOT_REACHED]: `Consensus not reached`,
     [NCN_SNAPSHOT_ERROR__CONSENSUS_REACHED]: `Consensus has reached`,
+    [NCN_SNAPSHOT_ERROR__CONSENSUS_THRESHOLD_NOT_SET]: `Consensus threshold must be set to a nonzero value`,
     [NCN_SNAPSHOT_ERROR__INVALID_BALLOT]: `Invalid ballot`,
     [NCN_SNAPSHOT_ERROR__INVALID_BALLOT_INDEX]: `Invalid ballot index`,
     [NCN_SNAPSHOT_ERROR__INVALID_MERKLE_INPUTS]: `Invalid merkle inputs`,

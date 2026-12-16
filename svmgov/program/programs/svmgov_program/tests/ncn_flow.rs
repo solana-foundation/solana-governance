@@ -1070,3 +1070,94 @@ fn activation_cpi_fits_within_the_modelled_compute_limit() {
          frontend/src/lib/supportComputeBudget.ts.",
     );
 }
+
+// ---------------------------------------------------------------------------
+// Zero consensus threshold (SOLA5-66).
+// ---------------------------------------------------------------------------
+
+/// `init_program_config` leaves the threshold at zero until the authority
+/// sets one. Activating a proposal in that window must fail rather than open
+/// a ballot box where a single operator's first ballot reaches consensus.
+#[test]
+fn proposal_activation_rejected_while_threshold_unset() {
+    let mut h = setup_harness(CREATION_EPOCH, 3, 3);
+    let mut nonce = 0u32;
+    clear_account(&mut h.svm, ncn_program_config_pda());
+
+    let admin = Keypair::new();
+    h.svm
+        .airdrop(&admin.pubkey(), 10 * LAMPORTS_PER_SOL)
+        .unwrap();
+    let operator = Keypair::new();
+    send(
+        &mut h,
+        &admin,
+        &mut nonce,
+        &[init_ncn_program_config_ix(
+            &admin.pubkey(),
+            &admin.pubkey(),
+            &SVMGOV_PROGRAM_ID,
+        )],
+    );
+    send(
+        &mut h,
+        &admin,
+        &mut nonce,
+        &[update_operator_whitelist_ix(
+            &admin.pubkey(),
+            Some(&[operator.pubkey()]),
+            None,
+        )],
+    );
+    let config: ProgramConfig = fetch_ncn_account(&h.svm, &ncn_program_config_pda());
+    assert_eq!(config.min_consensus_threshold_bps, 0);
+
+    let proposal = create_proposal(&mut h, 7, "zero threshold");
+    let ballot_box = ballot_box_pda(expected_snapshot_slot(CREATION_EPOCH));
+    let activating = h.supporter_count - 1;
+    for i in 0..activating {
+        try_support_one(&mut h, proposal, i, ballot_box)
+            .unwrap_or_else(|e| panic!("support #{i} failed: {:?}", e.err));
+    }
+    let err = try_support_one(&mut h, proposal, activating, ballot_box)
+        .expect_err("activating support must fail while the threshold is zero");
+    assert!(
+        matches!(
+            err.err,
+            TransactionError::InstructionError(_, ref e)
+                if *e == ncn_custom_error(NcnError::ConsensusThresholdNotSet)
+        ),
+        "unexpected error {:?}\nlogs: {:#?}",
+        err.err,
+        err.meta.logs
+    );
+    assert!(!fetch_proposal(&h.svm, &proposal).voting);
+    assert!(h
+        .svm
+        .get_account(&ballot_box)
+        .is_none_or(|a| a.data.is_empty()));
+}
+
+/// A ballot box opened before `init_ballot_box` rejected a zero threshold
+/// keeps the zero it snapshotted. Operators must not be able to vote on it,
+/// so one ballot can never become the winning ballot.
+#[test]
+fn cast_vote_rejected_on_zero_threshold_ballot_box() {
+    let (mut h, mut ctx) = setup_flow(3);
+    let mut bb = fetch_ballot_box(&h, &ctx);
+    bb.min_consensus_threshold_bps = 0;
+    let mut account = h.svm.get_account(&ctx.ballot_box).unwrap();
+    let mut data = Vec::new();
+    anchor_lang::AccountSerialize::try_serialize(&bb, &mut data).unwrap();
+    account.data[..data.len()].copy_from_slice(&data);
+    h.svm.set_account(ctx.ballot_box, account).unwrap();
+
+    advance_past_snapshot_slot(&mut h);
+    assert_ncn_err(
+        try_cast(&mut h, &mut ctx, 0, &ballot(1, 1)),
+        NcnError::ConsensusThresholdNotSet,
+    );
+    let bb = fetch_ballot_box(&h, &ctx);
+    assert!(!bb.has_consensus_reached());
+    assert!(bb.operator_votes.is_empty());
+}

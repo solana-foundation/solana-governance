@@ -1480,6 +1480,13 @@
         "docs": [
           "VoteExpiryTooSoon: Vote expiry slot must leave the minimum required voting window after the snapshot"
         ]
+      },
+      {
+        "kind": "errorNode",
+        "name": "consensusThresholdNotSet",
+        "code": 6018,
+        "message": "Consensus threshold must be set to a nonzero value",
+        "docs": ["ConsensusThresholdNotSet: Consensus threshold must be set to a nonzero value"]
       }
     ]
   }

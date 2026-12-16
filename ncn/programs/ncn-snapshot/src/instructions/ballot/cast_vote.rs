@@ -22,6 +22,12 @@ pub fn handler(ctx: Context<CastVote>, ballot: Ballot) -> Result<()> {
         ballot_box.voter_list.contains(operator),
         ErrorCode::OperatorNotWhitelisted
     );
+    // Boxes opened before init_ballot_box rejected a zero threshold may still
+    // carry one; never let them reach consensus on a single ballot.
+    require!(
+        ballot_box.min_consensus_threshold_bps > 0,
+        ErrorCode::ConsensusThresholdNotSet
+    );
 
     let clock = Clock::get()?;
     require!(

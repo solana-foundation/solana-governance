@@ -771,6 +771,11 @@
       "code": 6017,
       "name": "VoteExpiryTooSoon",
       "msg": "Vote expiry slot must leave the minimum required voting window after the snapshot"
+    },
+    {
+      "code": 6018,
+      "name": "ConsensusThresholdNotSet",
+      "msg": "Consensus threshold must be set to a nonzero value"
     }
   ],
   "types": [
