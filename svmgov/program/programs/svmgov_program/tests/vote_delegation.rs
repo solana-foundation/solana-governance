@@ -12,8 +12,11 @@ use {
     litesvm::types::{FailedTransactionMetadata, TransactionMetadata},
     solana_address::Address,
     solana_keypair::Keypair,
+    solana_message::Message,
     solana_native_token::LAMPORTS_PER_SOL,
+    solana_sdk_ids::vote,
     solana_signer::Signer,
+    solana_transaction::Transaction,
     solana_transaction_error::TransactionError,
     svmgov_program::GovernanceError,
 };
@@ -58,6 +61,20 @@ fn assert_rejected(result: TxResult, expected: GovernanceError) {
 fn send(h: &mut Harness, signer: &Keypair, ix: solana_instruction::Instruction) -> TxResult {
     h.svm.expire_blockhash();
     try_send_ix(&mut h.svm, signer, &[ix])
+}
+
+/// Sends `ix` signed by `signer` with a separate fee payer, for signers that
+/// cannot pay fees themselves, such as a vote account's own keypair.
+fn send_paid(
+    h: &mut Harness,
+    payer: &Keypair,
+    signer: &Keypair,
+    ix: solana_instruction::Instruction,
+) -> TxResult {
+    h.svm.expire_blockhash();
+    let message = Message::new(&[ix], Some(&payer.pubkey()));
+    let tx = Transaction::new(&[payer, signer], message, h.svm.latest_blockhash());
+    h.svm.send_transaction(tx)
 }
 
 fn assert_ok(result: TxResult) -> TransactionMetadata {
@@ -350,6 +367,44 @@ fn a_closed_vote_account_falls_back_to_wallet_removal_rules() {
     assert_ok(try_remove(&mut h, 0, &delegate, vote));
     assert!(fetch_vote_delegation(&h.svm, &vote).is_none());
     assert_eq!(lamports(&h, &vote), rent);
+}
+
+#[test]
+fn a_vote_account_cleared_by_full_withdrawal_follows_closed_account_rules() {
+    let mut h = setup_harness(1, 1, 1);
+    let id = identity(&h, 0);
+    let vote = vote_account(&h, 0);
+    let vote_key = h.validators[0].vote.insecure_clone();
+    let withdrawer = funded_keypair(&mut h);
+    set_vote_account_withdrawer(&mut h, 0, &withdrawer.pubkey());
+    delegate_and_accept(&mut h, 0);
+    let payer = funded_keypair(&mut h);
+
+    // A full withdrawal zeroes the vote state but, when the account is refunded
+    // in the same transaction, leaves it vote-program owned at full size. Its
+    // authorities are gone, so removal used to fail for everyone but the
+    // delegate; it now follows the closed-account rules.
+    let len = h.svm.get_account(&vote).unwrap().data.len();
+    write_account_bytes(&mut h.svm, vote, vote::ID, vec![0; len]);
+    assert_rejected(
+        try_remove(&mut h, 0, &withdrawer, withdrawer.pubkey()),
+        GovernanceError::UnauthorizedVoteDelegationRemoval,
+    );
+    assert_ok(send_paid(
+        &mut h,
+        &payer,
+        &vote_key,
+        remove_vote_delegation_ix(&vote_key.pubkey(), vote, vote),
+    ));
+    assert!(fetch_vote_delegation(&h.svm, &vote).is_none());
+
+    // Delegating still treats it as a vote account, which needs live vote state
+    // to read authorities from, rather than as a wallet.
+    let delegate = funded_keypair(&mut h);
+    assert_rejected(
+        try_delegate(&mut h, 0, &id, &delegate.pubkey()),
+        GovernanceError::FailedDeserializeNodePubkey,
+    );
 }
 
 // ---------------------------------------------------------------------------

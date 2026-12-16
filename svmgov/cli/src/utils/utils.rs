@@ -275,7 +275,7 @@ pub async fn fetch_vote_delegation(
 }
 
 /// The keys of a live SPL vote account that may act on its vote delegation.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct VoteAccountAuthorities {
     pub node_pubkey: Pubkey,
     pub authorized_withdrawer: Pubkey,
@@ -301,41 +301,58 @@ pub async fn fetch_program_accounts(
         .collect()
 }
 
-/// Reads the authorities of `subject` when it is a live SPL vote account.
-/// Returns `None` for anything else: a staker wallet, or a vote account that
-/// has since been closed, both of which the program treats under wallet rules.
-pub async fn vote_account_authorities(
+/// What a vote delegation's subject is, as the program decides it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VoteDelegationSubject {
+    /// An SPL vote account with initialized vote state.
+    LiveVoteAccount(VoteAccountAuthorities),
+    /// An SPL vote account whose state a full withdrawal cleared. It cannot be
+    /// delegated, and its delegation is removed under wallet rules.
+    ClearedVoteAccount,
+    /// Anything else: a staker wallet, or a vote account that no longer
+    /// exists, both of which the program treats under wallet rules.
+    Wallet,
+}
+
+/// Classifies an account by its owner and data the way the program classifies
+/// a vote delegation subject.
+pub fn classify_vote_delegation_subject(owner: &Pubkey, data: &[u8]) -> VoteDelegationSubject {
+    use solana_sdk_ids::vote as vote_program;
+    use solana_vote_interface::state::{VoteStateV4, VoteStateVersions};
+
+    if owner != &vote_program::ID || data.len() != VoteStateV4::size_of() {
+        return VoteDelegationSubject::Wallet;
+    }
+    if !VoteStateVersions::is_correct_size_and_initialized(data) {
+        return VoteDelegationSubject::ClearedVoteAccount;
+    }
+    // Every vote state version stores `node_pubkey` then `authorized_withdrawer`
+    // right after the 4-byte version tag, so both can be read without
+    // version-specific decoding. The program re-derives them on-chain, so a
+    // wrong read here is rejected rather than acted on.
+    let key = |range: std::ops::Range<usize>| {
+        Pubkey::try_from(&data[range]).expect("a full-size vote account holds its authorities")
+    };
+    VoteDelegationSubject::LiveVoteAccount(VoteAccountAuthorities {
+        node_pubkey: key(4..36),
+        authorized_withdrawer: key(36..68),
+    })
+}
+
+/// Fetches `subject` and classifies it as a vote delegation subject.
+pub async fn vote_delegation_subject(
     program: &Program<Arc<DynSigner>>,
     subject: &Pubkey,
-) -> Result<Option<VoteAccountAuthorities>> {
-    use solana_sdk_ids::vote as vote_program;
-    use solana_vote_interface::state::VoteStateV4;
-
+) -> Result<VoteDelegationSubject> {
     let rpc = program.rpc();
     let account = rpc
         .get_account_with_commitment(subject, rpc.commitment())
         .await
         .map_err(|e| anyhow!("Failed to fetch {subject}: {e}"))?
         .value;
-    match account {
-        Some(a) if a.owner == vote_program::ID && a.data.len() == VoteStateV4::size_of() => {
-            // Every vote state version stores `node_pubkey` then
-            // `authorized_withdrawer` right after the 4-byte version tag, so both
-            // can be read without version-specific decoding. The program
-            // re-derives them on-chain, so a wrong read here is rejected rather
-            // than acted on.
-            let key = |range: std::ops::Range<usize>| {
-                Pubkey::try_from(&a.data[range]).map_err(|_| {
-                    anyhow!("Vote account {subject} is too short to hold its authorities")
-                })
-            };
-            Ok(Some(VoteAccountAuthorities {
-                node_pubkey: key(4..36)?,
-                authorized_withdrawer: key(36..68)?,
-            }))
-        }
-        _ => Ok(None),
-    }
+    Ok(account.map_or(VoteDelegationSubject::Wallet, |a| {
+        classify_vote_delegation_subject(&a.owner, &a.data)
+    }))
 }
 
 /// Lists the accepted vote delegations that name `delegate`, whatever their
@@ -888,5 +905,42 @@ mod signer_tests {
                 .expect("invalid file must fail");
             assert!(error.to_string().contains("Failed to read keypair file"));
         }
+    }
+}
+
+#[cfg(test)]
+mod vote_subject_tests {
+    use super::*;
+    use solana_sdk_ids::vote as vote_program;
+    use solana_vote_interface::state::VoteStateV4;
+
+    #[test]
+    fn a_vote_account_cleared_by_full_withdrawal_is_not_read_as_live() {
+        // The CLI used to read the zeroed bytes as authorities, so removal
+        // rejected the subject key and sent the zero key as rent recipient.
+        let cleared = vec![0u8; VoteStateV4::size_of()];
+        assert_eq!(
+            classify_vote_delegation_subject(&vote_program::ID, &cleared),
+            VoteDelegationSubject::ClearedVoteAccount
+        );
+
+        let node = Pubkey::new_unique();
+        let withdrawer = Pubkey::new_unique();
+        let mut live = cleared.clone();
+        live[..4].copy_from_slice(&3u32.to_le_bytes());
+        live[4..36].copy_from_slice(node.as_ref());
+        live[36..68].copy_from_slice(withdrawer.as_ref());
+        assert_eq!(
+            classify_vote_delegation_subject(&vote_program::ID, &live),
+            VoteDelegationSubject::LiveVoteAccount(VoteAccountAuthorities {
+                node_pubkey: node,
+                authorized_withdrawer: withdrawer,
+            })
+        );
+
+        assert_eq!(
+            classify_vote_delegation_subject(&Pubkey::default(), &[]),
+            VoteDelegationSubject::Wallet
+        );
     }
 }

@@ -5,7 +5,9 @@ use crate::{
     error::GovernanceError,
     events::{VoteDelegationAccepted, VoteDelegationCreated, VoteDelegationRemoved},
     state::VoteDelegation,
-    vote_authority::{is_live_vote_account, read_vote_account_authorities},
+    vote_authority::{
+        is_initialized_vote_account, is_vote_program_account, read_vote_account_authorities,
+    },
 };
 
 /// Step 1 of vote delegation: names a delegate for `subject`.
@@ -46,8 +48,9 @@ impl<'info> DelegateVote<'info> {
         let signer = self.signer.key();
         let subject = self.subject.key();
         // The owner check alone picks the branch, so a vote account can never be
-        // delegated under wallet rules even by a holder of its keypair.
-        let identity = if is_live_vote_account(&self.subject) {
+        // delegated under wallet rules even by a holder of its keypair, including
+        // one whose state a full withdrawal cleared.
+        let identity = if is_vote_program_account(&self.subject) {
             let authorities = read_vote_account_authorities(&self.subject.data.borrow())?;
             require!(
                 signer == authorities.node_pubkey || signer == authorities.authorized_withdrawer,
@@ -112,7 +115,8 @@ impl<'info> AcceptVoteDelegation<'info> {
 /// delegation that has not been accepted: once accepted, the hot identity key
 /// is locked out of governance until the delegate or the withdrawer removes
 /// the delegation. For any other subject (a voting wallet, or a vote account
-/// that has since been closed) the subject itself may always remove.
+/// that has since been closed or whose state a full withdrawal cleared) the
+/// subject itself may always remove.
 #[derive(Accounts)]
 pub struct RemoveVoteDelegation<'info> {
     pub signer: Signer<'info>,
@@ -140,7 +144,9 @@ impl<'info> RemoveVoteDelegation<'info> {
         let subject = self.subject.key();
         let delegation = &self.vote_delegation;
 
-        let (authorized, rent_recipient) = if is_live_vote_account(&self.subject) {
+        // A vote account cleared by a full withdrawal has no authorities left to
+        // consult, so it follows the rules for one that no longer exists.
+        let (authorized, rent_recipient) = if is_initialized_vote_account(&self.subject) {
             let authorities = read_vote_account_authorities(&self.subject.data.borrow())?;
             (
                 signer == delegation.delegate
