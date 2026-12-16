@@ -2,23 +2,23 @@ name: Release CLIs
 
 # Builds the ncn and svmgov CLIs for each supported platform and publishes them
 # to a single GitHub Release. Triggered by pushing a `v*` tag, or manually via the
-# Actions tab (supply the tag to build and release).
+# Actions tab by choosing the tag under "Use workflow from".
+#
+# The release is always built from and named after the ref the run was started
+# on, so a manual run can only rebuild a tag that already exists. The publish job
+# runs in the `cli-release` environment, which only accepts `v*` tags and
+# requires a reviewer, and is the only job with write access to the repository.
 on:
   push:
     tags:
       - "v*"
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag to build and publish (e.g. v0.2.0). The tag must already exist."
-        required: true
-        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -42,8 +42,6 @@ jobs:
             platform: aarch64-macos
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
@@ -98,7 +96,11 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: build
+    if: github.ref_type == 'tag'
+    environment: cli-release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -111,8 +113,8 @@ jobs:
 
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
-          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
-          name: ${{ github.event.inputs.tag || github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: dist/*
