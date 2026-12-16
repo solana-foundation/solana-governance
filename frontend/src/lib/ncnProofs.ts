@@ -46,7 +46,7 @@ export type VoterSummaryResponse = {
   snapshot_slot: number;
   voting_wallet: string;
   stake_accounts: { active_stake: number; stake_account: string; vote_account: string }[];
-  vote_accounts: { activeStake: number; voteAccount: string }[];
+  vote_accounts: { active_stake: number; vote_account: string }[];
 };
 
 export function getVoteAccountProof(voteAccount: string, network: string, slot: bigint, ncnApiUrl?: string) {

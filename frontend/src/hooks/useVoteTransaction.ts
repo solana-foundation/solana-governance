@@ -23,7 +23,7 @@ import {
   type VoteDistribution,
 } from "@/lib/transactions";
 
-import { useResolveSignerVoteAccount } from "./useResolveSignerVoteAccount";
+import { useResolveSignerSnapshotVoteAccount } from "./useResolveSignerVoteAccount";
 import { useSignTransaction } from "./useSignTransaction";
 
 type VoteInput = VoteDistribution & { proposalId: string; consensusResult: Address; publicKey?: string };
@@ -80,19 +80,19 @@ function useValidatorVoteTransaction(modify: boolean) {
   const { endpointUrl, network } = useEndpoint();
   const { ncnApiUrl } = useNcnApi();
   const { signAndSend } = useSignTransaction();
-  const resolveSignerVoteAccount = useResolveSignerVoteAccount();
+  const resolveSignerSnapshotVoteAccount = useResolveSignerSnapshotVoteAccount();
   return useMutation({
     mutationKey: [modify ? "modify-vote" : "cast-vote"],
     ...voteAnalytics(modify ? "Modify Vote" : "Cast Vote"),
     mutationFn: withReadableErrors(async (input: VoteInput) => {
       if (!input.publicKey) throw new Error("Wallet not connected");
       const rpc = createSolanaRpc(endpointUrl);
-      const [proposal, splVoteAccount] = await Promise.all([
-        fetchProposal(rpc, address(input.proposalId)),
-        // The wallet is either the validator identity or its accepted vote delegate.
-        resolveSignerVoteAccount(input.publicKey),
-      ]);
+      const proposal = await fetchProposal(rpc, address(input.proposalId));
       const snapshotSlot = requireProposalSnapshotSlot(proposal.data.snapshotSlot);
+      // The program authorizes a validator vote by the identity in the snapshot
+      // leaf, which can differ from the vote account's live identity after a
+      // node identity change.
+      const splVoteAccount = await resolveSignerSnapshotVoteAccount(input.publicKey, snapshotSlot);
       const proof = await getVoteAccountProof(splVoteAccount, network, snapshotSlot, ncnApiUrl);
       const builder = modify ? buildModifyVoteInstruction : buildCastVoteInstruction;
       const signature = await signAndSend(async ({ signer }) => {

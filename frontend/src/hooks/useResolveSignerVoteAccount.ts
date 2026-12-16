@@ -3,7 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
 import { useEndpoint } from "@/contexts/EndpointContext";
-import { resolveSignerVoteAccount } from "@/lib/governance/voteDelegations";
+import { useNcnApi } from "@/contexts/NcnApiContext";
+import { getVoterWalletSummary } from "@/data/getVoterWalletSummary";
+import { resolveSignerSnapshotVoteAccount, resolveSignerVoteAccount } from "@/lib/governance/voteDelegations";
 
 import { rawVoteAccountsQueryOptions } from "./useRawVoteAccounts";
 
@@ -23,5 +25,37 @@ export function useResolveSignerVoteAccount() {
       return resolveSignerVoteAccount(createSolanaRpc(endpointUrl), voteAccounts, address(signer));
     },
     [endpointUrl, queryClient],
+  );
+}
+
+/**
+ * Returns a function resolving the SPL vote account a wallet votes for on a
+ * proposal snapshotted at `snapshotSlot`: the vote account whose snapshot leaf
+ * names the wallet as its voting wallet, or the vote account the wallet is the
+ * accepted vote delegate of. Vote accounts with no snapshot stake are skipped,
+ * since the program rejects their votes.
+ */
+export function useResolveSignerSnapshotVoteAccount() {
+  const { endpointUrl, network } = useEndpoint();
+  const { ncnApiUrl } = useNcnApi();
+  const queryClient = useQueryClient();
+
+  return useCallback(
+    async (signer: string, snapshotSlot: bigint): Promise<Address> => {
+      const [voteAccounts, summary] = await Promise.all([
+        queryClient.fetchQuery(rawVoteAccountsQueryOptions(endpointUrl)),
+        getVoterWalletSummary(network, signer, snapshotSlot, ncnApiUrl),
+      ]);
+      const snapshotVoteAccounts = summary.vote_accounts
+        .filter(({ active_stake }) => active_stake > 0)
+        .map(({ vote_account }) => address(vote_account));
+      return resolveSignerSnapshotVoteAccount(
+        createSolanaRpc(endpointUrl),
+        voteAccounts,
+        snapshotVoteAccounts,
+        address(signer),
+      );
+    },
+    [endpointUrl, network, ncnApiUrl, queryClient],
   );
 }
