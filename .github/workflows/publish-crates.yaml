@@ -6,10 +6,16 @@ name: Publish Crates
 #
 # Each crate must have this repo + workflow configured as a Trusted Publisher
 # on crates.io (crate Settings -> Trusted Publishing: repository
-# solana-foundation/solana-governance, workflow publish-crates.yaml). crates.io
-# only allows configuring Trusted Publishing on existing crates, so the very
-# first version of each crate has to be published manually with an API token;
-# every version after that goes through this workflow.
+# solana-foundation/solana-governance, workflow publish-crates.yaml,
+# environment crates-io-publish). crates.io only allows configuring Trusted
+# Publishing on existing crates, so the very first version of each crate has to
+# be published manually with an API token; every version after that goes
+# through this workflow.
+#
+# The publish job runs in the crates-io-publish GitHub environment, whose
+# deployment rules limit runs to main and v* tags and require a reviewer.
+# Because crates.io only issues a publish token to jobs in that environment,
+# editing this file on another branch cannot bypass those rules.
 #
 # Crates are published sequentially in dependency order (leaves first, CLIs
 # last), and an explicit wait step polls the crates.io sparse index until every
@@ -27,14 +33,11 @@ on:
       publish-to-crates:
         description: "Publish to crates.io (false = dry run / validation only)"
         required: true
-        default: true
+        default: false
         type: boolean
 
 permissions:
   contents: read
-  # Required to mint the OIDC token that crates.io exchanges for a short-lived
-  # publish token (rust-lang/crates-io-auth-action inside cargo-publish).
-  id-token: write
 
 concurrency:
   group: publish-crates
@@ -44,24 +47,16 @@ env:
   RUST_VERSION: "1.98.1"
 
 jobs:
-  guard-allowed-branch:
-    name: Guard allowed source branch for crates publish
-    runs-on: ubuntu-latest
-    steps:
-      - name: Guard allowed source branch for crates publish
-        run: |
-          case "${{ github.ref }}" in
-            refs/heads/main|refs/heads/release/*) ;;
-            *)
-              echo "::error::Publish Crates must be run from main or a release/* branch. Current ref: ${{ github.ref }}"
-              exit 1
-              ;;
-          esac
-
   publish:
     name: Publish crates to crates.io
-    needs: guard-allowed-branch
+    environment: crates-io-publish
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      # Required to mint the OIDC token that crates.io exchanges for a
+      # short-lived publish token (rust-lang/crates-io-auth-action inside
+      # cargo-publish).
+      id-token: write
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
