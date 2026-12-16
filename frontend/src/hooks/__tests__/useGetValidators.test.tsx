@@ -140,6 +140,51 @@ describe("useGetValidators", () => {
     expect(result.current.data?.[0].last_vote).toBe(999n);
     expect(result.current.data?.[0].epoch_credits).toBe(123n);
   });
+
+  it("derives credits from the RPC's epochCredits when StakeWiz lacks the validator", async () => {
+    // getVoteAccounts lists [epoch, credits, prevCredits] oldest first. StakeWiz
+    // reports `credits` as the cumulative total (the newest entry's credits) and
+    // `epoch_credits` as what the current epoch earned (credits - prevCredits).
+    // The fallback used to store the oldest entry's epoch number as
+    // epoch_credits and left credits unset, so the CREDITS column showed "-".
+    mockGetStakeWizValidators.mockResolvedValue({ data: [] });
+    mockGetVoteAccounts.mockResolvedValue({
+      current: [
+        {
+          ...voteAccounts().current[0],
+          epochCredits: [
+            [1019n, 2_260_000_000n, 2_250_000_000n],
+            [1020n, 2_265_000_000n, 2_260_000_000n],
+            [1021n, 2_269_587_166n, 2_265_000_000n],
+          ],
+        },
+      ],
+      delinquent: [],
+    });
+
+    const { result } = renderHook(() => useGetValidators(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.[0].name).toBe("Unknown validator #1");
+    expect(result.current.data?.[0].credits).toBe(2_269_587_166);
+    expect(result.current.data?.[0].epoch_credits).toBe(4_587_166n);
+  });
+
+  it("leaves credits unknown when the RPC reports no epochCredits", async () => {
+    // A vote account that has never earned credits has an empty history; that
+    // is unknown, not an epoch number or a fabricated count.
+    mockGetStakeWizValidators.mockResolvedValue({ data: [] });
+    mockGetVoteAccounts.mockResolvedValue({
+      current: [{ ...voteAccounts().current[0], epochCredits: [] }],
+      delinquent: [],
+    });
+
+    const { result } = renderHook(() => useGetValidators(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.[0].credits).toBeUndefined();
+    expect(result.current.data?.[0].epoch_credits).toBe(0n);
+  });
 });
 
 describe("useValidatorsTotalStakedLamports", () => {
