@@ -380,6 +380,21 @@ pub fn get_bank_from_ledger(
     // Replay stops at the last valid block, so check the slot before an archive
     // of the wrong bank can be written.
     if working_bank.slot() != *desired_slot {
+        let error_str = format!(
+            "Replay stopped at slot {} instead of desired slot {}",
+            working_bank.slot(),
+            desired_slot
+        );
+        datapoint_error!(
+            "tip_router_cli.get_bank",
+            ("operator", operator_address, String),
+            ("status", "error", String),
+            ("state", "bank_slot_mismatch", String),
+            ("step", 5, i64),
+            ("error", error_str, String),
+            ("duration_ms", start_time.elapsed().as_millis() as i64, i64),
+            "cluster" => cluster,
+        );
         return Err(LedgerUtilsError::BankSlotMismatch {
             expected: *desired_slot,
             found: working_bank.slot(),
