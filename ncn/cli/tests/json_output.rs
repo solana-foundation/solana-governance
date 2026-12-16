@@ -49,3 +49,39 @@ fn snapshot_hash_json_is_one_document_with_a_valid_upload_signature() {
         &cli::upload_signature_message(100, "testnet", &root, &hash)
     ));
 }
+
+#[test]
+fn cast_vote_from_snapshot_rejects_a_snapshot_for_another_slot() {
+    let temp = tempfile::tempdir().unwrap();
+    let snapshot_path = temp.path().join("snapshot.zip");
+    MetaMerkleSnapshot {
+        root: [1; 32],
+        leaf_bundles: vec![],
+        slot: 100,
+    }
+    .save_compressed(snapshot_path.clone())
+    .unwrap();
+
+    // Missing keypairs and an unreachable RPC: the slot check must fail first.
+    let output = Command::new(env!("CARGO_BIN_EXE_ncn-cli"))
+        .arg("--payer-path")
+        .arg(temp.path().join("missing-payer.json"))
+        .arg("--authority-path")
+        .arg(temp.path().join("missing-authority.json"))
+        .args(["--rpc-url", "http://127.0.0.1:1"])
+        .args([
+            "cast-vote-from-snapshot",
+            "--snapshot-slot",
+            "101",
+            "--read-path",
+        ])
+        .arg(&snapshot_path)
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("is for slot 100, but --snapshot-slot is 101"),
+        "{stderr}"
+    );
+}
