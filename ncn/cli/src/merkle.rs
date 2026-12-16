@@ -71,6 +71,23 @@ impl MetaMerkleSnapshot {
         Self::try_from_slice(&buf).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
     }
 
+    /// Reads the snapshot file at `path` once and returns the snapshot together
+    /// with the hash of its decompressed bytes (the hash operators vote and
+    /// upload). Reads are bounded by the maximum snapshot size.
+    pub fn read_with_hash(path: PathBuf, is_compressed: bool) -> io::Result<(Self, Hash)> {
+        let max_size = max_snapshot_bytes();
+        let file = File::open(path)?;
+        let buf = if is_compressed {
+            decompress_gzip_with_limit(file, max_size)?
+        } else {
+            read_all_with_limit(file, max_size)?
+        };
+
+        let snapshot = Self::try_from_slice(&buf)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?;
+        Ok((snapshot, hash(&buf)))
+    }
+
     pub fn snapshot_hash(path: PathBuf, is_compressed: bool) -> io::Result<Hash> {
         let file = File::open(path)?;
         let buf = if is_compressed {

@@ -990,7 +990,8 @@ fn main() -> Result<()> {
             ref read_path,
             is_compressed,
         } => {
-            let snapshot = MetaMerkleSnapshot::read(read_path.clone(), is_compressed)?;
+            let (snapshot, snapshot_hash) =
+                MetaMerkleSnapshot::read_with_hash(read_path.clone(), is_compressed)?;
             // The program cannot see which slot a root was built from, so a file
             // for another slot would commit that slot's stake to this ballot box.
             if snapshot.slot != snapshot_slot {
@@ -1005,8 +1006,6 @@ fn main() -> Result<()> {
             }
             info!("Using snapshot for slot {}", snapshot.slot);
 
-            let snapshot_hash =
-                MetaMerkleSnapshot::snapshot_hash(read_path.clone(), is_compressed)?;
             cast_vote_shared(cli, snapshot_slot, snapshot.root, snapshot_hash.to_bytes())?;
         }
         Commands::RemoveVote { snapshot_slot } => {
