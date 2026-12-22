@@ -114,7 +114,12 @@ export function OverrideVoteModal({
 
   const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(voteOverrideFilters);
 
-  const isOnVotePath = useVotePath("override-vote", selectedProposal.id, selectedProposal.consensusResult);
+  const isOnVotePath = useVotePath(
+    "override-vote",
+    selectedProposal.id,
+    selectedProposal.consensusResult,
+    distribution,
+  );
 
   const { mutate: castVoteOverride } = useCastVoteOverride();
 
@@ -127,10 +132,10 @@ export function OverrideVoteModal({
       setSelectedProposal({ id: initialProposalId, consensusResult });
       setSelectedStakeAccount(undefined);
       setHasConfirmedValidatorOverride(false);
-      resetDistribution();
+      resetDistribution(initialVoteDist);
       setError(undefined);
     }
-  }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
+  }, [isOpen, initialProposalId, initialVoteDist, resetDistribution, consensusResult]);
 
   const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });

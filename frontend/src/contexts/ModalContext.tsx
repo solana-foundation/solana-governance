@@ -12,6 +12,7 @@ import { OverrideVoteModal, OverrideVoteModalDataProps } from "@/components/moda
 import { SettingsModal } from "@/components/modals/SettingsModal";
 import { SupportProposalModal } from "@/components/modals/SupportProposalModal";
 import { UpdateProposalDescriptionModal } from "@/components/modals/UpdateProposalDescriptionModal";
+import type { VoteDistribution } from "@/hooks";
 
 export type ModalType =
   | "support-proposal"
@@ -26,6 +27,7 @@ export type ModalType =
 interface SwitchableVoteModalData {
   /** Lets the proposal be changed although one is preselected. */
   canChangeProposal?: boolean;
+  initialVoteDist?: VoteDistribution;
 }
 
 // NOTE: proposalId is the proposal's public key

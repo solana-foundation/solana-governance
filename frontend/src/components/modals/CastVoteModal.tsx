@@ -72,7 +72,7 @@ export function CastVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const isOnVotePath = useVotePath("cast-vote", selectedProposal.id, selectedProposal.consensusResult);
+  const isOnVotePath = useVotePath("cast-vote", selectedProposal.id, selectedProposal.consensusResult, distribution);
 
   const { votingPower, isLoading: isLoadingVotingPower } = useProposalVotingPower(selectedProposal.id);
 
@@ -83,10 +83,10 @@ export function CastVoteModal({
   React.useEffect(() => {
     if (isOpen) {
       setSelectedProposal({ id: initialProposalId, consensusResult });
-      resetDistribution();
+      resetDistribution(initialVoteDist);
       setError(undefined);
     }
-  }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
+  }, [isOpen, initialProposalId, initialVoteDist, resetDistribution, consensusResult]);
 
   const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });

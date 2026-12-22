@@ -32,6 +32,7 @@ import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 interface OverrideVoteModalProps {
   proposalId?: string;
   consensusResult?: Address;
+  initialVoteDist?: VoteDistribution;
   canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
@@ -66,6 +67,7 @@ function buildVoteOverrideFilters(
 export function ModifyOverrideVoteModal({
   proposalId: initialProposalId,
   consensusResult,
+  initialVoteDist: carriedVoteDist,
   canChangeProposal,
   isOpen,
   onClose,
@@ -78,7 +80,7 @@ export function ModifyOverrideVoteModal({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | undefined>();
 
-  const [initialVoteDist, setInitialVoteDist] = useState<VoteDistribution | undefined>(undefined);
+  const [initialVoteDist, setInitialVoteDist] = useState<VoteDistribution | undefined>(carriedVoteDist);
 
   const {
     distribution,
@@ -94,7 +96,12 @@ export function ModifyOverrideVoteModal({
 
   const { data: stakeAccounts } = useWalletStakeAccounts(publicKey);
 
-  const isOnVotePath = useVotePath("modify-override-vote", selectedProposal.id, selectedProposal.consensusResult);
+  const isOnVotePath = useVotePath(
+    "modify-override-vote",
+    selectedProposal.id,
+    selectedProposal.consensusResult,
+    distribution,
+  );
 
   const voteOverrideFilters = buildVoteOverrideFilters(selectedProposal.id, publicKey ?? null);
 
@@ -127,10 +134,10 @@ export function ModifyOverrideVoteModal({
     if (isOpen) {
       setSelectedProposal({ id: initialProposalId, consensusResult });
       setSelectedStakeAccount(undefined);
-      resetDistribution();
+      resetDistribution(carriedVoteDist);
       setError(undefined);
     }
-  }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
+  }, [isOpen, initialProposalId, carriedVoteDist, resetDistribution, consensusResult]);
 
   const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });

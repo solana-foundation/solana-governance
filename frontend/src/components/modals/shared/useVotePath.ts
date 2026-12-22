@@ -2,7 +2,7 @@ import type { Address } from "@solana/kit";
 import { useEffect } from "react";
 
 import { useModal } from "@/contexts/ModalContext";
-import { useProposalVoter } from "@/hooks";
+import { useProposalVoter, type VoteDistribution } from "@/hooks";
 
 const VOTE_MODALS = {
   "cast-vote": { forValidator: true, counterpart: "override-vote" },
@@ -14,7 +14,7 @@ const VOTE_MODALS = {
 /**
  * Keeps a vote modal on the path the connected wallet has on the selected
  * proposal: when the wallet votes the other way there, the counterpart modal
- * replaces it with that proposal selected.
+ * replaces it with that proposal selected and `distribution` filled in.
  *
  * @returns Whether `modal` is confirmed to be the wallet's path, so it may submit.
  */
@@ -22,6 +22,7 @@ export function useVotePath(
   modal: keyof typeof VOTE_MODALS,
   proposalId: string | undefined,
   consensusResult: Address | undefined,
+  distribution: VoteDistribution,
 ): boolean {
   const { openModal } = useModal();
   const { data: voter } = useProposalVoter(proposalId);
@@ -30,9 +31,14 @@ export function useVotePath(
 
   useEffect(() => {
     if (isOtherPath && proposalId && consensusResult) {
-      openModal(counterpart, { proposalId, consensusResult, canChangeProposal: true });
+      openModal(counterpart, {
+        proposalId,
+        consensusResult,
+        initialVoteDist: distribution,
+        canChangeProposal: true,
+      });
     }
-  }, [isOtherPath, proposalId, consensusResult, counterpart, openModal]);
+  }, [isOtherPath, proposalId, consensusResult, distribution, counterpart, openModal]);
 
   return !!voter && !isOtherPath;
 }
