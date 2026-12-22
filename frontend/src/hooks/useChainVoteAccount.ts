@@ -16,7 +16,10 @@ export const useChainVoteAccount = (userPubKey: string | undefined) => {
   const queryClient = useQueryClient();
 
   return useQuery({
-    staleTime: 1000 * 120, // 2 minutes
+    // A delegation can be accepted or removed outside this app (e.g. with the
+    // svmgov CLI) without changing the query key, so refetch on every mount,
+    // tab focus and reconnect.
+    staleTime: 0,
     enabled: !!userPubKey,
     queryKey: ["chain_vote_account", endpoint, userPubKey],
     queryFn: async (): Promise<ChainVoteAccountData | null> => {

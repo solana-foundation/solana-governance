@@ -44,7 +44,13 @@ export function useResolveSignerSnapshotVoteAccount() {
     async (signer: string, snapshotSlot: bigint): Promise<Address> => {
       const [voteAccounts, summary] = await Promise.all([
         queryClient.fetchQuery(rawVoteAccountsQueryOptions(endpointUrl)),
-        getVoterWalletSummary(network, signer, snapshotSlot, ncnApiUrl),
+        // A snapshot's leaves don't change, and callers that refetch to see new
+        // delegations should not spend the verifier's rate limit on them.
+        queryClient.fetchQuery({
+          queryKey: ["vote_wallet_summary", network, signer, ncnApiUrl, snapshotSlot.toString()],
+          queryFn: ({ signal }) => getVoterWalletSummary(network, signer, snapshotSlot, ncnApiUrl, signal),
+          staleTime: 1000 * 120, // 2 minutes
+        }),
       ]);
       const snapshotVoteAccounts = summary.vote_accounts
         .filter(({ active_stake }) => active_stake > 0)
