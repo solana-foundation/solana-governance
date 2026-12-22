@@ -12,6 +12,7 @@ import { OverrideVoteModal, OverrideVoteModalDataProps } from "@/components/moda
 import { SettingsModal } from "@/components/modals/SettingsModal";
 import { SupportProposalModal } from "@/components/modals/SupportProposalModal";
 import { UpdateProposalDescriptionModal } from "@/components/modals/UpdateProposalDescriptionModal";
+import type { VoteDistribution } from "@/hooks";
 
 export type ModalType =
   | "support-proposal"
@@ -23,6 +24,12 @@ export type ModalType =
   | "modify-override-vote"
   | "settings";
 
+interface SwitchableVoteModalData {
+  /** Lets the proposal be changed although one is preselected. */
+  canChangeProposal?: boolean;
+  initialVoteDist?: VoteDistribution;
+}
+
 // NOTE: proposalId is the proposal's public key
 interface ModalDataMap {
   "support-proposal": {
@@ -33,26 +40,30 @@ interface ModalDataMap {
     proposalId: string;
     currentDescription: string;
   };
-  "cast-vote": CastVoteModalDataProps;
-  "override-vote": OverrideVoteModalDataProps;
-  "modify-vote":
-    | {
-        proposalId?: undefined;
-        consensusResult?: undefined;
-      }
-    | {
-        proposalId: string;
-        consensusResult: Address;
-      };
-  "modify-override-vote":
-    | {
-        proposalId?: undefined;
-        consensusResult?: undefined;
-      }
-    | {
-        proposalId: string;
-        consensusResult: Address;
-      };
+  "cast-vote": CastVoteModalDataProps & SwitchableVoteModalData;
+  "override-vote": OverrideVoteModalDataProps & SwitchableVoteModalData;
+  "modify-vote": SwitchableVoteModalData &
+    (
+      | {
+          proposalId?: undefined;
+          consensusResult?: undefined;
+        }
+      | {
+          proposalId: string;
+          consensusResult: Address;
+        }
+    );
+  "modify-override-vote": SwitchableVoteModalData &
+    (
+      | {
+          proposalId?: undefined;
+          consensusResult?: undefined;
+        }
+      | {
+          proposalId: string;
+          consensusResult: Address;
+        }
+    );
   settings: Record<string, never>;
 }
 

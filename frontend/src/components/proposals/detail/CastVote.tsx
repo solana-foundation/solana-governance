@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { AppButton } from "@/components/ui/AppButton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useModal } from "@/contexts/ModalContext";
-import { useChainVoteAccount, useHasUserVoted, useWalletRole } from "@/hooks";
+import { useHasUserVoted, useProposalVoter } from "@/hooks";
 import { getVoteModalNames } from "@/lib/governance/role-detection";
 import { ProposalRecord } from "@/types";
 
@@ -42,21 +42,12 @@ export function CastVoteSkeleton() {
 
 function CastVote({ proposalPublicKey, consensusResult, disabled }: CastVoteProps) {
   const { openModal } = useModal();
-  const { account } = useConnector();
-  const publicKey = account ?? undefined;
-  const { isLoading: isLoadingWalletRole } = useWalletRole(publicKey);
-  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(publicKey);
-  const { castModalName } = getVoteModalNames(chainVoteAccount);
+  const { data: voter } = useProposalVoter(proposalPublicKey);
+  const { castModalName } = getVoteModalNames(!!voter?.isValidator);
 
   const { data: hasUserVoted = false, isLoading: isLoadingHasUserVoted } = useHasUserVoted(proposalPublicKey);
 
-  const disabledButtons =
-    disabled ||
-    !proposalPublicKey ||
-    isLoadingWalletRole ||
-    isLoadingChainVoteAccount ||
-    isLoadingHasUserVoted ||
-    hasUserVoted;
+  const disabledButtons = disabled || !proposalPublicKey || !voter || isLoadingHasUserVoted || hasUserVoted;
 
   const handleVoteFor = () => {
     if (proposalPublicKey && consensusResult) {

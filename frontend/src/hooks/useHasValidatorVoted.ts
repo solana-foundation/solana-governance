@@ -4,10 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getValidatorProposalVoteAccount } from "@/data";
 import { GET_VALIDATOR_HAS_VOTED } from "@/helpers";
-import { WalletRole } from "@/types";
 
 import { useProposalSignerVoteAccount } from "./useProposalSignerVoteAccount";
-import { useWalletRole } from "./useWalletRole";
 
 /**
  * Whether the vote account the connected wallet votes for on the proposal (as
@@ -19,19 +17,12 @@ export const useHasValidatorVoted = (proposalPublicKey: string | undefined, enab
   const { account, isConnected: connected } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { walletRole } = useWalletRole(publicKey);
-
-  const isValidator = walletRole === WalletRole.VALIDATOR;
-  const isBoth = walletRole === WalletRole.BOTH;
-  const isValidatorRole = isValidator || isBoth;
-
   const { data: splVoteAccount, isSuccess: isVoteAccountResolved } = useProposalSignerVoteAccount(
     proposalPublicKey,
-    enabledProp && isValidatorRole,
+    enabledProp,
   );
 
-  const enabled =
-    connected && !!publicKey && enabledProp && !!proposalPublicKey && isValidatorRole && isVoteAccountResolved;
+  const enabled = connected && !!publicKey && enabledProp && !!proposalPublicKey && isVoteAccountResolved;
 
   const query = useQuery({
     queryKey: [GET_VALIDATOR_HAS_VOTED, endpoint, proposalPublicKey, splVoteAccount],

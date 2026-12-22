@@ -15,14 +15,15 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { useModifyVote, useVoteDistribution, useWalletRole, useHasValidatorVoted, VoteDistribution } from "@/hooks";
+import { useModifyVote, useVoteDistribution, useHasValidatorVoted, VoteDistribution } from "@/hooks";
+import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
 import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
-import { WalletRole } from "@/types";
 
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
 import RequirementItem from "./shared/RequirementItem";
+import { useVotePath } from "./shared/useVotePath";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export interface ModifyVoteModalDataProps {
@@ -32,6 +33,7 @@ export interface ModifyVoteModalDataProps {
 }
 
 interface ModifyVoteModalProps extends ModifyVoteModalDataProps {
+  canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -40,6 +42,7 @@ export function ModifyVoteModal({
   proposalId: initialProposalId,
   consensusResult,
   initialVoteDist,
+  canChangeProposal,
   isOpen,
   onClose,
 }: ModifyVoteModalProps) {
@@ -62,7 +65,7 @@ export function ModifyVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { walletRole } = useWalletRole(publicKey);
+  const isOnVotePath = useVotePath("modify-vote", selectedProposal.id, selectedProposal.consensusResult, distribution);
 
   const { mutate: modifyVote } = useModifyVote();
 
@@ -73,10 +76,10 @@ export function ModifyVoteModal({
   useEffect(() => {
     if (isOpen) {
       setSelectedProposal({ id: initialProposalId, consensusResult });
-      resetDistribution();
+      resetDistribution(initialVoteDist);
       setError(undefined);
     }
-  }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
+  }, [isOpen, initialProposalId, initialVoteDist, resetDistribution, consensusResult]);
 
   const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });
@@ -120,34 +123,27 @@ export function ModifyVoteModal({
       return;
     }
 
-    if (walletRole === WalletRole.NONE) {
-      toast.error("You are not authorized to vote");
-      return;
-    } else if (walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
-      modifyVote(
-        {
-          publicKey,
-          proposalId: selectedProposal.id,
-          // convert basis points to BN, not %
-          forVotesBp: voteDistribution.for * 100,
-          againstVotesBp: voteDistribution.against * 100,
-          abstainVotesBp: voteDistribution.abstain * 100,
-          consensusResult: selectedProposal.consensusResult,
-        },
-        {
-          onSuccess: handleSuccess,
-          onError: handleError,
-        },
-      );
-      return;
-    } else if (walletRole === WalletRole.STAKER) {
-      toast.error("Staker can only cast an override vote");
-      setError("Staker can only cast an override vote");
+    if (!isOnVotePath) {
+      toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
       setIsLoading(false);
       return;
     }
-    setError("Unknown error, unable to cast vote");
-    setIsLoading(false);
+
+    modifyVote(
+      {
+        publicKey,
+        proposalId: selectedProposal.id,
+        // convert basis points to BN, not %
+        forVotesBp: voteDistribution.for * 100,
+        againstVotesBp: voteDistribution.against * 100,
+        abstainVotesBp: voteDistribution.abstain * 100,
+        consensusResult: selectedProposal.consensusResult,
+      },
+      {
+        onSuccess: handleSuccess,
+        onError: handleError,
+      },
+    );
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -189,7 +185,7 @@ export function ModifyVoteModal({
               <VotingProposalsDropdown
                 value={selectedProposal.id}
                 onValueChange={handleProposalChange}
-                disabled={!!initialProposalId}
+                disabled={!!initialProposalId && !canChangeProposal}
               />
 
               <VoteDistributionControls
@@ -227,7 +223,13 @@ export function ModifyVoteModal({
             form="modify-vote-form"
             size="lg"
             disabled={
-              !selectedProposal.id || !isValidDistribution || !hasVoted || isFinalized || isLoading || isLoadingHasVoted
+              !selectedProposal.id ||
+              !isOnVotePath ||
+              !isValidDistribution ||
+              !hasVoted ||
+              isFinalized ||
+              isLoading ||
+              isLoadingHasVoted
             }
             onClick={handleSubmit}
             variant="gradient"

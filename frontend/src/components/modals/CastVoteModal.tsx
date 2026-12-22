@@ -15,22 +15,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  useCastVote,
-  useHasUserVoted,
-  useValidatorVotingPower,
-  useVoteDistribution,
-  useWalletRole,
-  VoteDistribution,
-} from "@/hooks";
+import { useCastVote, useHasUserVoted, useProposalVotingPower, useVoteDistribution, VoteDistribution } from "@/hooks";
 import { formatAddress, formatLamportsDisplay } from "@/lib/governance/formatters";
+import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
 import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
-import { WalletRole } from "@/types";
 
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
 import RequirementItem from "./shared/RequirementItem";
+import { useVotePath } from "./shared/useVotePath";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export type CastVoteModalDataProps =
@@ -46,6 +40,7 @@ export type CastVoteModalDataProps =
     };
 
 type CastVoteModalProps = {
+  canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
 } & CastVoteModalDataProps;
@@ -54,6 +49,7 @@ export function CastVoteModal({
   proposalId: initialProposalId,
   consensusResult,
   initialVoteDist,
+  canChangeProposal,
   isOpen,
   onClose,
 }: CastVoteModalProps) {
@@ -76,9 +72,9 @@ export function CastVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { walletRole } = useWalletRole(publicKey);
+  const isOnVotePath = useVotePath("cast-vote", selectedProposal.id, selectedProposal.consensusResult, distribution);
 
-  const { votingPower, isLoading: isLoadingVotingPower } = useValidatorVotingPower(publicKey);
+  const { votingPower, isLoading: isLoadingVotingPower } = useProposalVotingPower(selectedProposal.id);
 
   const { data: hasVoted = false, isLoading: isLoadingHasVoted } = useHasUserVoted(selectedProposal.id);
 
@@ -87,10 +83,10 @@ export function CastVoteModal({
   React.useEffect(() => {
     if (isOpen) {
       setSelectedProposal({ id: initialProposalId, consensusResult });
-      resetDistribution();
+      resetDistribution(initialVoteDist);
       setError(undefined);
     }
-  }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
+  }, [isOpen, initialProposalId, initialVoteDist, resetDistribution, consensusResult]);
 
   const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });
@@ -134,33 +130,26 @@ export function CastVoteModal({
       return;
     }
 
-    if (walletRole === WalletRole.NONE) {
-      toast.error("You are not authorized to vote");
-      return;
-    } else if (walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
-      castVote(
-        {
-          publicKey,
-          proposalId: selectedProposal.id,
-          forVotesBp: voteDistribution.for * 100,
-          againstVotesBp: voteDistribution.against * 100,
-          abstainVotesBp: voteDistribution.abstain * 100,
-          consensusResult: selectedProposal.consensusResult,
-        },
-        {
-          onSuccess: handleSuccess,
-          onError: handleError,
-        },
-      );
-      return;
-    } else if (walletRole === WalletRole.STAKER) {
-      toast.error("Staker can only cast an override vote");
-      setError("Staker can only cast an override vote");
+    if (!isOnVotePath) {
+      toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
       setIsLoading(false);
       return;
     }
-    setError("Unknown error, unable to cast vote");
-    setIsLoading(false);
+
+    castVote(
+      {
+        publicKey,
+        proposalId: selectedProposal.id,
+        forVotesBp: voteDistribution.for * 100,
+        againstVotesBp: voteDistribution.against * 100,
+        abstainVotesBp: voteDistribution.abstain * 100,
+        consensusResult: selectedProposal.consensusResult,
+      },
+      {
+        onSuccess: handleSuccess,
+        onError: handleError,
+      },
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -202,7 +191,7 @@ export function CastVoteModal({
               <VotingProposalsDropdown
                 value={selectedProposal.id}
                 onValueChange={handleProposalChange}
-                disabled={!!initialProposalId}
+                disabled={!!initialProposalId && !canChangeProposal}
               />
 
               {/* Voting Info */}
@@ -218,9 +207,9 @@ export function CastVoteModal({
                         <div className="h-5 w-14 mt-1 animate-pulse rounded bg-white/10" />
                       </div>
                     )}
-                    {!isLoadingVotingPower && votingPower && (
+                    {!isLoadingVotingPower && (
                       <p className="text-sm font-semibold text-foreground sm:text-base">
-                        {formatLamportsDisplay(votingPower).value}
+                        {votingPower === undefined ? "-" : formatLamportsDisplay(votingPower).value}
                       </p>
                     )}
                   </div>
@@ -264,7 +253,14 @@ export function CastVoteModal({
           <AppButton
             form="cast-vote-form"
             size="lg"
-            disabled={!selectedProposal.id || !isValidDistribution || hasVoted || isLoading || isLoadingHasVoted}
+            disabled={
+              !selectedProposal.id ||
+              !isOnVotePath ||
+              !isValidDistribution ||
+              hasVoted ||
+              isLoading ||
+              isLoadingHasVoted
+            }
             onClick={handleSubmit}
             variant="gradient"
             text={isLoading ? "Casting..." : "Cast Vote"}

@@ -11,6 +11,7 @@ export * from "./useProposalDetails";
 export * from "./useVoteAccounts";
 export * from "./useValidatorProposalVoteAccount";
 export * from "./useProposalSignerVoteAccount";
+export * from "./useProposalVotingPower";
 export * from "./useVoteOverrideAccounts";
 export * from "./useSupportAccounts";
 export * from "./useCastVote";
@@ -27,7 +28,6 @@ export * from "./useVoteAccountsWithValidators";
 export * from "./useProposalVotes";
 export * from "./useProposalSupporters";
 
-export * from "./useChainVoteAccounts";
 export * from "./useChainVoteAccount";
 export * from "./useVoteDelegation";
 export * from "./useRawVoteAccounts";

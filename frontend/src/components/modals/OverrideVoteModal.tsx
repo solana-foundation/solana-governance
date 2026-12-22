@@ -22,18 +22,17 @@ import {
   useChainVoteAccount,
   useWalletStakeAccounts,
   useVoteDistribution,
-  useWalletRole,
   VoteDistribution,
   useVoteOverrideAccounts,
 } from "@/hooks";
-import { hasOnChainValidatorIdentity } from "@/lib/governance/role-detection";
+import { hasOnChainValidatorIdentity, VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
 import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
-import { WalletRole } from "@/types";
 
 import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
+import { useVotePath } from "./shared/useVotePath";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export type OverrideVoteModalDataProps =
@@ -49,6 +48,7 @@ export type OverrideVoteModalDataProps =
     };
 
 type OverrideVoteModalProps = {
+  canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
 } & OverrideVoteModalDataProps;
@@ -83,6 +83,7 @@ export function OverrideVoteModal({
   proposalId: initialProposalId,
   consensusResult,
   initialVoteDist,
+  canChangeProposal,
   isOpen,
   onClose,
 }: OverrideVoteModalProps) {
@@ -113,7 +114,12 @@ export function OverrideVoteModal({
 
   const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(voteOverrideFilters);
 
-  const { walletRole } = useWalletRole(publicKey);
+  const isOnVotePath = useVotePath(
+    "override-vote",
+    selectedProposal.id,
+    selectedProposal.consensusResult,
+    distribution,
+  );
 
   const { mutate: castVoteOverride } = useCastVoteOverride();
 
@@ -126,10 +132,10 @@ export function OverrideVoteModal({
       setSelectedProposal({ id: initialProposalId, consensusResult });
       setSelectedStakeAccount(undefined);
       setHasConfirmedValidatorOverride(false);
-      resetDistribution();
+      resetDistribution(initialVoteDist);
       setError(undefined);
     }
-  }, [isOpen, initialProposalId, resetDistribution, consensusResult]);
+  }, [isOpen, initialProposalId, initialVoteDist, resetDistribution, consensusResult]);
 
   const handleProposalChange = (proposalId: string, consensusResult: Address) => {
     setSelectedProposal({ id: proposalId, consensusResult });
@@ -186,43 +192,44 @@ export function OverrideVoteModal({
       return;
     }
 
-    if (walletRole === WalletRole.NONE || walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
-      toast.error("You are not authorized to override vote");
+    if (!isOnVotePath) {
+      toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
       setIsLoading(false);
-    } else if (walletRole === WalletRole.STAKER) {
-      if (stakeAccounts === undefined) {
-        toast.error("No stake accounts found");
-        setIsLoading(false);
-        return;
-      }
-
-      const stakeAccount = selectedStakeAccount;
-
-      if (stakeAccount === undefined) {
-        toast.error("Not able to determine stake account");
-        setIsLoading(false);
-        return;
-      }
-
-      // The validator vote account is derived server-side from the stake proof's snapshot
-      // delegation inside castVoteOverride, not from the live on-chain delegation, so a
-      // redelegated stake account can still override using its snapshot-time validator.
-      castVoteOverride(
-        {
-          publicKey,
-          proposalId: selectedProposal.id,
-          forVotesBp: voteDistribution.for * 100,
-          againstVotesBp: voteDistribution.against * 100,
-          abstainVotesBp: voteDistribution.abstain * 100,
-          stakeAccount,
-          consensusResult: selectedProposal.consensusResult,
-        },
-        {
-          onSuccess: handleSuccess,
-          onError: handleError,
-        },
-      );
+      return;
     }
+
+    if (stakeAccounts === undefined) {
+      toast.error("No stake accounts found");
+      setIsLoading(false);
+      return;
+    }
+
+    const stakeAccount = selectedStakeAccount;
+
+    if (stakeAccount === undefined) {
+      toast.error("Not able to determine stake account");
+      setIsLoading(false);
+      return;
+    }
+
+    // The validator vote account is derived server-side from the stake proof's snapshot
+    // delegation inside castVoteOverride, not from the live on-chain delegation, so a
+    // redelegated stake account can still override using its snapshot-time validator.
+    castVoteOverride(
+      {
+        publicKey,
+        proposalId: selectedProposal.id,
+        forVotesBp: voteDistribution.for * 100,
+        againstVotesBp: voteDistribution.against * 100,
+        abstainVotesBp: voteDistribution.abstain * 100,
+        stakeAccount,
+        consensusResult: selectedProposal.consensusResult,
+      },
+      {
+        onSuccess: handleSuccess,
+        onError: handleError,
+      },
+    );
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -268,7 +275,7 @@ export function OverrideVoteModal({
               <VotingProposalsDropdown
                 value={selectedProposal.id}
                 onValueChange={handleProposalChange}
-                disabled={!!initialProposalId}
+                disabled={!!initialProposalId && !canChangeProposal}
               />
 
               <div className="rounded-lg bg-white/5 p-4">
@@ -338,6 +345,7 @@ export function OverrideVoteModal({
             size="lg"
             disabled={
               !selectedProposal.id ||
+              !isOnVotePath ||
               !isValidDistribution ||
               !isValidStakeAccount ||
               isLoadingChainVoteAccount ||

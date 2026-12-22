@@ -13,7 +13,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useModal } from "@/contexts/ModalContext";
 import { getProposalDetailPagePath } from "@/helpers/proposalPage";
-import { useChainVoteAccount, useWalletRole } from "@/hooks";
+import { useProposalVoter } from "@/hooks";
 import { getVoteModalNames } from "@/lib/governance/role-detection";
 import { ProposalRecord, ProposalStatus } from "@/types";
 
@@ -100,15 +100,9 @@ function VoteActions({
   disabled?: boolean;
 }) {
   const { openModal } = useModal();
-  const { account } = useConnector();
-  const publicKey = account ?? undefined;
-  const { isLoading: isLoadingWalletRole } = useWalletRole(publicKey);
-  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(publicKey);
-
-  const isLoadingVoteIdentity = isLoadingWalletRole || isLoadingChainVoteAccount;
-  const { castModalName, modifyModalName } = getVoteModalNames(chainVoteAccount);
-
   const isVoting = state === "voting";
+  const { data: voter, isLoading: isLoadingVoteIdentity } = useProposalVoter(proposalId, isVoting);
+  const { castModalName, modifyModalName } = getVoteModalNames(!!voter?.isValidator);
 
   return (
     <div className="flex flex-col gap-3">
@@ -118,7 +112,7 @@ function VoteActions({
             variant="outline"
             text="Modify Vote"
             className="w-full justify-center border-white/15 bg-white/10 text-sm font-medium text-white/75 hover:text-white"
-            disabled={disabled || consensusResult === undefined || isLoadingVoteIdentity}
+            disabled={disabled || consensusResult === undefined || !voter}
             onClick={() => {
               if (consensusResult && proposalId) {
                 openModal(modifyModalName, { proposalId, consensusResult });
@@ -133,7 +127,7 @@ function VoteActions({
             variant="gradient"
             text="Cast Vote"
             className="w-full justify-center text-sm font-semibold text-foreground"
-            disabled={disabled || consensusResult === undefined || isLoadingVoteIdentity}
+            disabled={disabled || consensusResult === undefined || !voter}
             onClick={() => {
               if (consensusResult && proposalId) {
                 openModal(castModalName, { proposalId, consensusResult });

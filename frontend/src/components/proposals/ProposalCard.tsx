@@ -11,8 +11,8 @@ import LifecycleIndicator from "@/components/ui/LifecycleIndicator";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { useModal } from "@/contexts/ModalContext";
 import { getProposalDetailPagePath } from "@/helpers/proposalPage";
-import { useChainVoteAccount, useWalletRole } from "@/hooks";
-import { getVoteModalNames } from "@/lib/governance/role-detection";
+import { useProposalVoter, useWalletRole } from "@/hooks";
+import { getVoteModalNames, VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import type { NetworkMetaResponse } from "@/lib/ncnProofs";
 import { WalletRole, type ProposalRecord } from "@/types";
 
@@ -204,7 +204,6 @@ export default function ProposalCard({ proposal, snapshotMeta, isLoadingSnapshot
   const { account, isConnected: connected } = useConnector();
   const walletPubKey = account ?? undefined;
   const { walletRole, isLoading: isLoadingWalletRole } = useWalletRole(walletPubKey);
-  const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(walletPubKey);
 
   const { status, title, proposalRef, description, publicKey, endEpoch, consensusResult } = proposal;
 
@@ -229,8 +228,11 @@ export default function ProposalCard({ proposal, snapshotMeta, isLoadingSnapshot
       <ProposalVoteShare proposal={proposal} snapshotMeta={snapshotMeta} />
     ) : null;
 
-  const isLoadingVoteIdentity = isLoadingWalletRole || isLoadingChainVoteAccount;
-  const { castModalName, modifyModalName } = getVoteModalNames(chainVoteAccount);
+  const isVoting = status === "voting";
+  const { data: voter, isLoading: isLoadingVoter } = useProposalVoter(publicKey, isVoting);
+  const isLoadingVoteIdentity = isLoadingWalletRole || isLoadingVoter;
+  const isVotePathUnknown = isVoting && !voter;
+  const { castModalName, modifyModalName } = getVoteModalNames(!!voter?.isValidator);
 
   const handleCardClick = () => {
     router.push(getProposalDetailPagePath(publicKey));
@@ -250,6 +252,11 @@ export default function ProposalCard({ proposal, snapshotMeta, isLoadingSnapshot
     }
     if (isLoadingVoteIdentity) {
       toast.error("Loading wallet voting identity");
+      return;
+    }
+
+    if (isVotePathUnknown) {
+      toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
       return;
     }
 
@@ -279,7 +286,10 @@ export default function ProposalCard({ proposal, snapshotMeta, isLoadingSnapshot
 
   const disabledActionButtons =
     hasWalletGatedButton &&
-    (!connected || isLoadingVoteIdentity || (walletRole === WalletRole.STAKER && proposal.status === "supporting"));
+    (!connected ||
+      isLoadingVoteIdentity ||
+      isVotePathUnknown ||
+      (walletRole === WalletRole.STAKER && proposal.status === "supporting"));
 
   let disabledErrorMessage = "";
   if (disabledActionButtons) {
@@ -287,6 +297,8 @@ export default function ProposalCard({ proposal, snapshotMeta, isLoadingSnapshot
       disabledErrorMessage = "Wallet not connected, please connect your wallet to be able to perform these actions";
     } else if (isLoadingVoteIdentity) {
       disabledErrorMessage = "Loading wallet voting identity";
+    } else if (isVotePathUnknown) {
+      disabledErrorMessage = VOTE_PATH_UNKNOWN_MESSAGE;
     } else if (walletRole === WalletRole.STAKER && proposal.status === "supporting") {
       disabledErrorMessage = "Only validators are allowed to support";
     }
