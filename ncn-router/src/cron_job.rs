@@ -520,6 +520,12 @@ fn fetch_winning_ballot_cron(
 
     match client.get_account(&ballot_box_pda) {
         Ok(account) => {
+            if account.owner != *program_id {
+                return Err(format!(
+                    "BallotBox owner {} does not match NCN program {}",
+                    account.owner, program_id
+                ));
+            }
             if account.data.len() < 8 {
                 return Err("Account data too short to contain discriminator.".to_string());
             }
@@ -717,6 +723,67 @@ mod tests {
 
     fn statuses(verifiers: &[WhitelistVerifier]) -> Vec<&str> {
         verifiers.iter().map(|v| v.status.as_str()).collect()
+    }
+
+    /// Runs `fetch_winning_ballot_cron` against a one-shot RPC that serves a
+    /// well-formed BallotBox owned by `owner`.
+    fn fetch_ballot_owned_by(program_id: Pubkey, owner: Pubkey) -> Result<Ballot, String> {
+        // bump, epoch, slot_created, slot_consensus_reached, threshold
+        let mut data = BALLOT_BOX_DISCRIMINATOR.to_vec();
+        data.extend([0u8; 1 + 8 + 8 + 8 + 2]);
+        data.extend([0x11; 32]);
+        data.extend([0x22; 32]);
+        let body = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 0,
+            "result": {
+                "context": { "slot": 1 },
+                "value": {
+                    "data": [base64(&data), "base64"],
+                    "executable": false,
+                    "lamports": 1,
+                    "owner": owner.to_string(),
+                    "rentEpoch": 0,
+                    "space": data.len(),
+                },
+            },
+        })
+        .to_string();
+
+        let server = tiny_http::Server::http("127.0.0.1:0").unwrap();
+        let client = RpcClient::new(format!("http://{}", server.server_addr()));
+        let rpc = std::thread::spawn(move || {
+            let request = server.recv().unwrap();
+            let header = tiny_http::Header::from_bytes("Content-Type", "application/json").unwrap();
+            request
+                .respond(tiny_http::Response::from_string(body).with_header(header))
+                .unwrap();
+        });
+        let result = fetch_winning_ballot_cron(&client, &program_id, 1);
+        rpc.join().unwrap();
+        result
+    }
+
+    fn base64(bytes: &[u8]) -> String {
+        use base64::Engine;
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    }
+
+    #[test]
+    fn ballot_box_owned_by_ncn_program_is_accepted() {
+        let program_id = Pubkey::new_from_array([7; 32]);
+        let ballot = fetch_ballot_owned_by(program_id, program_id).unwrap();
+        assert_eq!(ballot.meta_merkle_root, [0x11; 32]);
+        assert_eq!(ballot.snapshot_hash, [0x22; 32]);
+    }
+
+    #[test]
+    fn ballot_box_owned_by_another_program_is_rejected() {
+        // Regression: matching discriminator and ballot bytes were enough to mark
+        // a verifier `ok`, whichever program owned the account.
+        let program_id = Pubkey::new_from_array([7; 32]);
+        let error = fetch_ballot_owned_by(program_id, Pubkey::default()).unwrap_err();
+        assert!(error.contains("owner"), "unexpected error: {error}");
     }
 
     #[test]
