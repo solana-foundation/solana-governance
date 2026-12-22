@@ -6,8 +6,15 @@ use dirs::home_dir;
 use serde::{Deserialize, Serialize};
 
 use crate::constants::{
-    DEFAULT_MAINNET_RPC_URL, DEFAULT_OPERATOR_API_URL, DEFAULT_TESTNET_RPC_URL,
+    DEFAULT_DEVNET_RPC_URL, DEFAULT_MAINNET_RPC_URL, DEFAULT_OPERATOR_API_URL,
+    DEFAULT_TESTNET_RPC_URL,
 };
+
+const PUBLIC_RPC_URLS: [(&str, &str); 3] = [
+    ("mainnet", DEFAULT_MAINNET_RPC_URL),
+    ("testnet", DEFAULT_TESTNET_RPC_URL),
+    ("devnet", DEFAULT_DEVNET_RPC_URL),
+];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum UserType {
@@ -124,10 +131,13 @@ impl Config {
         Ok(())
     }
 
-    pub fn get_rpc_url(&self) -> String {
-        self.rpc_url
-            .clone()
-            .unwrap_or_else(|| get_default_rpc_url(&self.network))
+    /// Returns the saved RPC URL, or the public endpoint of the saved network if none is saved.
+    /// Errors only in the second case, when the saved network is unsupported.
+    pub fn get_rpc_url(&self) -> Result<String> {
+        match &self.rpc_url {
+            Some(rpc_url) => Ok(rpc_url.clone()),
+            None => get_default_rpc_url(&self.network),
+        }
     }
 
     pub fn get_identity_keypair_path(&self) -> Option<String> {
@@ -139,10 +149,37 @@ impl Config {
     }
 }
 
-pub fn get_default_rpc_url(network: &str) -> String {
-    match network.to_lowercase().as_str() {
-        "mainnet" => DEFAULT_MAINNET_RPC_URL.to_string(),
-        "testnet" => DEFAULT_TESTNET_RPC_URL.to_string(),
-        _ => DEFAULT_MAINNET_RPC_URL.to_string(),
+/// Returns the public RPC endpoint of `network` (`mainnet`, `testnet` or `devnet`, in any case).
+/// Any other name is an error.
+pub fn get_default_rpc_url(network: &str) -> Result<String> {
+    PUBLIC_RPC_URLS
+        .iter()
+        .find(|(name, _)| network.eq_ignore_ascii_case(name))
+        .map(|(_, url)| url.to_string())
+        .ok_or_else(|| {
+            anyhow!("Unsupported network '{network}': use 'mainnet', 'testnet' or 'devnet'")
+        })
+}
+
+/// Returns the RPC endpoint to use on `network` when the command line and environment give none.
+///
+/// This is `saved_rpc_url` if there is one, otherwise the public endpoint of `network`. It is an
+/// error if `saved_rpc_url` is the public endpoint of a different network, or if there is no saved
+/// URL and `network` is unsupported. Any other saved URL is returned as it is.
+pub fn resolve_rpc_url(network: &str, saved_rpc_url: Option<&str>) -> Result<String> {
+    let Some(rpc_url) = saved_rpc_url else {
+        return get_default_rpc_url(network);
+    };
+
+    let other_network = PUBLIC_RPC_URLS.iter().find(|(name, url)| {
+        rpc_url.trim_end_matches('/') == *url && !network.eq_ignore_ascii_case(name)
+    });
+    match other_network {
+        Some((other, _)) => Err(anyhow!(
+            "The network is '{network}', but the saved RPC URL {rpc_url} is the public {other} \
+             endpoint. Run `svmgov config set network {network}` to save a matching pair, or pass \
+             --rpc-url to choose the endpoint for this command."
+        )),
+        None => Ok(rpc_url.to_string()),
     }
 }

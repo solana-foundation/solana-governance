@@ -44,17 +44,11 @@ async fn handle_set(key: &str, value: &str) -> Result<()> {
     match key.to_lowercase().as_str() {
         "network" => {
             let network_lower = value.to_lowercase();
-            if network_lower != "mainnet" && network_lower != "testnet" && network_lower != "devnet"
-            {
-                return Err(anyhow!(
-                    "Network must be either 'mainnet', 'testnet', or 'devnet'"
-                ));
-            }
+            let new_rpc_url = get_default_rpc_url(&network_lower)?;
             config.network = network_lower.clone();
 
             // Always update RPC URL to network default
             let old_rpc_url = config.rpc_url.clone();
-            let new_rpc_url = get_default_rpc_url(&network_lower);
             config.rpc_url = Some(new_rpc_url.clone());
 
             // Warn if RPC URL was changed from a custom value
@@ -71,8 +65,9 @@ async fn handle_set(key: &str, value: &str) -> Result<()> {
             config.rpc_url = Some(value.to_string());
 
             // Check if the new RPC URL matches the current network default
-            let current_default = get_default_rpc_url(&config.network);
-            if value != current_default {
+            if let Ok(current_default) = get_default_rpc_url(&config.network)
+                && value != current_default
+            {
                 println!(
                     "Warning: Custom RPC URL does not match the '{}' network default ({}).",
                     config.network, current_default
@@ -119,7 +114,7 @@ async fn handle_get(key: &str, json_output: bool) -> Result<()> {
 
     let value = match key.to_lowercase().as_str() {
         "network" => config.network,
-        "rpc-url" => config.get_rpc_url(),
+        "rpc-url" => config.get_rpc_url()?,
         "operator-api-url" => {
             if config.operator_api_url.is_empty() {
                 DEFAULT_OPERATOR_API_URL.to_string()
@@ -166,7 +161,7 @@ async fn handle_show(json_output: bool) -> Result<()> {
             "identity-keypair": config.identity_keypair_path,
             "staker-keypair": config.staker_keypair_path,
             "network": config.network,
-            "rpc-url": config.get_rpc_url(),
+            "rpc-url": config.get_rpc_url()?,
             "program-id": SvmgovProgram::id().to_string(),
             "operator-api-url": if config.operator_api_url.is_empty() {
                 DEFAULT_OPERATOR_API_URL
@@ -197,7 +192,7 @@ async fn handle_show(json_output: bool) -> Result<()> {
     }
 
     println!("  network: {}", config.network);
-    println!("  rpc-url: {}", config.get_rpc_url());
+    println!("  rpc-url: {}", config.get_rpc_url()?);
     println!("  program-id: {} (from IDL)", SvmgovProgram::id());
 
     if config.operator_api_url.is_empty() {

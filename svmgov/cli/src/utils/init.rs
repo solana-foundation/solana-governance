@@ -3,7 +3,7 @@ use std::path::Path;
 use anyhow::{Result, anyhow};
 use inquire::{Select, Text};
 
-use crate::config::{Config, UserType};
+use crate::config::{Config, UserType, resolve_rpc_url};
 
 pub async fn run_init() -> Result<()> {
     println!("Welcome to svmgov CLI setup!");
@@ -110,7 +110,7 @@ pub async fn run_init() -> Result<()> {
     }
 
     // Ask for network preference
-    let network_options = vec!["mainnet", "testnet"];
+    let network_options = vec!["mainnet", "testnet", "devnet"];
     let network_choice = Select::new(
         "Which network do you want to use by default?",
         network_options.clone(),
@@ -119,6 +119,12 @@ pub async fn run_init() -> Result<()> {
     .prompt()
     .map_err(|e| anyhow!("Failed to get input: {}", e))?;
 
+    // A custom RPC URL survives only if the network is unchanged.
+    if config.network != network_choice
+        || resolve_rpc_url(network_choice, config.rpc_url.as_deref()).is_err()
+    {
+        config.rpc_url = None;
+    }
     config.network = network_choice.to_string();
 
     // Save config

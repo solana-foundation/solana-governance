@@ -61,9 +61,13 @@ All validator commands support:
 | --------------------- | ----- | ------------ | --------------------------------------- |
 | `--keypair <PATH>`    | `-k`  | `SVMGOV_KEY` | Path to validator identity keypair JSON |
 | `--rpc-url <URL>`     | `-r`  | `SVMGOV_RPC` | Solana RPC endpoint                     |
-| `--network <NETWORK>` | `-n`  | —            | Network for verifier/proof fetching     |
+| `--network <NETWORK>` | `-n`  | —            | Network for proofs and the default RPC  |
 
 Resolution order: **explicit flags → environment variables → config file → built-in defaults**
+
+The networks are `mainnet`, `testnet` and `devnet`. Without `--rpc-url` or `SVMGOV_RPC`, `svmgov` uses the saved `rpc_url`, or the network's public endpoint if none is saved. It refuses to run if the saved `rpc_url` is the public endpoint of a different network; `svmgov config set network <NETWORK>` saves a matching pair.
+
+The default operator API does not serve `devnet` proofs, so commands that fetch Merkle proofs on devnet need your own `operator_api_url`.
 
 ## Configuration File
 

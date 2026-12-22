@@ -9,7 +9,7 @@ use clap::{Parser, Subcommand};
 use solana_pubkey::Pubkey;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 
-use config::Config;
+use config::{Config, resolve_rpc_url};
 use constants::*;
 use utils::{
     commands,
@@ -57,11 +57,12 @@ struct Cli {
     )]
     rpc_url: Option<String>,
 
-    /// Network for fetching merkle proofs. Overrides the value from config.
+    /// Network for fetching merkle proofs and for choosing the default RPC endpoint.
+    /// Overrides the value from config.
     #[arg(
         short,
         long,
-        help = "Network for merkle proofs (overrides config value)",
+        help = "Network for merkle proofs and the default RPC (overrides config value)",
         global = true
     )]
     network: Option<String>,
@@ -788,32 +789,31 @@ enum Commands {
     },
 }
 
-fn merge_cli_with_config(cli: Cli, config: &Config) -> Cli {
+fn merge_cli_with_config(cli: Cli, config: &Config) -> Result<Cli> {
     // Merge keypair: CLI arg > config (based on user_type) > None
     let keypair = cli.keypair.or_else(|| config.get_identity_keypair_path());
 
-    // Merge rpc_url: CLI arg > config rpc_url > config network default > constants default
-    let rpc_url = cli.rpc_url.or_else(|| {
-        if config.rpc_url.is_some() {
-            config.rpc_url.clone()
-        } else {
-            Some(config.get_rpc_url())
-        }
-    });
-
     // Merge network: CLI flag > config network
-    let network = cli.network.or_else(|| Some(config.network.clone()));
+    let network = cli.network.unwrap_or_else(|| config.network.clone());
 
-    Cli {
+    // Merge rpc_url: CLI arg or env > config rpc_url > public endpoint of the merged network
+    let rpc_url = match cli.rpc_url {
+        Some(rpc_url) => Some(rpc_url),
+        // `config` and `init` send nothing, and must run to repair a mismatched config.
+        None if matches!(cli.command, Commands::Config { .. } | Commands::Init) => None,
+        None => Some(resolve_rpc_url(&network, config.rpc_url.as_deref())?),
+    };
+
+    Ok(Cli {
         keypair,
         rpc_url,
-        network,
+        network: Some(network),
         squads: cli.squads,
         squads_vault_index: cli.squads_vault_index,
         squads_memo: cli.squads_memo,
         squads_program_id: cli.squads_program_id,
         command: cli.command,
-    }
+    })
 }
 
 /// Returns the `--squads` refusal message for `command`, or `None` if the command is
@@ -874,7 +874,7 @@ fn squads_refusal_for(command: &Commands) -> Option<String> {
 async fn handle_command(cli: Cli) -> Result<()> {
     // Load config and merge with CLI args
     let config = Config::load().unwrap_or_default();
-    let cli = merge_cli_with_config(cli, &config);
+    let cli = merge_cli_with_config(cli, &config)?;
     let network = cli.network.clone().unwrap_or_else(|| "mainnet".to_string());
 
     log::debug!(
@@ -1332,6 +1332,37 @@ mod cli_tests {
                     .unwrap();
             assert!(squads_refusal_for(&cli.command).is_some(), "{args:?}");
         }
+    }
+
+    #[test]
+    fn network_flag_selects_the_default_rpc() {
+        let merge = |args: &[&str], config: &Config| {
+            let cli =
+                Cli::try_parse_from(["svmgov", "show-global-config"].iter().chain(args).copied())
+                    .unwrap();
+            merge_cli_with_config(cli, config).map(|cli| cli.rpc_url)
+        };
+
+        let unsaved = Config::default();
+        assert_eq!(
+            merge(&["--network", "devnet"], &unsaved).unwrap(),
+            Some(DEFAULT_DEVNET_RPC_URL.to_string())
+        );
+        assert!(merge(&["--network", "typo"], &unsaved).is_err());
+
+        let saved = Config {
+            rpc_url: Some(DEFAULT_MAINNET_RPC_URL.to_string()),
+            ..Config::default()
+        };
+        assert!(merge(&["--network", "testnet"], &saved).is_err());
+        assert_eq!(
+            merge(
+                &["--network", "testnet", "--rpc-url", "http://localhost:8899"],
+                &saved
+            )
+            .unwrap(),
+            Some("http://localhost:8899".to_string())
+        );
     }
 
     #[test]
