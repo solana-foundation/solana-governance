@@ -12,11 +12,28 @@ const VOTE_MODALS = {
 } as const;
 
 /**
- * Keeps a vote modal on the path the connected wallet has on the selected
- * proposal: when the wallet votes the other way there, the counterpart modal
- * replaces it with that proposal selected and `distribution` filled in.
+ * Swaps a vote modal for the right one when the connected wallet cannot use it
+ * on the selected proposal.
  *
- * @returns Whether `modal` is confirmed to be the wallet's path, so it may submit.
+ * On each proposal, a wallet votes in one of two ways:
+ * - As a validator, if it was the validator identity of a vote account with
+ *   stake at the proposal's snapshot, or a vote account has accepted it as vote
+ *   delegate. It uses `cast-vote` and `modify-vote`.
+ * - Otherwise as a staker, overriding its validator's vote for its own stake.
+ *   It uses `override-vote` and `modify-override-vote`.
+ *
+ * If `modal` belongs to the other group, this opens the matching one (cast for
+ * cast, modify for modify) with the same proposal and `distribution`, and lets
+ * the user still change the proposal there.
+ *
+ * @param modal The vote modal that is calling.
+ * @param proposalId The proposal selected in the modal, if any.
+ * @param consensusResult That proposal's consensus result account. No swap
+ * happens without it.
+ * @param distribution The for, against and abstain percentages entered so far.
+ * @returns `true` if the wallet can submit from `modal`. `false` if it must use
+ * the other group's modal, or if that is not known yet: no proposal is selected,
+ * no wallet is connected, or the lookup is still loading or has failed.
  */
 export function useVotePath(
   modal: keyof typeof VOTE_MODALS,
