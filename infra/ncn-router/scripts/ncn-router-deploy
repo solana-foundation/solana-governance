@@ -48,11 +48,24 @@ declare -A managed_files=(
   [origin.key]="/etc/ncn-router/tls/origin.key"
 )
 
+# Owned by the container user, so these are copied with ownership and mode preserved.
+declare -A whitelist_files=(
+  [whitelist.mainnet]="/var/lib/ncn-router/ncn_whitelist.mainnet.json"
+  [whitelist.testnet]="/var/lib/ncn-router/ncn_whitelist.testnet.json"
+)
+
 for name in "${!managed_files[@]}"; do
   path="${managed_files[$name]}"
   if [[ -f $path ]]; then
     cp --preserve=mode,ownership "$path" "$work_dir/$name"
     touch "$work_dir/$name.present"
+  fi
+done
+
+for name in "${!whitelist_files[@]}"; do
+  path="${whitelist_files[$name]}"
+  if [[ -f $path ]]; then
+    cp --preserve=mode,ownership "$path" "$work_dir/$name"
   fi
 done
 
@@ -63,6 +76,17 @@ fi
 
 restore_previous_deployment() {
   local name path
+
+  # Stop the failed release first so it cannot republish a whitelist after the restore.
+  systemctl stop ncn-meta-cron.service ncn-router.service || true
+
+  for name in "${!whitelist_files[@]}"; do
+    path="${whitelist_files[$name]}"
+    rm -f "$path"
+    if [[ -f $work_dir/$name ]]; then
+      cp --preserve=mode,ownership "$work_dir/$name" "$path"
+    fi
+  done
 
   for name in "${!managed_files[@]}"; do
     path="${managed_files[$name]}"
