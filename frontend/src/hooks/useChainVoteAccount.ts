@@ -16,7 +16,12 @@ export const useChainVoteAccount = (userPubKey: string | undefined) => {
   const queryClient = useQueryClient();
 
   return useQuery({
-    staleTime: 1000 * 120, // 2 minutes
+    // The result depends on vote delegations, which any client can change
+    // on-chain at any time without changing the query key. 0 re-reads them on
+    // every mount, tab focus and reconnect, so that a new delegate is not left
+    // treated as a staker, and a removed one is not still offered validator
+    // actions.
+    staleTime: 0,
     enabled: !!userPubKey,
     queryKey: ["chain_vote_account", endpoint, userPubKey],
     queryFn: async (): Promise<ChainVoteAccountData | null> => {

@@ -30,7 +30,11 @@ function useProposalVoterQuery<T>(
   return useQuery({
     queryKey: [GET_PROPOSAL_SIGNER_VOTE_ACCOUNT, endpoint, proposalId, publicKey],
     enabled: connected && !!publicKey && !!proposalId && enabled,
-    staleTime: 1000 * 120, // 2 minutes
+    // The result depends on vote delegations, which any client can change
+    // on-chain at any time without changing the query key. 0 re-reads them on
+    // every mount, tab focus and reconnect, so that the wallet is not left on
+    // the validator or stake override path it had before such a change.
+    staleTime: 0,
     select,
     queryFn: async (): Promise<ProposalVoter> => {
       if (!publicKey || !proposalId) throw new Error("Wallet or proposal is missing");
