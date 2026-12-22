@@ -51,6 +51,9 @@ fn test_create_proposal_rejects_pull_request_link() {
             "Test proposal",
             "--description",
             "https://github.com/solana-foundation/solana-governance-proposals/pull/3",
+            // Nothing listens here, so an RPC request made before the link check fails the test.
+            "--rpc-url",
+            "http://127.0.0.1:1",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()

@@ -15,6 +15,7 @@ use utils::{
     commands,
     config_command::{ConfigSubcommand, handle_config_command},
     init,
+    proposal_link::validate_description_structure,
     squads::{SquadsCliOpts, resolve_multisig},
     utils::*,
 };
@@ -924,6 +925,13 @@ async fn handle_command(cli: Cli) -> Result<()> {
         if let Some(msg) = squads_refusal_for(&cli.command) {
             return Err(anyhow!(msg));
         }
+    }
+
+    // Reject a malformed description link without needing a reachable RPC.
+    if let Commands::CreateProposal { description, .. }
+    | Commands::UpdateProposalDescription { description, .. } = &cli.command
+    {
+        validate_description_structure(description)?;
     }
 
     // A custom RPC URL does not say which cluster it serves, so ask before signing anything.
