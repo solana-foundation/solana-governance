@@ -48,12 +48,30 @@ declare -A managed_files=(
   [origin.key]="/etc/ncn-router/tls/origin.key"
 )
 
+# Owned by the container user, so these are copied with ownership and mode preserved.
+declare -A whitelist_files=(
+  [whitelist.mainnet]="/var/lib/ncn-router/ncn_whitelist.mainnet.json"
+  [whitelist.testnet]="/var/lib/ncn-router/ncn_whitelist.testnet.json"
+)
+
 for name in "${!managed_files[@]}"; do
   path="${managed_files[$name]}"
   if [[ -f $path ]]; then
     cp --preserve=mode,ownership "$path" "$work_dir/$name"
     touch "$work_dir/$name.present"
   fi
+done
+
+# The running cron rewrites these in place, so retry a copy taken mid-write.
+for name in "${!whitelist_files[@]}"; do
+  path="${whitelist_files[$name]}"
+  [[ -f $path ]] || continue
+  for _ in {1..5}; do
+    cp --preserve=mode,ownership "$path" "$work_dir/$name"
+    # Slurp so that an empty file is rejected too.
+    jq -es 'length == 1' "$work_dir/$name" >/dev/null 2>&1 && break
+    sleep 1
+  done
 done
 
 has_previous_deployment=false
@@ -63,6 +81,17 @@ fi
 
 restore_previous_deployment() {
   local name path
+
+  # Stop the failed release first so it cannot republish a whitelist after the restore.
+  systemctl stop ncn-meta-cron.service ncn-router.service || true
+
+  for name in "${!whitelist_files[@]}"; do
+    path="${whitelist_files[$name]}"
+    rm -f "$path"
+    if [[ -f $work_dir/$name ]]; then
+      cp --preserve=mode,ownership "$work_dir/$name" "$path"
+    fi
+  done
 
   for name in "${!managed_files[@]}"; do
     path="${managed_files[$name]}"
