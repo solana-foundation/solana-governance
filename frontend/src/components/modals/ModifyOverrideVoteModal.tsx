@@ -19,15 +19,15 @@ import { GetVoteOverrideFilters } from "@/data";
 import { bigintToSafeNumber } from "@/helpers/bigint";
 import {
   useVoteDistribution,
-  useWalletRole,
+  useProposalVoter,
   VoteDistribution,
   useWalletStakeAccounts,
   useVoteOverrideAccounts,
 } from "@/hooks";
 import { useModifyVoteOverride } from "@/hooks";
+import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
 import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
-import { WalletRole } from "@/types";
 
 import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
@@ -97,7 +97,7 @@ export function ModifyOverrideVoteModal({
 
   const { data: stakeAccounts } = useWalletStakeAccounts(publicKey);
 
-  const { walletRole } = useWalletRole(publicKey);
+  const { data: voter } = useProposalVoter(selectedProposal.id);
 
   const voteOverrideFilters = buildVoteOverrideFilters(selectedProposal.id, publicKey ?? null);
 
@@ -180,40 +180,47 @@ export function ModifyOverrideVoteModal({
       return;
     }
 
-    if (walletRole === WalletRole.NONE || walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
-      toast.error("You are not authorized to override vote");
-    } else if (walletRole === WalletRole.STAKER) {
-      if (stakeAccounts === undefined) {
-        toast.error("No stake accounts found");
-        setIsLoading(false);
-        return;
-      }
-
-      if (selectedStakeAccount === undefined) {
-        toast.error("Not able to determine stake account");
-        setIsLoading(false);
-        return;
-      }
-
-      // The validator vote account is derived server-side from the stake proof's snapshot
-      // delegation inside modifyVoteOverride, not from the live on-chain delegation, so a
-      // redelegated stake account can still override using its snapshot-time validator.
-      modifyVoteOverride(
-        {
-          publicKey,
-          proposalId: selectedProposal.id,
-          forVotesBp: voteDistribution.for * 100,
-          againstVotesBp: voteDistribution.against * 100,
-          abstainVotesBp: voteDistribution.abstain * 100,
-          stakeAccount: selectedStakeAccount,
-          consensusResult: selectedProposal.consensusResult,
-        },
-        {
-          onSuccess: handleSuccess,
-          onError: handleError,
-        },
-      );
+    if (!voter) {
+      toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
+      setIsLoading(false);
+      return;
     }
+    if (voter.isValidator) {
+      toast.error("You are not authorized to override vote");
+      setIsLoading(false);
+      return;
+    }
+
+    if (stakeAccounts === undefined) {
+      toast.error("No stake accounts found");
+      setIsLoading(false);
+      return;
+    }
+
+    if (selectedStakeAccount === undefined) {
+      toast.error("Not able to determine stake account");
+      setIsLoading(false);
+      return;
+    }
+
+    // The validator vote account is derived server-side from the stake proof's snapshot
+    // delegation inside modifyVoteOverride, not from the live on-chain delegation, so a
+    // redelegated stake account can still override using its snapshot-time validator.
+    modifyVoteOverride(
+      {
+        publicKey,
+        proposalId: selectedProposal.id,
+        forVotesBp: voteDistribution.for * 100,
+        againstVotesBp: voteDistribution.against * 100,
+        abstainVotesBp: voteDistribution.abstain * 100,
+        stakeAccount: selectedStakeAccount,
+        consensusResult: selectedProposal.consensusResult,
+      },
+      {
+        onSuccess: handleSuccess,
+        onError: handleError,
+      },
+    );
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -301,7 +308,7 @@ export function ModifyOverrideVoteModal({
           <AppButton
             form="cast-vote-staker-form"
             size="lg"
-            disabled={!selectedProposal.id || !isValidDistribution || !isValidStakeAccount || isLoading}
+            disabled={!selectedProposal.id || !voter || !isValidDistribution || !isValidStakeAccount || isLoading}
             onClick={handleSubmit}
             variant="gradient"
             text={isLoading ? "Modifying..." : "Modify Vote"}

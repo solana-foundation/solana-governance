@@ -16,7 +16,8 @@ const mockResetDistribution = jest.fn();
 jest.mock("@/hooks", () => ({
   useCastVote: () => ({ mutate: mockCastVote }),
   useHasUserVoted: () => ({ data: false, isLoading: false }),
-  useValidatorVotingPower: () => ({ isLoading: false, votingPower: 1_000_000_000n }),
+  useProposalVoter: () => ({ data: { isValidator: true } }),
+  useProposalVotingPower: () => ({ isLoading: false, votingPower: 1_000_000_000n }),
   useVoteDistribution: () => ({
     distribution: { abstain: 0, against: 0, for: 100 },
     handleOptionChange: jest.fn(),
@@ -25,7 +26,6 @@ jest.mock("@/hooks", () => ({
     resetDistribution: mockResetDistribution,
     totalPercentage: 100,
   }),
-  useWalletRole: () => ({ walletRole: "validator" }),
   VOTE_OPTIONS: ["for", "against", "abstain"],
 }));
 jest.mock("@solana/connector/react", () => ({

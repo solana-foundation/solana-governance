@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import { useChainVoteAccount } from "./useChainVoteAccount";
 
-import { useValidatorVoteAccounts } from "./useValidatorVoteAccounts";
+/**
+ * The live active stake of the vote account `userPubKey` acts for, or zero when
+ * it acts for none.
+ */
+export function useValidatorVotingPower(userPubKey: string | undefined) {
+  const { data: voteAccount, isLoading } = useChainVoteAccount(userPubKey);
 
-export function useValidatorVotingPower(userPubKey: string | undefined, enabled = true) {
-  const { data: voteAccount, isLoading } = useValidatorVoteAccounts(userPubKey, enabled);
-
-  const votingPower = useMemo(() => voteAccount?.activeStake ?? 0n, [voteAccount]);
-
-  return { votingPower, isLoading: isLoading };
+  return { votingPower: voteAccount?.activeStake ?? 0n, isLoading };
 }

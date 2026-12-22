@@ -15,10 +15,10 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { useModifyVote, useVoteDistribution, useWalletRole, useHasValidatorVoted, VoteDistribution } from "@/hooks";
+import { useModifyVote, useVoteDistribution, useProposalVoter, useHasValidatorVoted, VoteDistribution } from "@/hooks";
+import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
 import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
-import { WalletRole } from "@/types";
 
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
@@ -62,7 +62,7 @@ export function ModifyVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { walletRole } = useWalletRole(publicKey);
+  const { data: voter } = useProposalVoter(selectedProposal.id);
 
   const { mutate: modifyVote } = useModifyVote();
 
@@ -120,34 +120,33 @@ export function ModifyVoteModal({
       return;
     }
 
-    if (walletRole === WalletRole.NONE) {
-      toast.error("You are not authorized to vote");
+    if (!voter) {
+      toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
+      setIsLoading(false);
       return;
-    } else if (walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
-      modifyVote(
-        {
-          publicKey,
-          proposalId: selectedProposal.id,
-          // convert basis points to BN, not %
-          forVotesBp: voteDistribution.for * 100,
-          againstVotesBp: voteDistribution.against * 100,
-          abstainVotesBp: voteDistribution.abstain * 100,
-          consensusResult: selectedProposal.consensusResult,
-        },
-        {
-          onSuccess: handleSuccess,
-          onError: handleError,
-        },
-      );
-      return;
-    } else if (walletRole === WalletRole.STAKER) {
+    }
+    if (!voter.isValidator) {
       toast.error("Staker can only cast an override vote");
       setError("Staker can only cast an override vote");
       setIsLoading(false);
       return;
     }
-    setError("Unknown error, unable to cast vote");
-    setIsLoading(false);
+
+    modifyVote(
+      {
+        publicKey,
+        proposalId: selectedProposal.id,
+        // convert basis points to BN, not %
+        forVotesBp: voteDistribution.for * 100,
+        againstVotesBp: voteDistribution.against * 100,
+        abstainVotesBp: voteDistribution.abstain * 100,
+        consensusResult: selectedProposal.consensusResult,
+      },
+      {
+        onSuccess: handleSuccess,
+        onError: handleError,
+      },
+    );
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -227,7 +226,13 @@ export function ModifyVoteModal({
             form="modify-vote-form"
             size="lg"
             disabled={
-              !selectedProposal.id || !isValidDistribution || !hasVoted || isFinalized || isLoading || isLoadingHasVoted
+              !selectedProposal.id ||
+              !voter ||
+              !isValidDistribution ||
+              !hasVoted ||
+              isFinalized ||
+              isLoading ||
+              isLoadingHasVoted
             }
             onClick={handleSubmit}
             variant="gradient"

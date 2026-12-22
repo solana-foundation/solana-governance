@@ -28,13 +28,15 @@ export function hasOnChainValidatorIdentity(chainVoteAccount: ChainVoteAccountDa
   return chainVoteAccount != null;
 }
 
+export const VOTE_PATH_UNKNOWN_MESSAGE = "Couldn't determine how this wallet votes on the proposal";
+
 export type VoteModalNames = {
   castModalName: "cast-vote" | "override-vote";
   modifyModalName: "modify-vote" | "modify-override-vote";
 };
 
-export function getVoteModalNames(chainVoteAccount: ChainVoteAccountData | null | undefined): VoteModalNames {
-  if (hasOnChainValidatorIdentity(chainVoteAccount)) {
+export function getVoteModalNames(isValidatorVote: boolean): VoteModalNames {
+  if (isValidatorVote) {
     return {
       castModalName: "cast-vote",
       modifyModalName: "modify-vote",

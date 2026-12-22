@@ -4,11 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useEndpoint } from "@/contexts/EndpointContext";
 import { getUserHasVoted, GetVoteOverrideFilters } from "@/data";
 import { GET_USER_HAS_VOTED } from "@/helpers";
-import { WalletRole } from "@/types";
 
 import { useValidatorProposalVoteAccount } from "./useValidatorProposalVoteAccount";
 import { useVoteOverrideAccounts } from "./useVoteOverrideAccounts";
-import { useWalletRole } from "./useWalletRole";
 
 /**
  * Builds vote override filters for a specific proposal and delegator
@@ -41,27 +39,16 @@ export const useHasUserVoted = (proposalPublicKey: string | undefined, enabledPr
   const { account, isConnected: connected } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { walletRole } = useWalletRole(publicKey);
-
-  const isValidator = walletRole === WalletRole.VALIDATOR;
-  const isStaker = walletRole === WalletRole.STAKER;
-  const isBoth = walletRole === WalletRole.BOTH;
-
-  const fetchVoteAccountsEnabled = isBoth || isValidator;
-
   const voteOverrideFilters = buildVoteOverrideFilters(proposalPublicKey, publicKey);
 
-  const fetchVoteOverrideEnabled = (isBoth || isStaker) && voteOverrideFilters.length > 0; // at least one filter is required
+  const fetchVoteOverrideEnabled = !!publicKey && voteOverrideFilters.length > 0; // at least one filter is required
 
   const { data: voteOverrideAccounts = [], isLoading: isLoadingVoteOverrideAccounts } = useVoteOverrideAccounts(
     voteOverrideFilters,
     fetchVoteOverrideEnabled,
   );
 
-  const { data: voteAccount, isLoading: isLoadingVoteAccount } = useValidatorProposalVoteAccount(
-    proposalPublicKey,
-    fetchVoteAccountsEnabled,
-  );
+  const { data: voteAccount, isLoading: isLoadingVoteAccount } = useValidatorProposalVoteAccount(proposalPublicKey);
 
   const enabled =
     connected &&

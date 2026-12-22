@@ -13,7 +13,11 @@ const VOTE_A = "VoteA11111111111111111111111111111111111111" as Address;
 const VOTE_B = "VoteB11111111111111111111111111111111111111" as Address;
 const STAKER = "Staker1111111111111111111111111111111111111" as Address;
 
-const account = (votePubkey: string, nodePubkey: string) => ({ nodePubkey, votePubkey });
+const account = (votePubkey: string, nodePubkey: string, activatedStake = 1n) => ({
+  activatedStake,
+  nodePubkey,
+  votePubkey,
+});
 
 /** On-chain vote delegations naming WALLET as delegate. */
 function delegationsOf(...entries: { subject: Address; accepted: boolean }[]) {
@@ -36,13 +40,37 @@ describe("resolveSignerVoteAccount", () => {
     expect(mockFetchVoteDelegations).not.toHaveBeenCalled();
   });
 
-  it("does not treat the identity of a delinquent vote account as a validator", async () => {
-    // Role detection reads only current vote accounts, so matching a delinquent
-    // identity here would let a wallet the UI calls a non-validator sign as one.
-    delegationsOf();
+  it("resolves the identity of a delinquent vote account, which the program lets vote", async () => {
     const voteAccounts = { current: [], delinquent: [account(VOTE_A, WALLET)] };
 
-    await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).rejects.toThrow("No SPL vote account found");
+    await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).resolves.toBe(VOTE_A);
+  });
+
+  it("prefers a validator's current vote account over a delinquent one holding more stake", async () => {
+    const voteAccounts = {
+      current: [account(VOTE_B, WALLET, 1n)],
+      delinquent: [account(VOTE_A, WALLET, 100n)],
+    };
+
+    await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).resolves.toBe(VOTE_B);
+  });
+
+  it("picks the delinquent vote account with the most stake when none is current", async () => {
+    const voteAccounts = {
+      current: [],
+      delinquent: [account(VOTE_A, WALLET, 1n), account(VOTE_B, WALLET, 100n)],
+    };
+
+    await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).resolves.toBe(VOTE_B);
+  });
+
+  it("resolves an accepted delegate of a delinquent vote account", async () => {
+    // The role lookup once read only current vote accounts, so this delegate
+    // was shown the stake override flow and could not support proposals.
+    delegationsOf({ subject: VOTE_A, accepted: true });
+    const voteAccounts = { current: [], delinquent: [account(VOTE_A, "IdentityA")] };
+
+    await expect(resolveSignerVoteAccount(rpc, voteAccounts, WALLET)).resolves.toBe(VOTE_A);
   });
 
   it("resolves an accepted delegate to the vote account it acts for", async () => {

@@ -31,33 +31,63 @@ export class NoVoteAccountError extends Error {
   override name = "NoVoteAccountError";
 }
 
-type VoteAccountKeys = { nodePubkey: string; votePubkey: string };
+/**
+ * Thrown when a wallet was the validator identity of several vote accounts at a
+ * proposal's snapshot: it votes as a validator there, but not for any single
+ * one of them.
+ */
+export class MultipleSnapshotVoteAccountsError extends NoVoteAccountError {}
+
+type VoteAccountKeys = { activatedStake: bigint; nodePubkey: string; votePubkey: string };
 type ClusterVoteAccounts = {
   current: readonly VoteAccountKeys[];
   delinquent: readonly VoteAccountKeys[];
 };
 
 /**
- * Resolves the SPL vote account `signer` acts for, given the cluster's
- * `voteAccounts`: the current vote account whose node identity is `signer`, or
- * otherwise the single vote account, current or delinquent, with an accepted
- * vote delegation naming `signer`. Delegations whose subject is a staker wallet
- * are ignored here. Use it for actions the program authorizes by the vote
- * account's live identity (creating and supporting proposals).
+ * Finds the vote account `signer` acts for, given the cluster's `voteAccounts`:
+ * the one whose node identity is `signer` (a current one if any, otherwise the
+ * delinquent one with the most stake), or else the single vote account, current
+ * or delinquent, with an accepted vote delegation naming `signer`. Delegations
+ * whose subject is a staker wallet are ignored. Returns `null` when neither
+ * applies.
  *
- * @throws If the signer is neither a validator identity nor the accepted
- * delegate of exactly one vote account.
+ * @throws NoVoteAccountError If the signer is not a validator identity and is
+ * the accepted delegate of several vote accounts.
+ */
+export async function findSignerVoteAccount<T extends VoteAccountKeys>(
+  rpc: Rpc<GetProgramAccountsApi>,
+  voteAccounts: { current: readonly T[]; delinquent: readonly T[] },
+  signer: Address,
+): Promise<T | null> {
+  const isOwn = (account: T) => account.nodePubkey === signer;
+  const own =
+    voteAccounts.current.find(isOwn) ??
+    voteAccounts.delinquent.filter(isOwn).sort((a, b) => Number(b.activatedStake - a.activatedStake))[0];
+  if (own) return own;
+
+  const delegated = await resolveDelegatedVoteAccount(rpc, voteAccounts, signer);
+  return (
+    [...voteAccounts.current, ...voteAccounts.delinquent].find(account => account.votePubkey === delegated) ?? null
+  );
+}
+
+/**
+ * Resolves the address of the vote account `signer` acts for, as
+ * {@link findSignerVoteAccount} finds it. Use it for actions the program
+ * authorizes by the vote account's live identity (creating and supporting
+ * proposals).
+ *
+ * @throws NoVoteAccountError If the signer is neither a validator identity nor
+ * the accepted delegate of exactly one vote account.
  */
 export async function resolveSignerVoteAccount(
   rpc: Rpc<GetProgramAccountsApi>,
   voteAccounts: ClusterVoteAccounts,
   signer: Address,
 ): Promise<Address> {
-  const own = voteAccounts.current.find(account => account.nodePubkey === signer);
-  if (own) return own.votePubkey as Address;
-
-  const delegated = await resolveDelegatedVoteAccount(rpc, voteAccounts, signer);
-  if (delegated) return delegated;
+  const account = await findSignerVoteAccount(rpc, voteAccounts, signer);
+  if (account) return account.votePubkey as Address;
   throw new NoVoteAccountError(
     `No SPL vote account found for validator identity ${signer}, and no accepted vote delegation names it`,
   );
@@ -83,7 +113,7 @@ export async function resolveSignerSnapshotVoteAccount(
 ): Promise<Address> {
   if (snapshotVoteAccounts.length === 1) return snapshotVoteAccounts[0];
   if (snapshotVoteAccounts.length > 1) {
-    throw new NoVoteAccountError(
+    throw new MultipleSnapshotVoteAccountsError(
       `Wallet ${signer} was the validator identity of ${snapshotVoteAccounts.length} vote accounts at this proposal's snapshot; voting for several validators from one wallet is not supported here yet`,
     );
   }

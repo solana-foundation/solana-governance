@@ -22,14 +22,13 @@ import {
   useChainVoteAccount,
   useWalletStakeAccounts,
   useVoteDistribution,
-  useWalletRole,
+  useProposalVoter,
   VoteDistribution,
   useVoteOverrideAccounts,
 } from "@/hooks";
-import { hasOnChainValidatorIdentity } from "@/lib/governance/role-detection";
+import { hasOnChainValidatorIdentity, VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
 import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
-import { WalletRole } from "@/types";
 
 import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
@@ -113,7 +112,7 @@ export function OverrideVoteModal({
 
   const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(voteOverrideFilters);
 
-  const { walletRole } = useWalletRole(publicKey);
+  const { data: voter } = useProposalVoter(selectedProposal.id);
 
   const { mutate: castVoteOverride } = useCastVoteOverride();
 
@@ -186,43 +185,49 @@ export function OverrideVoteModal({
       return;
     }
 
-    if (walletRole === WalletRole.NONE || walletRole === WalletRole.VALIDATOR || walletRole === WalletRole.BOTH) {
+    if (!voter) {
+      toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
+      setIsLoading(false);
+      return;
+    }
+    if (voter.isValidator) {
       toast.error("You are not authorized to override vote");
       setIsLoading(false);
-    } else if (walletRole === WalletRole.STAKER) {
-      if (stakeAccounts === undefined) {
-        toast.error("No stake accounts found");
-        setIsLoading(false);
-        return;
-      }
-
-      const stakeAccount = selectedStakeAccount;
-
-      if (stakeAccount === undefined) {
-        toast.error("Not able to determine stake account");
-        setIsLoading(false);
-        return;
-      }
-
-      // The validator vote account is derived server-side from the stake proof's snapshot
-      // delegation inside castVoteOverride, not from the live on-chain delegation, so a
-      // redelegated stake account can still override using its snapshot-time validator.
-      castVoteOverride(
-        {
-          publicKey,
-          proposalId: selectedProposal.id,
-          forVotesBp: voteDistribution.for * 100,
-          againstVotesBp: voteDistribution.against * 100,
-          abstainVotesBp: voteDistribution.abstain * 100,
-          stakeAccount,
-          consensusResult: selectedProposal.consensusResult,
-        },
-        {
-          onSuccess: handleSuccess,
-          onError: handleError,
-        },
-      );
+      return;
     }
+
+    if (stakeAccounts === undefined) {
+      toast.error("No stake accounts found");
+      setIsLoading(false);
+      return;
+    }
+
+    const stakeAccount = selectedStakeAccount;
+
+    if (stakeAccount === undefined) {
+      toast.error("Not able to determine stake account");
+      setIsLoading(false);
+      return;
+    }
+
+    // The validator vote account is derived server-side from the stake proof's snapshot
+    // delegation inside castVoteOverride, not from the live on-chain delegation, so a
+    // redelegated stake account can still override using its snapshot-time validator.
+    castVoteOverride(
+      {
+        publicKey,
+        proposalId: selectedProposal.id,
+        forVotesBp: voteDistribution.for * 100,
+        againstVotesBp: voteDistribution.against * 100,
+        abstainVotesBp: voteDistribution.abstain * 100,
+        stakeAccount,
+        consensusResult: selectedProposal.consensusResult,
+      },
+      {
+        onSuccess: handleSuccess,
+        onError: handleError,
+      },
+    );
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -338,6 +343,7 @@ export function OverrideVoteModal({
             size="lg"
             disabled={
               !selectedProposal.id ||
+              !voter ||
               !isValidDistribution ||
               !isValidStakeAccount ||
               isLoadingChainVoteAccount ||

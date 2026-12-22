@@ -33,15 +33,15 @@ describe("determineWalletRole", () => {
 });
 
 describe("vote path modal selection", () => {
-  it("routes on-chain validators through validator vote modals", () => {
-    expect(getVoteModalNames(chainVoteAccount)).toEqual({
+  it("routes validator votes through validator vote modals", () => {
+    expect(getVoteModalNames(true)).toEqual({
       castModalName: "cast-vote",
       modifyModalName: "modify-vote",
     });
   });
 
-  it("routes wallets without validator identity through stake override modals", () => {
-    expect(getVoteModalNames(null)).toEqual({
+  it("routes staker votes through stake override modals", () => {
+    expect(getVoteModalNames(false)).toEqual({
       castModalName: "override-vote",
       modifyModalName: "modify-override-vote",
     });
