@@ -16,13 +16,10 @@ jest.mock("@/lib/governance/programAccounts", () => ({ fetchVoteDelegations: jes
 const DELEGATE = "SysvarC1ock11111111111111111111111111111111";
 const VOTE_ACCOUNT = "Vote111111111111111111111111111111111111111";
 
-afterEach(() => {
-  focusManager.setFocused(undefined);
-  jest.restoreAllMocks();
-});
+afterEach(() => focusManager.setFocused(undefined));
 
 describe("useChainVoteAccount", () => {
-  it("picks up a delegation accepted elsewhere when the user returns to the tab 30 seconds later", async () => {
+  it("picks up a delegation accepted elsewhere when the user returns to the tab", async () => {
     // The acceptance changes nothing in the query key, so a cached "no vote
     // account" kept the new delegate on the staker path.
     jest.mocked(fetchRawVoteAccounts).mockResolvedValue({
@@ -42,8 +39,6 @@ describe("useChainVoteAccount", () => {
       .mockResolvedValue([
         { data: { subject: VOTE_ACCOUNT, delegate: DELEGATE, delegationAccepted: true } },
       ] as unknown as Awaited<ReturnType<typeof fetchVoteDelegations>>);
-    const later = Date.now() + 31_000;
-    jest.spyOn(Date, "now").mockReturnValue(later);
     act(() => {
       focusManager.setFocused(false);
       focusManager.setFocused(true);

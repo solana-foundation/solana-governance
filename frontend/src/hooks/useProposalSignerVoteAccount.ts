@@ -30,13 +30,11 @@ function useProposalVoterQuery<T>(
   return useQuery({
     queryKey: [GET_PROPOSAL_SIGNER_VOTE_ACCOUNT, endpoint, proposalId, publicKey],
     enabled: connected && !!publicKey && !!proposalId && enabled,
-    // The result depends on vote delegations, which any client can change on-
-    // chain at any time without changing the query key. A short stale time lets
-    // a mount, tab focus or reconnect read them again, so that the wallet is
-    // not left on the validator or stake override path it had before such a
-    // change for long. It is not 0 because the lookup can call
-    // getProgramAccounts, which RPC endpoints rate limit.
-    staleTime: 1000 * 30, // 30 seconds
+    // The result depends on vote delegations, which any client can change
+    // on-chain at any time without changing the query key. 0 re-reads them on
+    // every mount, tab focus and reconnect, so that the wallet is not left on
+    // the validator or stake override path it had before such a change.
+    staleTime: 0,
     select,
     queryFn: async (): Promise<ProposalVoter> => {
       if (!publicKey || !proposalId) throw new Error("Wallet or proposal is missing");
