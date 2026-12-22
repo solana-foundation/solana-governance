@@ -22,7 +22,6 @@ import {
   useChainVoteAccount,
   useWalletStakeAccounts,
   useVoteDistribution,
-  useProposalVoter,
   VoteDistribution,
   useVoteOverrideAccounts,
 } from "@/hooks";
@@ -33,6 +32,7 @@ import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@
 import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
+import { useVotePath } from "./shared/useVotePath";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export type OverrideVoteModalDataProps =
@@ -48,6 +48,7 @@ export type OverrideVoteModalDataProps =
     };
 
 type OverrideVoteModalProps = {
+  canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
 } & OverrideVoteModalDataProps;
@@ -82,6 +83,7 @@ export function OverrideVoteModal({
   proposalId: initialProposalId,
   consensusResult,
   initialVoteDist,
+  canChangeProposal,
   isOpen,
   onClose,
 }: OverrideVoteModalProps) {
@@ -112,7 +114,7 @@ export function OverrideVoteModal({
 
   const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(voteOverrideFilters);
 
-  const { data: voter } = useProposalVoter(selectedProposal.id);
+  const isOnVotePath = useVotePath("override-vote", selectedProposal.id, selectedProposal.consensusResult);
 
   const { mutate: castVoteOverride } = useCastVoteOverride();
 
@@ -185,13 +187,8 @@ export function OverrideVoteModal({
       return;
     }
 
-    if (!voter) {
+    if (!isOnVotePath) {
       toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
-      setIsLoading(false);
-      return;
-    }
-    if (voter.isValidator) {
-      toast.error("You are not authorized to override vote");
       setIsLoading(false);
       return;
     }
@@ -273,7 +270,7 @@ export function OverrideVoteModal({
               <VotingProposalsDropdown
                 value={selectedProposal.id}
                 onValueChange={handleProposalChange}
-                disabled={!!initialProposalId}
+                disabled={!!initialProposalId && !canChangeProposal}
               />
 
               <div className="rounded-lg bg-white/5 p-4">
@@ -343,7 +340,7 @@ export function OverrideVoteModal({
             size="lg"
             disabled={
               !selectedProposal.id ||
-              !voter ||
+              !isOnVotePath ||
               !isValidDistribution ||
               !isValidStakeAccount ||
               isLoadingChainVoteAccount ||

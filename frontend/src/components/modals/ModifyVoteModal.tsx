@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { useModifyVote, useVoteDistribution, useProposalVoter, useHasValidatorVoted, VoteDistribution } from "@/hooks";
+import { useModifyVote, useVoteDistribution, useHasValidatorVoted, VoteDistribution } from "@/hooks";
 import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
 import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
@@ -23,6 +23,7 @@ import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
 import RequirementItem from "./shared/RequirementItem";
+import { useVotePath } from "./shared/useVotePath";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export interface ModifyVoteModalDataProps {
@@ -32,6 +33,7 @@ export interface ModifyVoteModalDataProps {
 }
 
 interface ModifyVoteModalProps extends ModifyVoteModalDataProps {
+  canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -40,6 +42,7 @@ export function ModifyVoteModal({
   proposalId: initialProposalId,
   consensusResult,
   initialVoteDist,
+  canChangeProposal,
   isOpen,
   onClose,
 }: ModifyVoteModalProps) {
@@ -62,7 +65,7 @@ export function ModifyVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: voter } = useProposalVoter(selectedProposal.id);
+  const isOnVotePath = useVotePath("modify-vote", selectedProposal.id, selectedProposal.consensusResult);
 
   const { mutate: modifyVote } = useModifyVote();
 
@@ -120,14 +123,8 @@ export function ModifyVoteModal({
       return;
     }
 
-    if (!voter) {
+    if (!isOnVotePath) {
       toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
-      setIsLoading(false);
-      return;
-    }
-    if (!voter.isValidator) {
-      toast.error("Staker can only cast an override vote");
-      setError("Staker can only cast an override vote");
       setIsLoading(false);
       return;
     }
@@ -188,7 +185,7 @@ export function ModifyVoteModal({
               <VotingProposalsDropdown
                 value={selectedProposal.id}
                 onValueChange={handleProposalChange}
-                disabled={!!initialProposalId}
+                disabled={!!initialProposalId && !canChangeProposal}
               />
 
               <VoteDistributionControls
@@ -227,7 +224,7 @@ export function ModifyVoteModal({
             size="lg"
             disabled={
               !selectedProposal.id ||
-              !voter ||
+              !isOnVotePath ||
               !isValidDistribution ||
               !hasVoted ||
               isFinalized ||

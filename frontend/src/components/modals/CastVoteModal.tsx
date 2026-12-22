@@ -15,14 +15,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  useCastVote,
-  useHasUserVoted,
-  useProposalVotingPower,
-  useVoteDistribution,
-  useProposalVoter,
-  VoteDistribution,
-} from "@/hooks";
+import { useCastVote, useHasUserVoted, useProposalVotingPower, useVoteDistribution, VoteDistribution } from "@/hooks";
 import { formatAddress, formatLamportsDisplay } from "@/lib/governance/formatters";
 import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
@@ -31,6 +24,7 @@ import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
 import RequirementItem from "./shared/RequirementItem";
+import { useVotePath } from "./shared/useVotePath";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 export type CastVoteModalDataProps =
@@ -46,6 +40,7 @@ export type CastVoteModalDataProps =
     };
 
 type CastVoteModalProps = {
+  canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
 } & CastVoteModalDataProps;
@@ -54,6 +49,7 @@ export function CastVoteModal({
   proposalId: initialProposalId,
   consensusResult,
   initialVoteDist,
+  canChangeProposal,
   isOpen,
   onClose,
 }: CastVoteModalProps) {
@@ -76,7 +72,7 @@ export function CastVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: voter } = useProposalVoter(selectedProposal.id);
+  const isOnVotePath = useVotePath("cast-vote", selectedProposal.id, selectedProposal.consensusResult);
 
   const { votingPower, isLoading: isLoadingVotingPower } = useProposalVotingPower(selectedProposal.id);
 
@@ -134,14 +130,8 @@ export function CastVoteModal({
       return;
     }
 
-    if (!voter) {
+    if (!isOnVotePath) {
       toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
-      setIsLoading(false);
-      return;
-    }
-    if (!voter.isValidator) {
-      toast.error("Staker can only cast an override vote");
-      setError("Staker can only cast an override vote");
       setIsLoading(false);
       return;
     }
@@ -201,7 +191,7 @@ export function CastVoteModal({
               <VotingProposalsDropdown
                 value={selectedProposal.id}
                 onValueChange={handleProposalChange}
-                disabled={!!initialProposalId}
+                disabled={!!initialProposalId && !canChangeProposal}
               />
 
               {/* Voting Info */}
@@ -264,7 +254,12 @@ export function CastVoteModal({
             form="cast-vote-form"
             size="lg"
             disabled={
-              !selectedProposal.id || !voter || !isValidDistribution || hasVoted || isLoading || isLoadingHasVoted
+              !selectedProposal.id ||
+              !isOnVotePath ||
+              !isValidDistribution ||
+              hasVoted ||
+              isLoading ||
+              isLoadingHasVoted
             }
             onClick={handleSubmit}
             variant="gradient"

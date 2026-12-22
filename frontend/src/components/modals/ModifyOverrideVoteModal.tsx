@@ -17,13 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { GetVoteOverrideFilters } from "@/data";
 import { bigintToSafeNumber } from "@/helpers/bigint";
-import {
-  useVoteDistribution,
-  useProposalVoter,
-  VoteDistribution,
-  useWalletStakeAccounts,
-  useVoteOverrideAccounts,
-} from "@/hooks";
+import { useVoteDistribution, VoteDistribution, useWalletStakeAccounts, useVoteOverrideAccounts } from "@/hooks";
 import { useModifyVoteOverride } from "@/hooks";
 import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
@@ -32,11 +26,13 @@ import { isWalletSigningCancellation, WALLET_SIGNING_CANCELLED_MESSAGE } from "@
 import { StakeAccountsDropdown } from "../StakeAccountsDropdown";
 import { VotingProposalsDropdown } from "../VotingProposalsDropdown";
 import ErrorMessage from "./shared/ErrorMessage";
+import { useVotePath } from "./shared/useVotePath";
 import { VoteDistributionControls } from "./shared/VoteDistributionControls";
 
 interface OverrideVoteModalProps {
   proposalId?: string;
   consensusResult?: Address;
+  canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -70,6 +66,7 @@ function buildVoteOverrideFilters(
 export function ModifyOverrideVoteModal({
   proposalId: initialProposalId,
   consensusResult,
+  canChangeProposal,
   isOpen,
   onClose,
 }: OverrideVoteModalProps) {
@@ -97,7 +94,7 @@ export function ModifyOverrideVoteModal({
 
   const { data: stakeAccounts } = useWalletStakeAccounts(publicKey);
 
-  const { data: voter } = useProposalVoter(selectedProposal.id);
+  const isOnVotePath = useVotePath("modify-override-vote", selectedProposal.id, selectedProposal.consensusResult);
 
   const voteOverrideFilters = buildVoteOverrideFilters(selectedProposal.id, publicKey ?? null);
 
@@ -180,13 +177,8 @@ export function ModifyOverrideVoteModal({
       return;
     }
 
-    if (!voter) {
+    if (!isOnVotePath) {
       toast.error(VOTE_PATH_UNKNOWN_MESSAGE);
-      setIsLoading(false);
-      return;
-    }
-    if (voter.isValidator) {
-      toast.error("You are not authorized to override vote");
       setIsLoading(false);
       return;
     }
@@ -264,7 +256,7 @@ export function ModifyOverrideVoteModal({
               <VotingProposalsDropdown
                 value={selectedProposal.id}
                 onValueChange={handleProposalChange}
-                disabled={!!initialProposalId}
+                disabled={!!initialProposalId && !canChangeProposal}
               />
 
               {/* Stake Account Selection */}
@@ -308,7 +300,9 @@ export function ModifyOverrideVoteModal({
           <AppButton
             form="cast-vote-staker-form"
             size="lg"
-            disabled={!selectedProposal.id || !voter || !isValidDistribution || !isValidStakeAccount || isLoading}
+            disabled={
+              !selectedProposal.id || !isOnVotePath || !isValidDistribution || !isValidStakeAccount || isLoading
+            }
             onClick={handleSubmit}
             variant="gradient"
             text={isLoading ? "Modifying..." : "Modify Vote"}

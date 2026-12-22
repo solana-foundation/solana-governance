@@ -23,6 +23,11 @@ export type ModalType =
   | "modify-override-vote"
   | "settings";
 
+interface SwitchableVoteModalData {
+  /** Lets the proposal be changed although one is preselected. */
+  canChangeProposal?: boolean;
+}
+
 // NOTE: proposalId is the proposal's public key
 interface ModalDataMap {
   "support-proposal": {
@@ -33,26 +38,30 @@ interface ModalDataMap {
     proposalId: string;
     currentDescription: string;
   };
-  "cast-vote": CastVoteModalDataProps;
-  "override-vote": OverrideVoteModalDataProps;
-  "modify-vote":
-    | {
-        proposalId?: undefined;
-        consensusResult?: undefined;
-      }
-    | {
-        proposalId: string;
-        consensusResult: Address;
-      };
-  "modify-override-vote":
-    | {
-        proposalId?: undefined;
-        consensusResult?: undefined;
-      }
-    | {
-        proposalId: string;
-        consensusResult: Address;
-      };
+  "cast-vote": CastVoteModalDataProps & SwitchableVoteModalData;
+  "override-vote": OverrideVoteModalDataProps & SwitchableVoteModalData;
+  "modify-vote": SwitchableVoteModalData &
+    (
+      | {
+          proposalId?: undefined;
+          consensusResult?: undefined;
+        }
+      | {
+          proposalId: string;
+          consensusResult: Address;
+        }
+    );
+  "modify-override-vote": SwitchableVoteModalData &
+    (
+      | {
+          proposalId?: undefined;
+          consensusResult?: undefined;
+        }
+      | {
+          proposalId: string;
+          consensusResult: Address;
+        }
+    );
   settings: Record<string, never>;
 }
 

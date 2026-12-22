@@ -10,13 +10,15 @@ import { WALLET_SIGNING_CANCELLED_MESSAGE } from "@/lib/walletSigning";
 import { CastVoteModal } from "../CastVoteModal";
 
 const mockCastVote = jest.fn();
+const mockOpenModal = jest.fn();
+let mockIsValidator = true;
 // Stable across renders: the modal resets itself whenever this identity changes.
 const mockResetDistribution = jest.fn();
 
 jest.mock("@/hooks", () => ({
   useCastVote: () => ({ mutate: mockCastVote }),
   useHasUserVoted: () => ({ data: false, isLoading: false }),
-  useProposalVoter: () => ({ data: { isValidator: true } }),
+  useProposalVoter: () => ({ data: { isValidator: mockIsValidator } }),
   useProposalVotingPower: () => ({ isLoading: false, votingPower: 1_000_000_000n }),
   useVoteDistribution: () => ({
     distribution: { abstain: 0, against: 0, for: 100 },
@@ -28,6 +30,7 @@ jest.mock("@/hooks", () => ({
   }),
   VOTE_OPTIONS: ["for", "against", "abstain"],
 }));
+jest.mock("@/contexts/ModalContext", () => ({ useModal: () => ({ openModal: mockOpenModal }) }));
 jest.mock("@solana/connector/react", () => ({
   useConnector: () => ({ account: "SysvarC1ock11111111111111111111111111111111" }),
 }));
@@ -37,22 +40,23 @@ jest.mock("sonner", () => ({
 }));
 jest.mock("@sentry/nextjs", () => ({ captureException: jest.fn() }));
 
+const PROPOSAL = "SysvarRent111111111111111111111111111111111";
+const CONSENSUS_RESULT = "Config1111111111111111111111111111111111111" as Address;
+
+function renderModal() {
+  render(<CastVoteModal consensusResult={CONSENSUS_RESULT} isOpen onClose={jest.fn()} proposalId={PROPOSAL} />);
+}
+
 /** Submits the vote and has the mutation fail with `error`. */
 function castVoteFailingWith(error: Error) {
   mockCastVote.mockImplementation((_input, { onError }) => onError(error));
-  render(
-    <CastVoteModal
-      consensusResult={"Config1111111111111111111111111111111111111" as Address}
-      isOpen
-      onClose={jest.fn()}
-      proposalId="SysvarRent111111111111111111111111111111111"
-    />,
-  );
+  renderModal();
   fireEvent.click(screen.getByRole("button", { name: "Cast Vote" }));
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockIsValidator = true;
   jest.spyOn(console, "log").mockImplementation(() => {});
 });
 
@@ -91,5 +95,22 @@ describe("CastVoteModal when the vote fails", () => {
 
     expect(screen.getByText("Transaction failed: Voting on proposal not yet started")).toBeInTheDocument();
     expect(captureException).toHaveBeenCalledWith(failure);
+  });
+});
+
+describe("CastVoteModal on a proposal the wallet can only override", () => {
+  it("hands over to the stake override modal instead of offering a validator vote", () => {
+    // The dashboard picks a modal from the live role, which differs from the
+    // proposal's snapshot after a validator changes node identity.
+    mockIsValidator = false;
+
+    renderModal();
+
+    expect(mockOpenModal).toHaveBeenCalledWith("override-vote", {
+      canChangeProposal: true,
+      consensusResult: CONSENSUS_RESULT,
+      proposalId: PROPOSAL,
+    });
+    expect(screen.getByRole("button", { name: "Cast Vote" })).toBeDisabled();
   });
 });
