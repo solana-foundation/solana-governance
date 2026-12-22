@@ -16,6 +16,12 @@ const PUBLIC_RPC_URLS: [(&str, &str); 3] = [
     ("devnet", DEFAULT_DEVNET_RPC_URL),
 ];
 
+const GENESIS_HASHES: [(&str, &str); 3] = [
+    ("mainnet", "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"),
+    ("testnet", "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY"),
+    ("devnet", "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"),
+];
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum UserType {
     Validator,
@@ -181,5 +187,37 @@ pub fn resolve_rpc_url(network: &str, saved_rpc_url: Option<&str>) -> Result<Str
              --rpc-url to choose the endpoint for this command."
         )),
         None => Ok(rpc_url.to_string()),
+    }
+}
+
+/// Checks the genesis hash reported by an RPC endpoint against `network`.
+///
+/// It is an error if `genesis_hash` is that of mainnet, testnet or devnet and `network` names a
+/// different one. Any other cluster, such as a local validator, is accepted on every network.
+pub fn check_genesis_hash(network: &str, genesis_hash: &str) -> Result<()> {
+    let other_cluster = GENESIS_HASHES
+        .iter()
+        .find(|(name, hash)| genesis_hash == *hash && !network.eq_ignore_ascii_case(name));
+    // The message omits the RPC URL, which can carry a provider's API key.
+    match other_cluster {
+        Some((cluster, _)) => Err(anyhow!(
+            "The network is '{network}', but the RPC serves {cluster}. Nothing was sent. Use an \
+             RPC endpoint for {network}, or pass --network {cluster} if you meant {cluster}."
+        )),
+        None => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matching_and_unrecognized_clusters_are_accepted() {
+        let devnet = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+        assert!(check_genesis_hash("devnet", devnet).is_ok());
+        assert!(check_genesis_hash("mainnet", devnet).is_err());
+        // A local validator generates its own genesis hash.
+        assert!(check_genesis_hash("testnet", "11111111111111111111111111111111").is_ok());
     }
 }

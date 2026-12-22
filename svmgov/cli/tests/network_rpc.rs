@@ -1,7 +1,10 @@
 use std::{
     fs,
+    io::{BufRead, BufReader, Read, Write},
+    net::TcpListener,
     path::Path,
     process::{Command, Output},
+    thread,
 };
 
 fn svmgov(home: &Path, args: &[&str]) -> Output {
@@ -68,4 +71,50 @@ operator_api_url = ""
         stdout(&svmgov(home.path(), &["config", "get", "rpc-url"])).trim(),
         "rpc-url = https://api.devnet.solana.com"
     );
+}
+
+/// Starts an RPC server that answers one request with `genesis_hash`, and returns its URL.
+fn rpc_with_genesis_hash(genesis_hash: &'static str) -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        let mut reader = BufReader::new(stream);
+        let mut content_length = 0;
+        loop {
+            let mut header = String::new();
+            reader.read_line(&mut header).unwrap();
+            if header.trim().is_empty() {
+                break;
+            }
+            if let Some(value) = header.to_ascii_lowercase().strip_prefix("content-length:") {
+                content_length = value.trim().parse().unwrap();
+            }
+        }
+        reader.read_exact(&mut vec![0; content_length]).unwrap();
+
+        let body = format!(r#"{{"jsonrpc":"2.0","id":0,"result":"{genesis_hash}"}}"#);
+        write!(
+            reader.get_mut(),
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
+    });
+    url
+}
+
+/// A provider URL such as Helius's cannot be matched to a network by name.
+#[test]
+fn signing_is_refused_when_a_custom_rpc_serves_another_cluster() {
+    let home = tempfile::tempdir().unwrap();
+    let rpc_url = rpc_with_genesis_hash("5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d");
+
+    let output = svmgov(
+        home.path(),
+        &["--network", "devnet", "--rpc-url", &rpc_url, "init-index"],
+    );
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("the RPC serves mainnet"), "{stderr}");
 }

@@ -9,7 +9,7 @@ use clap::{Parser, Subcommand};
 use solana_pubkey::Pubkey;
 use solana_rpc_client::nonblocking::rpc_client::RpcClient;
 
-use config::{Config, resolve_rpc_url};
+use config::{Config, check_genesis_hash, resolve_rpc_url};
 use constants::*;
 use utils::{
     commands,
@@ -871,6 +871,38 @@ fn squads_refusal_for(command: &Commands) -> Option<String> {
     ))
 }
 
+/// Returns whether `command` can submit a transaction to the cluster.
+fn sends_transaction(command: &Commands) -> bool {
+    // Exhaustive, so a new command has to be classified here.
+    match command {
+        Commands::CreateProposal { .. }
+        | Commands::UpdateProposalDescription { .. }
+        | Commands::SupportProposal { .. }
+        | Commands::CastVote { .. }
+        | Commands::ModifyVote { .. }
+        | Commands::DelegateVote { .. }
+        | Commands::AcceptVoteDelegation { .. }
+        | Commands::RemoveVoteDelegation { .. }
+        | Commands::CastVoteOverride { .. }
+        | Commands::ModifyVoteOverride { .. }
+        | Commands::InitGlobalConfig { .. }
+        | Commands::UpdateGlobalConfig { .. }
+        | Commands::NominateAdmin { .. }
+        | Commands::AcceptAdmin
+        | Commands::InitIndex { .. }
+        | Commands::FinalizeProposal { .. }
+        | Commands::RetallySupport { .. }
+        | Commands::MigrateVoteRecords { .. } => true,
+        Commands::Proposal { .. }
+        | Commands::ListProposals { .. }
+        | Commands::VoteBreakdown { .. }
+        | Commands::ShowGlobalConfig { .. }
+        | Commands::ShowVoteDelegation { .. }
+        | Commands::Init
+        | Commands::Config { .. } => false,
+    }
+}
+
 async fn handle_command(cli: Cli) -> Result<()> {
     // Load config and merge with CLI args
     let config = Config::load().unwrap_or_default();
@@ -892,6 +924,20 @@ async fn handle_command(cli: Cli) -> Result<()> {
         if let Some(msg) = squads_refusal_for(&cli.command) {
             return Err(anyhow!(msg));
         }
+    }
+
+    // A custom RPC URL does not say which cluster it serves, so ask before signing anything.
+    if sends_transaction(&cli.command) {
+        let rpc = RpcClient::new(
+            cli.rpc_url
+                .clone()
+                .unwrap_or_else(|| DEFAULT_RPC_URL.to_string()),
+        );
+        let genesis_hash = rpc
+            .get_genesis_hash()
+            .await
+            .map_err(|e| anyhow!("Failed to read the RPC's genesis hash: {e}"))?;
+        check_genesis_hash(&network, &genesis_hash.to_string())?;
     }
 
     // Resolve only commands that submit Squads transactions. Read-only commands

@@ -67,6 +67,8 @@ Resolution order: **explicit flags → environment variables → config file →
 
 The networks are `mainnet`, `testnet` and `devnet`. Without `--rpc-url` or `SVMGOV_RPC`, `svmgov` uses the saved `rpc_url`, or the network's public endpoint if none is saved. It refuses to run if the saved `rpc_url` is the public endpoint of a different network; `svmgov config set network <NETWORK>` saves a matching pair.
 
+A custom endpoint, such as a provider URL, can be saved with `svmgov config set rpc-url <URL>` or passed with `--rpc-url`. Before a command that sends a transaction, `svmgov` asks the endpoint for its genesis hash and stops if it is mainnet, testnet or devnet and you selected a different one. Pass `--network` with `--rpc-url` to work on a network other than the configured one. A local validator is accepted on any network.
+
 The default operator API does not serve `devnet` proofs, so commands that fetch Merkle proofs on devnet need your own `operator_api_url`.
 
 ## Configuration File
