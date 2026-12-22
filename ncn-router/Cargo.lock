@@ -1670,6 +1670,7 @@ dependencies = [
 name = "ncn-route"
 version = "0.6.0-40200"
 dependencies = [
+ "base64",
  "borsh",
  "bs58",
  "chrono",
