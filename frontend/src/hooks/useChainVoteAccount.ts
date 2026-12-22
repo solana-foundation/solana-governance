@@ -16,12 +16,13 @@ export const useChainVoteAccount = (userPubKey: string | undefined) => {
   const queryClient = useQueryClient();
 
   return useQuery({
-    // The result depends on vote delegations, which any client can change
-    // on-chain at any time without changing the query key. 0 re-reads them on
-    // every mount, tab focus and reconnect, so that a new delegate is not left
-    // treated as a staker, and a removed one is not still offered validator
-    // actions.
-    staleTime: 0,
+    // The result depends on vote delegations, which any client can change on-
+    // chain at any time without changing the query key. A short stale time lets
+    // a mount, tab focus or reconnect read them again, so that a new delegate
+    // is not left treated as a staker, and a removed one is not still offered
+    // validator actions, for long. It is not 0 because the lookup can call
+    // getProgramAccounts, which RPC endpoints rate limit.
+    staleTime: 1000 * 30, // 30 seconds
     enabled: !!userPubKey,
     queryKey: ["chain_vote_account", endpoint, userPubKey],
     queryFn: async (): Promise<ChainVoteAccountData | null> => {
