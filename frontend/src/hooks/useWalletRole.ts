@@ -4,6 +4,7 @@ import { determineWalletRole, getDefaultView } from "@/lib/governance/role-detec
 import { WalletRole, type ViewType } from "@/types";
 
 import { useChainVoteAccount } from "./useChainVoteAccount";
+import { useOverrideStakeAccounts } from "./useOverrideStakeAccounts";
 import { useVoterWalletSummary } from "./useVoterWalletSummary";
 
 interface UseWalletRoleReturn {
@@ -21,16 +22,20 @@ export function useWalletRole(userPubKey: string | undefined): UseWalletRoleRetu
 
   const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(userPubKey);
 
-  const isLoading = isLoadingWalletSummary || isLoadingChainVoteAccount;
+  // A validator needs the staker view to override for stakers who delegated to it.
+  const { hasDelegatedStake, isLoading: isLoadingDelegatedStake } = useOverrideStakeAccounts(userPubKey);
+
+  const isLoading = isLoadingWalletSummary || isLoadingChainVoteAccount || isLoadingDelegatedStake;
 
   useEffect(() => {
     if (isLoading || data === undefined) return;
 
-    const role = determineWalletRole(data.stake_accounts, data.vote_accounts, chainVoteAccount);
+    const stake = hasDelegatedStake ? [...(data.stake_accounts ?? []), "delegated"] : data.stake_accounts;
+    const role = determineWalletRole(stake, data.vote_accounts, chainVoteAccount);
 
     setWalletRole(role);
     setSelectedView(getDefaultView(role));
-  }, [isLoading, data, chainVoteAccount]);
+  }, [isLoading, data, chainVoteAccount, hasDelegatedStake]);
 
   return { walletRole, selectedView, setSelectedView, isLoading };
 }

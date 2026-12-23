@@ -13,12 +13,12 @@ export type OverrideStakeAccount = StakeAccountData & {
 
 function combineStakeAccounts(votingWallets: string[], results: UseQueryResult<StakeAccountData[]>[]) {
   return {
-    // Stays undefined until the connected wallet's own accounts have loaded.
-    data:
-      results[0]?.data &&
-      results.flatMap(({ data = [] }, i): OverrideStakeAccount[] =>
-        data.map(account => ({ ...account, votingWallet: votingWallets[i] })),
-      ),
+    // One wallet's failed or pending lookup must not hide the others' accounts.
+    data: results.some(result => result.data)
+      ? results.flatMap(({ data = [] }, i): OverrideStakeAccount[] =>
+          data.map(account => ({ ...account, votingWallet: votingWallets[i] })),
+        )
+      : undefined,
     isLoading: results.some(result => result.isLoading),
     isError: results.some(result => result.isError),
   };
@@ -34,7 +34,9 @@ function combineStakeAccounts(votingWallets: string[], results: UseQueryResult<S
  * the delegate who signed it. It also includes the subjects of validator
  * delegations, which normally own no stake accounts.
  *
- * `isError` is `true` when the delegations or any wallet's stake accounts could
+ * `data` holds the accounts loaded so far, and is `undefined` when no wallet's
+ * lookup has succeeded. `hasDelegatedStake` is `true` when one of them has
+ * stake and belongs to a wallet other than `wallet`. `isError` is `true` when the delegations or any wallet's stake accounts could
  * not be loaded, in which case `data` may be missing accounts.
  */
 export function useOverrideStakeAccounts(wallet: string | undefined) {
@@ -58,6 +60,9 @@ export function useOverrideStakeAccounts(wallet: string | undefined) {
 
   return {
     data: stakeAccounts.data,
+    hasDelegatedStake: !!stakeAccounts.data?.some(
+      account => account.votingWallet !== wallet && account.activeStake > 0n,
+    ),
     votingWallets,
     isLoading: delegations.isLoading || stakeAccounts.isLoading,
     isError: delegations.isError || stakeAccounts.isError,

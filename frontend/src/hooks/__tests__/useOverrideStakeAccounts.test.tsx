@@ -46,4 +46,24 @@ describe("useOverrideStakeAccounts", () => {
     expect(result.current.data?.[0]).toMatchObject({ stakeAccount: `stake of ${STAKER}`, votingWallet: STAKER });
     expect(result.current.votingWallets).toEqual([DELEGATE, STAKER]);
   });
+
+  it("keeps delegated accounts when the delegate's own stake lookup fails", async () => {
+    jest
+      .mocked(fetchVoteDelegations)
+      .mockResolvedValue([delegation(STAKER, true)] as unknown as Awaited<ReturnType<typeof fetchVoteDelegations>>);
+    jest.mocked(getWalletStakeAccounts).mockImplementation(async (_endpoint, owner) => {
+      if (owner === DELEGATE) throw new Error("RPC unavailable");
+      return [{ id: "0", stakeAccount: `stake of ${owner}`, activeStake: 1n, voteAccount: "vote" }];
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useOverrideStakeAccounts(DELEGATE), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    expect(result.current.hasDelegatedStake).toBe(true);
+  });
 });

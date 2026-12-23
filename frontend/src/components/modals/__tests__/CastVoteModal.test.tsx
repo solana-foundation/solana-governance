@@ -16,6 +16,7 @@ let mockVoter: { isValidator: boolean } | undefined;
 jest.mock("@/hooks", () => ({
   useCastVote: () => ({ mutate: mockCastVote }),
   useHasUserVoted: () => ({ data: false, isLoading: false }),
+  useOverrideStakeAccounts: () => ({ hasDelegatedStake: false, isLoading: false }),
   useProposalVoter: () => ({ data: mockVoter }),
   useProposalVotingPower: () => ({ isLoading: false, votingPower: 1_000_000_000n }),
   useVoteDistribution: jest.requireActual("@/hooks/useVoteDistribution").useVoteDistribution,
