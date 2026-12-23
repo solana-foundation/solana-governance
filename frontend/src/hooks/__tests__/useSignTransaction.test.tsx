@@ -114,6 +114,23 @@ describe("useSignTransaction", () => {
     expect(rpc.getSignatureStatuses).toHaveBeenCalled();
   });
 
+  it("resolves when the send response is lost but the transaction confirmed", async () => {
+    // The RPC proxy answers 502 when its upstream times out, which used to be
+    // reported as a failure even though the transaction could have landed.
+    useRpc({
+      sendTransaction: () =>
+        Promise.reject(
+          new SolanaError(SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR, {
+            headers: new Headers(),
+            message: "Bad Gateway",
+            statusCode: 502,
+          }),
+        ),
+    });
+
+    await expect(signAndSend()).resolves.toEqual(expect.any(String));
+  });
+
   it("sends v1 with resource limits sized by simulation when the wallet can sign v1", async () => {
     const rpc = useRpc({});
 

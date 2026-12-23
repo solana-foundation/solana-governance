@@ -151,9 +151,19 @@ export async function POST(request: NextRequest) {
     }
 
     const policy = getRpcCachePolicy(rpcRequest.method);
-    const result = policy
-      ? await callCachedUpstream(clusterParam, rpcRequest.method, rpcRequest.params, policy)
-      : await callUpstream(clusterParam, rpcRequest.method, rpcRequest.params);
+    let result: JsonValue;
+    try {
+      result = policy
+        ? await callCachedUpstream(clusterParam, rpcRequest.method, rpcRequest.params, policy)
+        : await callUpstream(clusterParam, rpcRequest.method, rpcRequest.params);
+    } catch (error) {
+      // After a timeout or a lost upstream response the transaction may still
+      // land, so cached reads are dropped as they are for a successful send.
+      if (rpcRequest.method === "sendTransaction" && !(error instanceof RpcUpstreamError)) {
+        revalidateTag(`rpc:${clusterParam}`, "max");
+      }
+      throw error;
+    }
 
     if (rpcRequest.method === "sendTransaction") {
       revalidateTag(`rpc:${clusterParam}`, "max");
