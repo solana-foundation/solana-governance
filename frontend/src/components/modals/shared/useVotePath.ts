@@ -1,8 +1,9 @@
+import { useConnector } from "@solana/connector/react";
 import type { Address } from "@solana/kit";
 import { useEffect } from "react";
 
 import { useModal } from "@/contexts/ModalContext";
-import { useProposalVoter, type VoteDistribution } from "@/hooks";
+import { useOverrideStakeAccounts, useProposalVoter, type VoteDistribution } from "@/hooks";
 
 const VOTE_MODALS = {
   "cast-vote": { forValidator: true, counterpart: "override-vote" },
@@ -22,6 +23,9 @@ const VOTE_MODALS = {
  * - Otherwise as a staker, overriding its validator's vote for its own stake.
  *   It uses `override-vote` and `modify-override-vote`.
  *
+ * A validator that stakers have delegated their override vote to votes both
+ * ways, so it is left on `override-vote` and `modify-override-vote`.
+ *
  * If `modal` belongs to the other group, this opens the matching one (cast for
  * cast, modify for modify) with the same proposal and `distribution`, and lets
  * the user still change the proposal there.
@@ -33,7 +37,9 @@ const VOTE_MODALS = {
  * @param distribution The for, against and abstain percentages entered so far.
  * @returns `true` if the wallet can submit from `modal`. `false` if it must use
  * the other group's modal, or if that is not known yet: no proposal is selected,
- * no wallet is connected, or the lookup is still loading or has failed.
+ * no wallet is connected, or the lookup is still loading or has failed. For a
+ * validator on a stake override modal, it is also `false` while delegated stake
+ * is still loading.
  */
 export function useVotePath(
   modal: keyof typeof VOTE_MODALS,
@@ -44,10 +50,15 @@ export function useVotePath(
   const { openModal } = useModal();
   const { data: voter } = useProposalVoter(proposalId);
   const { forValidator, counterpart } = VOTE_MODALS[modal];
-  const isOtherPath = !!voter && voter.isValidator !== forValidator;
+  const { account } = useConnector();
+  const delegated = useOverrideStakeAccounts(forValidator ? undefined : (account ?? undefined));
+  const isValidatorOnOverride = !forValidator && !!voter?.isValidator;
+  const isAwaitingStake = isValidatorOnOverride && delegated.isLoading;
+  const isOtherPath =
+    !!voter && voter.isValidator !== forValidator && !(isValidatorOnOverride && delegated.hasDelegatedStake);
 
   useEffect(() => {
-    if (isOtherPath && proposalId && consensusResult) {
+    if (isOtherPath && !isAwaitingStake && proposalId && consensusResult) {
       openModal(counterpart, {
         proposalId,
         consensusResult,
@@ -55,7 +66,7 @@ export function useVotePath(
         canChangeProposal: true,
       });
     }
-  }, [isOtherPath, proposalId, consensusResult, distribution, counterpart, openModal]);
+  }, [isOtherPath, isAwaitingStake, proposalId, consensusResult, distribution, counterpart, openModal]);
 
-  return !!voter && !isOtherPath;
+  return !!voter && !isOtherPath && !isAwaitingStake;
 }

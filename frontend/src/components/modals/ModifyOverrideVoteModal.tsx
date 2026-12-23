@@ -15,9 +15,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { GetVoteOverrideFilters } from "@/data";
 import { bigintToSafeNumber } from "@/helpers/bigint";
-import { useVoteDistribution, VoteDistribution, useWalletStakeAccounts, useVoteOverrideAccounts } from "@/hooks";
+import { useVoteDistribution, VoteDistribution, useOverrideStakeAccounts, useProposalVoteOverrides } from "@/hooks";
 import { useModifyVoteOverride } from "@/hooks";
 import { VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
@@ -36,32 +35,6 @@ interface OverrideVoteModalProps {
   canChangeProposal?: boolean;
   isOpen: boolean;
   onClose: () => void;
-}
-
-/**
- * Builds vote override filters for a specific proposal and delegator
- */
-function buildVoteOverrideFilters(
-  proposalPublicKey: string | undefined,
-  delegatorPublicKey: string | null,
-): GetVoteOverrideFilters {
-  const filters: GetVoteOverrideFilters = [];
-
-  if (proposalPublicKey) {
-    filters.push({
-      name: "proposal" as const,
-      value: proposalPublicKey,
-    });
-  }
-
-  if (delegatorPublicKey) {
-    filters.push({
-      name: "delegator" as const,
-      value: delegatorPublicKey,
-    });
-  }
-
-  return filters;
 }
 
 export function ModifyOverrideVoteModal({
@@ -94,7 +67,7 @@ export function ModifyOverrideVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: stakeAccounts } = useWalletStakeAccounts(publicKey);
+  const { data: stakeAccounts, votingWallets } = useOverrideStakeAccounts(publicKey);
 
   const isOnVotePath = useVotePath(
     "modify-override-vote",
@@ -103,12 +76,7 @@ export function ModifyOverrideVoteModal({
     distribution,
   );
 
-  const voteOverrideFilters = buildVoteOverrideFilters(selectedProposal.id, publicKey ?? null);
-
-  const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(
-    voteOverrideFilters,
-    voteOverrideFilters.length > 0, // at least one filter is required
-  );
+  const voteOverrideAccounts = useProposalVoteOverrides(selectedProposal.id, votingWallets);
 
   const { mutate: modifyVoteOverride } = useModifyVoteOverride();
 
