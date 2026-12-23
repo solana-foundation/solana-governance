@@ -50,6 +50,9 @@ const CONFIRMED = {
 
 const request = (response: () => Promise<unknown>) => jest.fn(() => ({ send: response }));
 
+const httpError = (statusCode: number, message: string) =>
+  new SolanaError(SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR, { headers: new Headers(), message, statusCode });
+
 /** Installs the RPC the hook creates for the selected endpoint. */
 function useRpc(overrides: {
   getSignatureStatuses?: () => Promise<unknown>;
@@ -114,6 +117,26 @@ describe("useSignTransaction", () => {
     expect(rpc.getSignatureStatuses).toHaveBeenCalled();
   });
 
+  it.each([
+    // The RPC proxy answers 502 when its upstream times out, which used to be
+    // reported as a failure even though the transaction could have landed.
+    ["the RPC proxy answers 502", httpError(502, "Bad Gateway")],
+    ["the connection drops", new TypeError("Failed to fetch")],
+  ])("resolves a confirmed transaction when %s on send", async (_case, sendError) => {
+    useRpc({ sendTransaction: () => Promise.reject(sendError) });
+
+    await expect(signAndSend()).resolves.toEqual(expect.any(String));
+  });
+
+  it("fails a rate-limited send without waiting for the transaction", async () => {
+    // A refused transaction never confirms, so polling for it would only hold
+    // the error back until the blockhash expires.
+    const rpc = useRpc({ sendTransaction: () => Promise.reject(httpError(429, "Too Many Requests")) });
+
+    await expect(signAndSend()).rejects.toThrow("rate limiting");
+    expect(rpc.getSignatureStatuses).not.toHaveBeenCalled();
+  });
+
   it("sends v1 with resource limits sized by simulation when the wallet can sign v1", async () => {
     const rpc = useRpc({});
 
@@ -170,7 +193,7 @@ describe("useSignTransaction", () => {
   });
 
   it("explains a simulation failure in the program's own words", async () => {
-    useRpc({
+    const rpc = useRpc({
       sendTransaction: () =>
         Promise.reject(
           jest.requireActual("@solana/kit").getSolanaErrorFromJsonRpcError({
@@ -187,6 +210,7 @@ describe("useSignTransaction", () => {
     });
 
     await expect(signAndSend()).rejects.toThrow("Transaction failed: Validator has already voted");
+    expect(rpc.getSignatureStatuses).not.toHaveBeenCalled();
   });
 
   it("does not send a transaction that a different account signed", async () => {
@@ -225,14 +249,7 @@ describe("useSignTransaction", () => {
       // and used to replace this message with "Transaction failed (Solana
       // error #8100002)", inviting a retry of a vote that may have landed.
       const rpc = useRpc({
-        getSignatureStatuses: () =>
-          Promise.reject(
-            new SolanaError(SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR, {
-              headers: new Headers(),
-              message: "Too Many Requests",
-              statusCode: 429,
-            }),
-          ),
+        getSignatureStatuses: () => Promise.reject(httpError(429, "Too Many Requests")),
       });
 
       const outcome = signAndSend().catch((error: unknown) => error);

@@ -14,7 +14,7 @@ import {
 import { useCallback, useMemo } from "react";
 
 import { useEndpoint } from "@/contexts/EndpointContext";
-import { confirmTransactionByPolling } from "@/lib/confirmTransaction";
+import { confirmTransactionByPolling, isSendRejection } from "@/lib/confirmTransaction";
 import { rethrowAsTransactionFailure } from "@/lib/transactionErrors";
 import { buildTransactionMessage } from "@/lib/transactionMessage";
 import { assertSignedByAccount } from "@/lib/walletSigning";
@@ -35,6 +35,11 @@ import { assertSignedByAccount } from "@/lib/walletSigning";
  *
  * A transaction that fails simulation or execution rejects with a
  * `TransactionFailedError` whose message states the reason.
+ *
+ * When the send request fails without the RPC refusing the transaction, such as
+ * on a timeout, `signAndSend` waits for the transaction anyway. It resolves if
+ * the transaction confirms, and otherwise rejects once the blockhash expires or
+ * with a `TransactionOutcomeUnknownError` if the RPC stays unreachable.
  */
 export function useSignTransaction() {
   const { endpointUrl } = useEndpoint();
@@ -78,7 +83,13 @@ export function useSignTransaction() {
       await assertSignedByAccount(signed, signer.address);
       const signature = getSignatureFromTransaction(signed);
       try {
-        await sendTransactionWithoutConfirmingFactory({ rpc })(signed, { commitment: "confirmed" });
+        try {
+          await sendTransactionWithoutConfirmingFactory({ rpc })(signed, { commitment: "confirmed" });
+        } catch (error) {
+          // Reporting a lost response as a failure would invite the user to
+          // retry, and a retried proposal is created a second time.
+          if (isSendRejection(error)) throw error;
+        }
         await confirmTransactionByPolling(rpc, signature, latestBlockhash.lastValidBlockHeight);
       } catch (error) {
         rethrowAsTransactionFailure(error);

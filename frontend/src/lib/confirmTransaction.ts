@@ -1,6 +1,8 @@
 import {
   getSolanaErrorFromTransactionError,
+  isSolanaError,
   SOLANA_ERROR__BLOCK_HEIGHT_EXCEEDED,
+  SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR,
   SolanaError,
   type GetBlockHeightApi,
   type GetSignatureStatusesApi,
@@ -32,6 +34,24 @@ export class TransactionOutcomeUnknownError extends Error {
 }
 
 /**
+ * Whether the error from a `sendTransaction` request shows that the RPC refused
+ * the transaction: it answered with a JSON-RPC error, such as a failed preflight
+ * simulation, or with an HTTP 4xx status, such as a rate limit.
+ *
+ * Returns `false` for any other error, such as a 502 from the app's RPC proxy or
+ * a dropped connection. The RPC may then have accepted the transaction and only
+ * its response was lost.
+ */
+export function isSendRejection(error: unknown): boolean {
+  if (isSolanaError(error, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR)) {
+    const { statusCode } = error.context;
+    return statusCode >= 400 && statusCode < 500;
+  }
+  // JSON-RPC error codes are negative, while Kit's own error codes are positive.
+  return isSolanaError(error) && error.context.__code < 0;
+}
+
+/**
  * Waits until a submitted transaction reaches `confirmed` commitment by polling
  * `getSignatureStatuses` over HTTP. The app's RPC proxy exposes no WebSocket
  * endpoint, so signature subscriptions are unavailable. A poll that fails is
@@ -60,8 +80,8 @@ export async function confirmTransactionByPolling(
       }
       lastAnsweredAt = Date.now();
     } catch (error) {
-      // The transaction is already submitted, so a rate-limited or failed poll
-      // says nothing about its outcome.
+      // The transaction may already be submitted, so a rate-limited or failed
+      // poll says nothing about its outcome.
       if (Date.now() - lastAnsweredAt > RPC_UNREACHABLE_TIMEOUT_MS) {
         throw new TransactionOutcomeUnknownError(signature, { cause: error });
       }
