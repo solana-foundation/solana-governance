@@ -1,7 +1,7 @@
 import { useConnector } from "@solana/connector/react";
 import { Loader2 } from "lucide-react";
 
-import { useWalletStakeAccounts } from "@/hooks";
+import { useOverrideStakeAccounts } from "@/hooks";
 import { formatAddress, formatLamportsDisplay } from "@/lib/governance/formatters";
 import { StakeAccountData } from "@/types";
 
@@ -23,14 +23,14 @@ export const StakeAccountsDropdown = ({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: stakeAccounts, isLoading } = useWalletStakeAccounts(publicKey);
+  const { data: stakeAccounts, isLoading, isError } = useOverrideStakeAccounts(publicKey);
 
   const isAccountValid = (stakeAcc: StakeAccountData) =>
     !disabledAccounts?.includes(stakeAcc.stakeAccount) && stakeAcc.activeStake > 0n;
 
   const validStakeAccounts = stakeAccounts?.filter(isAccountValid);
 
-  const hasNoValidAccounts = !isLoading && validStakeAccounts?.length === 0;
+  const hasNoValidAccounts = !isLoading && !isError && validStakeAccounts?.length === 0;
 
   return (
     <>
@@ -46,11 +46,15 @@ export const StakeAccountsDropdown = ({
             <SelectItem key={stakeAcc.stakeAccount} value={stakeAcc.stakeAccount} disabled={!isAccountValid(stakeAcc)}>
               {formatAddress(stakeAcc.stakeAccount)} -&nbsp;
               {formatLamportsDisplay(stakeAcc.activeStake).value}
+              {stakeAcc.votingWallet !== publicKey && (
+                <span className="text-white/40">&nbsp;(Delegated by {formatAddress(stakeAcc.votingWallet)})</span>
+              )}
               {stakeAcc.activeStake === 0n && <span className="text-white/40">&nbsp;(Insufficient balance)</span>}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
+      {isError && <p className="text-xs text-destructive">Some stake accounts could not be loaded</p>}
       {hasNoValidAccounts && <p className="text-xs text-destructive">No valid stake accounts available to vote</p>}
     </>
   );

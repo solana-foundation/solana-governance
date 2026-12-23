@@ -16,14 +16,13 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { GetVoteOverrideFilters } from "@/data";
 import {
   useCastVoteOverride,
   useChainVoteAccount,
-  useWalletStakeAccounts,
+  useOverrideStakeAccounts,
   useVoteDistribution,
   VoteDistribution,
-  useVoteOverrideAccounts,
+  useProposalVoteOverrides,
 } from "@/hooks";
 import { hasOnChainValidatorIdentity, VOTE_PATH_UNKNOWN_MESSAGE } from "@/lib/governance/role-detection";
 import { isNcnProofNotFound, NCN_PROOF_NOT_FOUND_MESSAGE } from "@/lib/ncnApi";
@@ -52,32 +51,6 @@ type OverrideVoteModalProps = {
   isOpen: boolean;
   onClose: () => void;
 } & OverrideVoteModalDataProps;
-
-/**
- * Builds vote override filters for a specific proposal and delegator
- */
-function buildVoteOverrideFilters(
-  proposalPublicKey: string | undefined,
-  delegatorPublicKey: string | null,
-): GetVoteOverrideFilters {
-  const filters: GetVoteOverrideFilters = [];
-
-  if (proposalPublicKey) {
-    filters.push({
-      name: "proposal" as const,
-      value: proposalPublicKey,
-    });
-  }
-
-  if (delegatorPublicKey) {
-    filters.push({
-      name: "delegator" as const,
-      value: delegatorPublicKey,
-    });
-  }
-
-  return filters;
-}
 
 export function OverrideVoteModal({
   proposalId: initialProposalId,
@@ -108,11 +81,9 @@ export function OverrideVoteModal({
   const { account } = useConnector();
   const publicKey = account ?? undefined;
 
-  const { data: stakeAccounts } = useWalletStakeAccounts(publicKey);
+  const { data: stakeAccounts, votingWallets } = useOverrideStakeAccounts(publicKey);
   const { data: chainVoteAccount, isLoading: isLoadingChainVoteAccount } = useChainVoteAccount(publicKey);
-  const voteOverrideFilters = buildVoteOverrideFilters(selectedProposal.id, publicKey ?? null);
-
-  const { data: voteOverrideAccounts = [] } = useVoteOverrideAccounts(voteOverrideFilters);
+  const voteOverrideAccounts = useProposalVoteOverrides(selectedProposal.id, votingWallets);
 
   const isOnVotePath = useVotePath(
     "override-vote",

@@ -13,6 +13,7 @@ export * from "./useValidatorProposalVoteAccount";
 export * from "./useProposalSignerVoteAccount";
 export * from "./useProposalVotingPower";
 export * from "./useVoteOverrideAccounts";
+export * from "./useOverrideStakeAccounts";
 export * from "./useSupportAccounts";
 export * from "./useCastVote";
 export * from "./useCastVoteOverride";
