@@ -9,7 +9,7 @@ exclude = ["merkle-tree", "programs/ncn-snapshot"]
 resolver = "2"
 
 [patch.crates-io]
-# Match Agave v4.4.0: its ledger requires APIs not in rocksdb 0.24.0.
+# Match Agave v4.5.2: its ledger requires APIs not in rocksdb 0.24.0.
 librocksdb-sys = { git = "https://github.com/anza-xyz/rust-rocksdb", rev = "4dba80dfe9434e595a971f5b2985ff9ba4fb31e7" }
 rocksdb = { git = "https://github.com/anza-xyz/rust-rocksdb", rev = "4dba80dfe9434e595a971f5b2985ff9ba4fb31e7" }
 
