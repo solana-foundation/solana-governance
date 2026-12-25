@@ -12,8 +12,7 @@ use {
     crossbeam_channel::{Receiver, Sender},
     log::*,
     solana_accounts_db::{
-        accounts_db::TOTAL_IO_URING_BUFFERS_SIZE_LIMIT,
-        utils::create_all_accounts_run_and_snapshot_dirs,
+        accounts_db::TOTAL_IO_URING_BUFFERS_SIZE_LIMIT, utils::create_all_accounts_run_dirs,
     },
     solana_genesis_config::GenesisConfig,
     solana_genesis_utils::open_genesis_config,
@@ -29,7 +28,9 @@ use {
         use_snapshot_archives_at_startup::UseSnapshotArchivesAtStartup,
     },
     solana_metrics::datapoint_info,
-    solana_rpc::transaction_status_service::TransactionStatusService,
+    solana_rpc::transaction_status_service::{
+        TransactionStatusService, TransactionStatusServiceConfig,
+    },
     solana_runtime::{
         accounts_background_service::{
             AbsRequestHandlers, AccountsBackgroundService, PendingSnapshotPackages,
@@ -64,7 +65,7 @@ const _PROCESS_SLOTS_HELP_STRING: &str =
 
 #[derive(Error, Debug)]
 pub enum LoadAndProcessLedgerError {
-    #[error("failed to create all run and snapshot directories: {0}")]
+    #[error("failed to create account run directories: {0}")]
     CreateAllAccountsRunAndSnapshotDirectories(#[source] std::io::Error),
 
     #[error("custom accounts path is not supported with seconday blockstore access")]
@@ -279,12 +280,8 @@ pub fn load_and_process_ledger(
         vec![non_primary_accounts_path]
     };
 
-    let (account_run_paths, _account_snapshot_paths) =
-        create_all_accounts_run_and_snapshot_dirs(&account_paths)
-            .map_err(LoadAndProcessLedgerError::CreateAllAccountsRunAndSnapshotDirectories)?;
-
-    // From now on, use run/ paths in the same way as the previous account_paths.
-    let account_paths = account_run_paths;
+    let account_paths = create_all_accounts_run_dirs(&account_paths)
+        .map_err(LoadAndProcessLedgerError::CreateAllAccountsRunAndSnapshotDirectories)?;
 
     snapshot_utils::purge_incomplete_bank_snapshots(&bank_snapshots_dir);
 
@@ -309,9 +306,6 @@ pub fn load_and_process_ledger(
     };
 
     let exit = Arc::new(AtomicBool::new(false));
-    // Separate TSS exit flag as it needs to get set at a later point than
-    // the common exit flag. This is coupled to draining TSS receiver queue first.
-    let tss_exit = Arc::new(AtomicBool::new(false));
 
     let enable_rpc_transaction_history = arg_matches.is_present("enable_rpc_transaction_history");
 
@@ -334,12 +328,18 @@ pub fn load_and_process_ledger(
             let transaction_status_service = TransactionStatusService::new(
                 transaction_status_receiver,
                 Arc::default(),
-                enable_rpc_transaction_history,
-                transaction_notifier,
+                Arc::default(),
                 write_blockstore,
-                arg_matches.is_present("enable_extended_tx_metadata_storage"),
+                TransactionStatusServiceConfig {
+                    enable_rpc_transaction_history,
+                    transaction_notifier,
+                    enable_extended_tx_metadata_storage: arg_matches
+                        .is_present("enable_extended_tx_metadata_storage"),
+                    dependency_tracker: None,
+                    transaction_history_notification_sender: None,
+                },
+                exit.clone(),
                 None,
-                tss_exit,
             );
 
             (
@@ -476,11 +476,7 @@ pub fn load_and_process_ledger(
         .join()
         .expect("accounts background service should join cleanly");
     if let Some(service) = transaction_status_service {
-        tokio::spawn(async move {
-            // NOTE: Was service.quiesce_and_join_for_tests(tss_exit);
-            //  but this method is behind the "dev-context-only-utils" feature flag.
-            service.join().expect("service thread should join cleanly");
-        });
+        service.join().expect("service thread should join cleanly");
     }
     result
 }

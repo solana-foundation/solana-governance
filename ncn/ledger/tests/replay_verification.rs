@@ -17,11 +17,17 @@ use solana_ledger::{
     blockstore::Blockstore,
     blockstore_processor::ProcessOptions,
     create_new_tmp_ledger_auto_delete,
-    genesis_utils::{create_genesis_config, GenesisConfigInfo},
-    shred::{ProcessShredsStats, ReedSolomonCache, Shredder},
+    shred::{ProcessShredsStats, Shredder},
 };
 use solana_pubkey::Pubkey;
-use solana_runtime::{bank::Bank, snapshot_bank_utils};
+use solana_runtime::{
+    bank::Bank,
+    genesis_utils::{
+        bootstrap_validator_stake_lamports, create_genesis_config_with_tower_leader,
+        GenesisConfigInfo,
+    },
+    snapshot_bank_utils,
+};
 use solana_signer::Signer;
 use tempfile::TempDir;
 
@@ -41,11 +47,16 @@ impl ReplayFixture {
     /// Builds the ledger. When `forge_signature` is set, the slot 1 transfer
     /// carries an all-zero signature in place of the mint's real one.
     fn new(forge_signature: bool) -> Self {
+        // These shreds contain Tower PoH ticks. Agave 4.5 defaults to Alpenglow at genesis.
         let GenesisConfigInfo {
             mut genesis_config,
             mint_keypair,
             ..
-        } = create_genesis_config(1_000_000_000);
+        } = create_genesis_config_with_tower_leader(
+            1_000_000_000,
+            &Pubkey::new_unique(),
+            bootstrap_validator_stake_lamports(),
+        );
         // Tick-level PoH checks only run when the genesis config sets a tick rate.
         genesis_config.poh_config.hashes_per_tick = Some(12);
         let (ledger_dir, mut last_entry_hash) = create_new_tmp_ledger_auto_delete!(&genesis_config);
@@ -91,7 +102,6 @@ impl ReplayFixture {
                 parent_block_id,
                 0, // next_shred_index
                 0, // next_code_index
-                &ReedSolomonCache::default(),
                 &mut ProcessShredsStats::default(),
             );
         blockstore.insert_shreds(shreds, true).unwrap();
